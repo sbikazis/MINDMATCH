@@ -1,0 +1,48 @@
+name: Android Emulator Launch Smoke Test
+
+on:
+  push:
+    branches: ["diagnostics/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Run static checks and unit tests
+        run: |
+          flutter analyze --no-fatal-infos
+          flutter test
+
+      - name: Boot Android emulator and launch the real app entry point
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: flutter test integration_test/app_launch_test.dart -d emulator-5554
