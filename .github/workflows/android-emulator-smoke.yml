@@ -13,7 +13,11 @@ permissions:
 jobs:
   android-cold-start:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
+    env:
+      # GitHub-hosted Linux runners do not expose KVM. Recent Android Emulator
+      # releases refuse to start without explicitly opting into TCG software CPU emulation.
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -31,7 +35,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048
           disable-animations: true
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_launch_test.dart -d emulator-5554
