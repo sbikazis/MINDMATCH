@@ -1,6 +1,8 @@
 name: Android Emulator Startup Smoke Test
 
 on:
+  push:
+    branches: [main, "diagnostics/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
