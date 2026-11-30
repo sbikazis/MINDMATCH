@@ -36,8 +36,11 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 2048
-          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 3072 -no-snapshot -no-snapshot-save
+          # On TCG-only hosted runners the emulator can lose its ADB connection
+          # while the action tries to change animation settings. Leave them enabled;
+          # the smoke test validates app startup, not animation performance.
+          disable-animations: false
           script: |
             set -euo pipefail
 
