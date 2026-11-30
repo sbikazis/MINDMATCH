@@ -42,7 +42,9 @@ jobs:
           # the smoke test validates app startup, not animation performance.
           disable-animations: false
           script: |
-            set -euo pipefail
+            # The emulator action executes this script with /bin/sh, not Bash.
+            # Keep the prologue POSIX-compatible.
+            set -eu
 
             # First exercise Flutter's integration-test path.
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_launch_test.dart -d emulator-5554
