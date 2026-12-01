@@ -53,7 +53,10 @@ jobs:
             # a real release APK. The integration_test runner above is not a
             # substitute for this release-mode check.
             mkdir -p diagnostics
-            flutter build apk --release --target-platform android-x64
+            # Android Lint currently crashes inside webview_flutter_android's generated Kotlin
+            # source (IDE parser NoSuchMethodError), unrelated to app compilation or startup.
+            # Skip only that dependency's release lint task; keep the app build and runtime smoke test.
+            (cd android && ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease)
             adb logcat -c
             if ! adb install -r build/app/outputs/flutter-apk/app-release.apk; then
               adb logcat -d -v threadtime > diagnostics/release-startup-logcat.txt
