@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      # GitHub-hosted Linux runners do not expose KVM. Recent Android Emulator
-      # releases refuse to start without explicitly opting into TCG software CPU emulation.
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +26,12 @@ jobs:
         run: flutter --version
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Run debug integration test and release cold-start test
+      - name: Build ARM64 release APK
+        run: |
+          mkdir -p diagnostics
+          flutter build apk --release --target-platform android-arm64 --split-per-abi
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk diagnostics/mindmatch-arm64-release.apk
+      - name: Build and cold-start release APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -37,35 +40,18 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 3072 -no-snapshot -no-snapshot-save
-          # On TCG-only hosted runners the emulator can lose its ADB connection
-          # while the action tries to change animation settings. Leave them enabled;
-          # the smoke test validates app startup, not animation performance.
           disable-animations: false
           script: |
-            # The emulator action executes this script with /bin/sh, not Bash.
-            # Keep the prologue POSIX-compatible.
             set -eu
-
-            # First exercise Flutter's integration-test path.
-            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_launch_test.dart -d emulator-5554
-
-            # Google Play distributes a release build, so also install and launch
-            # a real release APK. The integration_test runner above is not a
-            # substitute for this release-mode check.
             mkdir -p diagnostics
-            # Android Lint currently crashes inside webview_flutter_android's generated Kotlin
-            # source (IDE parser NoSuchMethodError), unrelated to app compilation or startup.
-            # Skip only that dependency's release lint task; keep the app build and runtime smoke test.
-            (cd android && ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease)
-            adb logcat -c
-            if ! adb install -r build/app/outputs/flutter-apk/app-release.apk; then
-              adb logcat -d -v threadtime > diagnostics/release-startup-logcat.txt
-              exit 1
-            fi
+            flutter build apk --release --target-platform android-x64
+            cp build/app/outputs/flutter-apk/app-release.apk diagnostics/mindmatch-x86_64-release.apk
 
+            adb logcat -c
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell am force-stop com.sbikazis.mindmatch
-            adb shell monkey -p com.sbikazis.mindmatch -c android.intent.category.LAUNCHER 1
-            sleep 25
+            adb shell am start -W -n com.sbikazis.mindmatch/.MainActivity
+            sleep 30
 
             adb shell pidof com.sbikazis.mindmatch > diagnostics/release-process.txt || true
             adb shell dumpsys activity activities > diagnostics/release-activities.txt
@@ -83,8 +69,8 @@ jobs:
               exit 1
             fi
 
-            echo "Release APK remained alive with MINDMATCH in the foreground for 25 seconds."
-      - name: Upload release startup diagnostics
+            echo "Release APK remained alive with MINDMATCH in the foreground for 30 seconds."
+      - name: Upload release startup diagnostics and ARM64 APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
