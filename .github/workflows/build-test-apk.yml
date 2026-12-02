@@ -34,6 +34,17 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      - name: Build release APK for startup comparison
+        run: flutter build apk --release
+
+      - name: Upload release diagnostic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindmatch-release-diagnostic-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
