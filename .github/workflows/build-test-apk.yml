@@ -58,7 +58,7 @@ jobs:
 
   release-startup-test:
     needs: build-test-apk
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
       - name: Download release diagnostic APK
@@ -76,6 +76,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
+            set -euo pipefail
             mkdir -p diagnostics
             adb logcat -c
             adb install -r artifacts/release/app-release.apk
