@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   analyze-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -76,9 +76,10 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
+            set -euo pipefail
             mkdir -p diagnostics
             curl -fL --retry 3 "https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar" -o "$RUNNER_TEMP/bundletool.jar"
-            DEVICE_ID="$(adb devices | awk 'NR==2 {print $1}')"
+            DEVICE_ID="$(adb devices | awk '$2 == "device" {print $1; exit}')"
             test -n "$DEVICE_ID"
             java -jar "$RUNNER_TEMP/bundletool.jar" build-apks \
               --bundle=build/app/outputs/bundle/release/app-release.aab \
