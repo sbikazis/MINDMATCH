@@ -3,31 +3,38 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 void main() {
-  test('question library contains 56 uniquely identified questions', () {
-    expect(mindMatchQuestions, hasLength(56));
+  test('question library contains 84 uniquely identified questions', () {
+    expect(mindMatchQuestions, hasLength(84));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(56));
   });
 
   test('each themed pack resolves to seven valid questions', () {
-    expect(quizPacks, hasLength(8));
+    expect(quizPacks, hasLength(12));
     for (final pack in quizPacks) {
       expect(pack.questions, hasLength(7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question)), isTrue);
     }
   });
 
-  test('every question has four choices and Arabic/French translations', () {
+  test('every question has four choices and complete Arabic/French translations', () {
     for (final question in mindMatchQuestions) {
       expect(question.options, hasLength(4), reason: question.id);
-      expect(localizedQuestion(question, 'ar').prompt, isNot(question.prompt), reason: 'Arabic: ${question.id}');
-      expect(localizedQuestion(question, 'fr').prompt, isNot(question.prompt), reason: 'French: ${question.id}');
+      final arabic = localizedQuestion(question, 'ar');
+      final french = localizedQuestion(question, 'fr');
+      expect(arabic.prompt, isNot(question.prompt), reason: 'Arabic: ${question.id}');
+      expect(french.prompt, isNot(question.prompt), reason: 'French: ${question.id}');
+      expect(arabic.options, hasLength(4), reason: 'Arabic options: ${question.id}');
+      expect(french.options, hasLength(4), reason: 'French options: ${question.id}');
+      expect(arabic.options, everyElement(isNotEmpty), reason: 'Arabic options: ${question.id}');
+      expect(french.options, everyElement(isNotEmpty), reason: 'French options: ${question.id}');
     }
   });
 
   test('all questions are discoverable through the themed packs', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(56));
+    expect(packedIds, hasLength(84));
     expect(packedIds, containsAll(mindMatchQuestions.map((question) => question.id)));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(84));
   });
 
   test('daily challenge is stable for a date and contains fourteen unique questions', () {
