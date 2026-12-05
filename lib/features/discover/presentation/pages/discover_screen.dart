@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/shared/l10n/app_strings.dart';
+
+class DiscoverScreen extends StatelessWidget {
+  const DiscoverScreen({super.key});
+
+  static const _colors = [Color(0xFFB99AFF), Color(0xFFFFC58A), Color(0xFF85D8CE), Color(0xFFFF91B5), Color(0xFF9BB8FF), Color(0xFFFFD58A), Color(0xFFB4A0F2), Color(0xFF82C6A9)];
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
+              sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.t('discoverEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                Text(s.t('discoverTitle'), style: const TextStyle(fontSize: 31, height: 1.1, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                const SizedBox(height: 8),
+                Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3C2B60), Color(0xFF1B1729)]),
+                    border: Border.all(color: const Color(0xFF725A9B)),
+                  ),
+                  child: Row(children: [
+                    const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 29),
+                    const SizedBox(width: 13),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(s.t('discoverMixTitle'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 4),
+                      Text(s.t('discoverMixBody'), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.4)),
+                    ])),
+                    IconButton(
+                      tooltip: s.t('discoverMixTitle'),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuizScreen())),
+                      icon: const Icon(Icons.arrow_forward_rounded, color: mindLilac),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 24),
+                Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+              ])),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(22, 0, 22, 110),
+              sliver: SliverGrid(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final pack = quizPacks[index];
+                  final color = _colors[index % _colors.length];
+                  return Material(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(21),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(21),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions))),
+                      child: Padding(
+                        padding: const EdgeInsets.all(15),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Container(width: 42, height: 42, alignment: Alignment.center,
+                              decoration: BoxDecoration(color: color.withOpacity(.13), borderRadius: BorderRadius.circular(14)),
+                              child: Text(pack.icon, style: const TextStyle(fontSize: 22))),
+                            const Spacer(),
+                            const Icon(Icons.north_east_rounded, color: mindMuted, size: 16),
+                          ]),
+                          const Spacer(),
+                          Text(s.t(pack.titleKey), maxLines: 1, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                          const SizedBox(height: 5),
+                          Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                          const SizedBox(height: 9),
+                          Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
+                        ]),
+                      ),
+                    ),
+                  );
+                }, childCount: quizPacks.length),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, mainAxisExtent: 174,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
