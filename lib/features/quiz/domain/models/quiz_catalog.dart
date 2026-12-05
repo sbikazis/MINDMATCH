@@ -20,6 +20,11 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'ambition',titleKey:'packAmbition',descriptionKey:'packAmbitionDesc',icon:'🚀',questionIds:['dreamjob','secretproject','challenge','reset','inspiration','proudmoment','learning']),
   QuizPack(id:'imagination',titleKey:'packImagination',descriptionKey:'packImaginationDesc',icon:'🪐',questionIds:['timeportal','alien','detective','impossible','gameworld','treasure','firstimpression']),
   QuizPack(id:'connection',titleKey:'packConnection',descriptionKey:'packConnectionDesc',icon:'💜',questionIds:['conflictrepair','boundaries','supportstyle','appreciation','trustbuild','forgiveness','celebration']),
+
+  QuizPack(id:'teamwork',titleKey:'packTeamwork',descriptionKey:'packTeamworkDesc',icon:'🧩',questionIds:['teamrole','teamcredit','teamconflict','teamdeadline','teamtrust','teamidea','teamwin']),
+  QuizPack(id:'creativity',titleKey:'packCreativity',descriptionKey:'packCreativityDesc',icon:'🎨',questionIds:['createblank','createblock','createinspire','createcollab','createfailure','createformat','createlegacy']),
+  QuizPack(id:'travel',titleKey:'packTravel',descriptionKey:'packTravelDesc',icon:'🧭',questionIds:['travelpace','travelbag','travelplan','travelcompanion','travelmemory','travelculture','travelreturn']),
+  QuizPack(id:'digital',titleKey:'packDigital',descriptionKey:'packDigitalDesc',icon:'📱',questionIds:['digitalbreak','digitalshare','digitalprivacy','digitalcreate','digitalnoise','digitallearn','digitalfuture']),
 ];
 
 List<QuizQuestion> dailyQuestions(DateTime date) {
