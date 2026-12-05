@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
+import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -46,6 +47,23 @@ class DiscoverScreen extends StatelessWidget {
                       icon: const Icon(Icons.arrow_forward_rounded, color: mindLilac),
                     ),
                   ]),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const CustomChallengeScreen()),
+                    ),
+                    icon: const Icon(Icons.tune_rounded, size: 17),
+                    label: Text(s.t('customChallengeCreate'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .4)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: mindLilac,
+                      side: const BorderSide(color: Color(0xFF66518D)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
