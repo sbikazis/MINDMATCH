@@ -83,7 +83,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_I_WANT_MY_TCG: 'yes'
         with:
-          api-level: 34
+          api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_2
@@ -95,21 +95,20 @@ jobs:
             set -eu
             mkdir -p diagnostics
             curl -fL --retry 3 "https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar" -o "$RUNNER_TEMP/bundletool.jar"
-            ADB=/usr/local/lib/android/sdk/platform-tools/adb
-            "$ADB" start-server
+            /usr/local/lib/android/sdk/platform-tools/adb start-server
             DEVICE_ID=emulator-5554
-            "$ADB" -s "$DEVICE_ID" wait-for-device
-            "$ADB" -s "$DEVICE_ID" get-state
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" wait-for-device
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" get-state
             java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/mindmatch-device.apks" --connected-device --device-id="$DEVICE_ID" --ks="$ANDROID_KEYSTORE_PATH" --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" --ks-key-alias="$ANDROID_KEY_ALIAS" --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
-            "$ADB" -s "$DEVICE_ID" logcat -c
-            java -jar "$RUNNER_TEMP/bundletool.jar" install-apks --apks="$RUNNER_TEMP/mindmatch-device.apks"
-            "$ADB" -s "$DEVICE_ID" shell am force-stop com.sbikazis.mindmatch
-            "$ADB" -s "$DEVICE_ID" shell am start -W -n com.sbikazis.mindmatch/.MainActivity
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -c
+            java -jar "$RUNNER_TEMP/bundletool.jar" install-apks --apks="$RUNNER_TEMP/mindmatch-device.apks" --device-id="$DEVICE_ID"
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am force-stop com.sbikazis.mindmatch
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
-            "$ADB" -s "$DEVICE_ID" logcat -d -v threadtime > diagnostics/signed-aab-startup-logcat.txt
-            "$ADB" -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed AAB device splits."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -d -v threadtime > diagnostics/signed-aab-startup-logcat.txt
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed AAB device splits."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
             echo "PASS: MINDMATCH process remained alive for 25 seconds after signed AAB split install."
-            "$ADB" -s "$DEVICE_ID" shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
       - name: Upload signed AAB startup diagnostics
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
