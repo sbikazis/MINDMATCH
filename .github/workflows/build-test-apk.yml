@@ -80,7 +80,7 @@ jobs:
   release-startup-test:
     needs: build-test-apk
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       ANDROID_I_WANT_MY_TCG: 'yes'
     steps:
@@ -98,6 +98,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -eu
             mkdir -p diagnostics
