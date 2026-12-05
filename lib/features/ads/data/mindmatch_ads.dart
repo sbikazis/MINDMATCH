@@ -223,7 +223,7 @@ class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
   }
 
   Future<void> _prepareBanner() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(seconds: 15));
     if (!mounted) return;
     try {
       await MindMatchAds.instance.initialize();
@@ -292,7 +292,7 @@ class _MindMatchNativeAdState extends State<MindMatchNativeAd> {
   }
 
   Future<void> _prepareNativeAd() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(seconds: 15));
     if (!mounted) return;
     try {
       await MindMatchAds.instance.initialize();

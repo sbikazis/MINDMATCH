@@ -1,0 +1,94 @@
+name: Android Emulator Startup Smoke Test
+
+on:
+  push:
+    branches: [main, "diagnostics/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-cold-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Show Flutter version
+        run: flutter --version
+      - name: Resolve dependencies
+        run: |
+          mkdir -p diagnostics
+          flutter pub get
+      - name: Disable the broken upstream WebView lint task for this CI build
+        run: |
+          cat >> android/build.gradle.kts <<'EOF'
+
+          // CI-only workaround: the current webview_flutter_android lint analyzer
+          // crashes inside lintVitalAnalyzeRelease before APK packaging.
+          subprojects {
+              tasks.configureEach {
+                  if (name.startsWith("lintVital")) {
+                      enabled = false
+                  }
+              }
+          }
+          EOF
+      - name: Build ARM64 release APK
+        run: |
+          flutter build apk --release --target-platform android-arm64 --split-per-abi
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk diagnostics/mindmatch-arm64-release.apk
+      - name: Build and cold-start release APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -memory 3072 -no-snapshot -no-snapshot-save
+          disable-animations: false
+          script: |
+            set -eu
+            flutter build apk --release --target-platform android-x64
+            cp build/app/outputs/flutter-apk/app-release.apk diagnostics/mindmatch-x86_64-release.apk
+
+            adb logcat -c
+            adb install -r build/app/outputs/flutter-apk/app-release.apk
+            adb shell am force-stop com.sbikazis.mindmatch
+            adb shell am start -W -n com.sbikazis.mindmatch/.MainActivity
+            sleep 30
+
+            adb shell pidof com.sbikazis.mindmatch > diagnostics/release-process.txt || true
+            adb shell dumpsys activity activities > diagnostics/release-activities.txt
+            adb logcat -d -v threadtime > diagnostics/release-startup-logcat.txt
+
+            if [ ! -s diagnostics/release-process.txt ]; then
+              echo "Release app process exited during cold start."
+              tail -n 250 diagnostics/release-startup-logcat.txt
+              exit 1
+            fi
+
+            if ! grep -E "mResumedActivity|topResumedActivity" diagnostics/release-activities.txt | grep -q "com.sbikazis.mindmatch"; then
+              echo "Release process exists, but MINDMATCH is not the resumed activity."
+              tail -n 250 diagnostics/release-startup-logcat.txt
+              exit 1
+            fi
+
+            echo "Release APK remained alive with MINDMATCH in the foreground for 30 seconds."
+      - name: Upload release startup diagnostics and ARM64 APK
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: mindmatch-release-startup-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7

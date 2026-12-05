@@ -41,9 +41,14 @@ void main() {
       'private quiz history',
       MindMatchHistory.instance.load,
     ));
-    unawaited(_runStartupTask(
-      'ad consent and SDK',
-      MindMatchAds.instance.initialize,
-    ));
+
+    // UMP may display a consent form backed by Android WebView. Keep that
+    // optional UI/plugin work well away from the first interactive screen.
+    Future<void>.delayed(const Duration(seconds: 15), () {
+      unawaited(_runStartupTask(
+        'ad consent and SDK',
+        MindMatchAds.instance.initialize,
+      ));
+    });
   });
 }
