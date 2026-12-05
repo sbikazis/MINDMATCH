@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 class QuizPack {
@@ -26,6 +28,14 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'travel',titleKey:'packTravel',descriptionKey:'packTravelDesc',icon:'🧭',questionIds:['travelpace','travelbag','travelplan','travelcompanion','travelmemory','travelculture','travelreturn']),
   QuizPack(id:'digital',titleKey:'packDigital',descriptionKey:'packDigitalDesc',icon:'📱',questionIds:['digitalbreak','digitalshare','digitalprivacy','digitalcreate','digitalnoise','digitallearn','digitalfuture']),
 ];
+
+/// A short, varied solo round drawn from the full catalogue.
+/// Supplying [seed] makes the selection repeatable for tests and previews.
+List<QuizQuestion> quickMixQuestions({int? seed}) {
+  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
+    ..shuffle(Random(seed));
+  return shuffled.take(7).toList(growable: false);
+}
 
 List<QuizQuestion> dailyQuestions(DateTime date) {
   final dayNumber = DateTime.utc(date.year, date.month, date.day).difference(DateTime.utc(2024, 1, 1)).inDays;
