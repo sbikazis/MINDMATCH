@@ -119,6 +119,12 @@ class AppStrings {
     'profileRegionHint': {'en':'Optional','ar':'اختياري','fr':'Facultatif'},
     'profileSave': {'en':'SAVE MY PROFILE','ar':'احفظ ملفي الشخصي','fr':'ENREGISTRER MON PROFIL'},
     'profileSaved': {'en':'Your profile is saved on this device.','ar':'تم حفظ ملفك الشخصي على هذا الجهاز.','fr':'Ton profil est enregistré sur cet appareil.'},
+    'customChallengeCreate': {'en':'BUILD A CUSTOM CHALLENGE','ar':'أنشئ تحدياً مخصصاً','fr':'CRÉER UN DÉFI PERSONNALISÉ'},
+    'customChallengeTitle': {'en':'Your challenge mix','ar':'مزيج تحديك','fr':'Ton défi personnalisé'},
+    'customChallengeBody': {'en':'Choose the themes you want. Your friend will receive the exact same question set.','ar':'اختر المواضيع التي تريدها. سيحصل صديقك على مجموعة الأسئلة نفسها.','fr':'Choisis tes thèmes. Ton ami recevra exactement les mêmes questions.'},
+    'customChallengeRule': {'en':'Choose 1, 2, or 4 themes to create a valid 7, 14, or 28-question invite.','ar':'اختر موضوعاً أو موضوعين أو أربعة لإنشاء تحدٍ من ٧ أو ١٤ أو ٢٨ سؤالاً.','fr':'Choisis 1, 2 ou 4 thèmes pour créer un défi de 7, 14 ou 28 questions.'},
+    'customChallengeSelected': {'en':'{count} themes selected','ar':'تم اختيار {count} مواضيع','fr':'{count} thèmes sélectionnés'},
+    'customChallengeStart': {'en':'START MY CUSTOM CHALLENGE','ar':'ابدأ تحديي المخصص','fr':'LANCER MON DÉFI'},
   };
 
   String t(String key) {
