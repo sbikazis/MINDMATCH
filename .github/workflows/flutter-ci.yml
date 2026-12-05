@@ -89,7 +89,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             mkdir -p diagnostics
             curl -fL --retry 3 "https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar" -o "$RUNNER_TEMP/bundletool.jar"
             DEVICE_ID="$(adb devices | awk '$2 == "device" {print $1; exit}')"
