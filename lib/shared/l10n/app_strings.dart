@@ -110,6 +110,15 @@ class AppStrings {
     'privacySettingBody': {'en':'Your answers are not uploaded to a cloud account.','ar':'لا تُرفع إجاباتك إلى حساب سحابي.','fr':'Tes réponses ne sont pas envoyées vers un compte cloud.'},
     'accountComing': {'en':'Optional account sync','ar':'مزامنة الحساب الاختيارية','fr':'Synchronisation du compte'},
     'accountComingBody': {'en':'Cloud accounts are not enabled in this build.','ar':'الحسابات السحابية غير مفعلة في هذه النسخة.','fr':'Les comptes cloud ne sont pas activés dans cette version.'},
+    'profileEditTitle': {'en':'MAKE IT YOURS','ar':'اجعلها مساحتك','fr':'PERSONNALISE TON ESPACE'},
+    'profileName': {'en':'Display name','ar':'الاسم الظاهر','fr':'Nom affiché'},
+    'profileNameHint': {'en':'What should friends call you?','ar':'بأي اسم يناديك أصدقاؤك؟','fr':'Comment tes amis doivent-ils t’appeler ?'},
+    'profileBio': {'en':'A little about you','ar':'نبذة قصيرة عنك','fr':'Quelques mots sur toi'},
+    'profileBioHint': {'en':'Your vibe, interests, or a fun fact','ar':'اهتماماتك أو شيء يميزك','fr':'Tes passions ou une anecdote'},
+    'profileRegion': {'en':'City or region','ar':'المدينة أو المنطقة','fr':'Ville ou région'},
+    'profileRegionHint': {'en':'Optional','ar':'اختياري','fr':'Facultatif'},
+    'profileSave': {'en':'SAVE MY PROFILE','ar':'احفظ ملفي الشخصي','fr':'ENREGISTRER MON PROFIL'},
+    'profileSaved': {'en':'Your profile is saved on this device.','ar':'تم حفظ ملفك الشخصي على هذا الجهاز.','fr':'Ton profil est enregistré sur cet appareil.'},
   };
 
   String t(String key) {
