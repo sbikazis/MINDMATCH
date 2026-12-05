@@ -5,7 +5,7 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 void main() {
   test('question library contains 84 uniquely identified questions', () {
     expect(mindMatchQuestions, hasLength(84));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(56));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(84));
   });
 
   test('each themed pack resolves to seven valid questions', () {
