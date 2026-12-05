@@ -78,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: DropdownButtonHideUnderline(child: DropdownButton<String>(
               value: language, dropdownColor: mindSurfaceRaised, iconEnabledColor: mindLilac,
               items: const [DropdownMenuItem(value:'en',child:Text('EN')),DropdownMenuItem(value:'ar',child:Text('عربي')),DropdownMenuItem(value:'fr',child:Text('FR'))],
-              onChanged: (value) { if(value!=null) mindLocale.value=Locale(value); },
+              onChanged: (value) { if(value!=null) setMindLocale(Locale(value)); },
             )),
           ),
         ]),
