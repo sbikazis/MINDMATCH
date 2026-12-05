@@ -49,6 +49,40 @@ class DiscoverScreen extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: const Color(0xFF493B60)),
+                  ),
+                  child: Row(children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: mindGold.withOpacity(.12),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: const Icon(Icons.bolt_rounded, color: mindGold),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(s.t('quickMixTitle'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 3),
+                      Text(s.t('quickMixBody'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                    ])),
+                    IconButton(
+                      tooltip: s.t('quickMixStart'),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => QuizScreen(questions: quickMixQuestions()),
+                      )),
+                      icon: const Icon(Icons.arrow_forward_rounded, color: mindGold),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
