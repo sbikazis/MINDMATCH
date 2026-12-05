@@ -16,6 +16,14 @@ This document is the implementation contract for the 2.0 product rebuild. It is 
 
 Current main commit: `1893c6f` (2026-12-05). Flutter analyze, unit tests, and AAB compilation completed successfully in workflow run 47527398357. The subsequent emulator step that installs the signed AAB splits and checks that the process remains alive failed. This is still an open release blocker. Do not call the release fixed until the failing logcat evidence is inspected and the signed artifact passes cold-start verification.
 
+## Implementation progress — 2026-12-05
+
+- MINDMATCH 2.0 foundation merged to main: four-tab navigation (Home, Discover, Activity, Profile), curated pack discovery, and guest-first preferences.
+- Profile work in progress on main: optional display name, bio, and region persist locally; language preference persists locally; no account or cloud sync is implied.
+- Custom challenge work in progress on main: users can combine 1, 2, or 4 curated packs into 7, 14, or 28 question invitations. The existing MM1 encoder/decoder remains the transport.
+- Added unit coverage for profile serialization/validation and custom challenge pack combinations. Latest CI for commit `bdc9f0d` is queued; do not mark this slice complete until Flutter analyze, all tests, and Android/iOS build workflows finish successfully.
+- The signed-AAB cold-start gate remains open. The main-only emulator test is not run on pull requests; the next successful main workflow must provide the signed-AAB startup evidence.
+
 ## 2.0 workstreams
 
 ### A. App foundation and reliability
