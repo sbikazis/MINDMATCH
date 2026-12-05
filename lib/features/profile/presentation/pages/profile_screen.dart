@@ -84,7 +84,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.5))),
                     child: Text(
-                      profile.displayName.isEmpty ? '✦' : profile.displayName.characters.first.toUpperCase(),
+                      profile.displayName.isEmpty ? '✦' : String.fromCharCode(profile.displayName.runes.first).toUpperCase(),
                       style: const TextStyle(color: mindLilac, fontSize: 30, fontWeight: FontWeight.w900),
                     ),
                   ),
