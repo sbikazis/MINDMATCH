@@ -98,9 +98,9 @@ class MindMatchProfile {
   }) async {
     await load();
     snapshot.value = snapshot.value.copyWith(
-      displayName: displayName.trim().characters.take(28).toString(),
-      bio: bio.trim().characters.take(120).toString(),
-      region: region.trim().characters.take(48).toString(),
+      displayName: String.fromCharCodes(displayName.trim().runes.take(28)),
+      bio: String.fromCharCodes(bio.trim().runes.take(120)),
+      region: String.fromCharCodes(region.trim().runes.take(48)),
     );
     await _persist();
   }
