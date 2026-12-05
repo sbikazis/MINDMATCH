@@ -5,6 +5,8 @@ import 'package:mindmatch/app/mindmatch_app.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
+import 'package:mindmatch/app/app_locale.dart';
 
 Future<void> _runStartupTask(
   String name,
@@ -33,6 +35,13 @@ void main() {
   runApp(const MindMatchApp());
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_runStartupTask(
+      'private profile and preferences',
+      () async {
+        await MindMatchProfile.instance.load();
+        mindLocale.value = Locale(MindMatchProfile.instance.snapshot.value.localeCode);
+      },
+    ));
     unawaited(_runStartupTask(
       'daily challenge history',
       MindMatchRetention.instance.load,
