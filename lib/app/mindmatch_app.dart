@@ -8,7 +8,6 @@ class MindMatchApp extends StatelessWidget {
   const MindMatchApp({super.key});
   @override
   Widget build(BuildContext context) {
-    const outline = Color(0xFF352B4A);
     return ValueListenableBuilder<Locale>(
       valueListenable: mindLocale,
       builder: (context, locale, _) => MaterialApp(
