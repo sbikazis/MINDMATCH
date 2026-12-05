@@ -108,11 +108,7 @@ jobs:
             adb shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
             adb logcat -d -v threadtime > diagnostics/release-startup-logcat.txt
-            if ! adb shell pidof com.sbikazis.mindmatch >/dev/null; then
-              echo "FAIL: MINDMATCH process exited after release cold start."
-              grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/release-startup-logcat.txt | tail -n 250 || true
-              exit 1
-            fi
+            adb shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after release cold start."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/release-startup-logcat.txt | tail -n 250 || true; exit 1; }
             echo "PASS: MINDMATCH process remained alive for 25 seconds after release cold start."
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
 
