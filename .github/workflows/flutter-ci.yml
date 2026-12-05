@@ -75,7 +75,7 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 30; fi
           done
           exit 1
-      - name: Boot emulator and install the signed AAB device splits
+      - name: Boot emulator and install the signed AAB universal APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -99,15 +99,16 @@ jobs:
             DEVICE_ID=emulator-5554
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" wait-for-device
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" get-state
-            java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/mindmatch-device.apks" --connected-device --device-id="$DEVICE_ID" --ks="$ANDROID_KEYSTORE_PATH" --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" --ks-key-alias="$ANDROID_KEY_ALIAS" --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
+            java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/mindmatch-universal.apks" --mode=universal --ks="$ANDROID_KEYSTORE_PATH" --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" --ks-key-alias="$ANDROID_KEY_ALIAS" --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
+            unzip -o "$RUNNER_TEMP/mindmatch-universal.apks" universal.apk -d "$RUNNER_TEMP/mindmatch-universal"
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -c
-            java -jar "$RUNNER_TEMP/bundletool.jar" install-apks --apks="$RUNNER_TEMP/mindmatch-device.apks" --device-id="$DEVICE_ID"
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" install -r "$RUNNER_TEMP/mindmatch-universal/universal.apk"
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am force-stop com.sbikazis.mindmatch
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -d -v threadtime > diagnostics/signed-aab-startup-logcat.txt
-            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed AAB device splits."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
-            echo "PASS: MINDMATCH process remained alive for 25 seconds after signed AAB split install."
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed AAB universal APK."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
+            echo "PASS: MINDMATCH process remained alive for 25 seconds after signed AAB universal APK install."
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
       - name: Upload signed AAB startup diagnostics
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
