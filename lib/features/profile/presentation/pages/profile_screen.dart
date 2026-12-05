@@ -1,76 +1,219 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _nameController = TextEditingController();
+  final _bioController = TextEditingController();
+  final _regionController = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    await MindMatchProfile.instance.load();
+    if (!mounted) return;
+    final profile = MindMatchProfile.instance.snapshot.value;
+    _nameController.text = profile.displayName;
+    _bioController.text = profile.bio;
+    _regionController.text = profile.region;
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _bioController.dispose();
+    _regionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveProfile() async {
+    setState(() => _saving = true);
+    await MindMatchProfile.instance.update(
+      displayName: _nameController.text,
+      bio: _bioController.text,
+      region: _regionController.text,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppStrings.of(context).t('profileSaved'))),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final language = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 24, 22, 110), children: [
-        Text(s.t('profileEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 8),
-        Text(s.t('profileTitle'), style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: -.8)),
-        const SizedBox(height: 22),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(25),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
-            border: Border.all(color: const Color(0xFF725A9B)),
-          ),
-          child: Column(children: [
-            Container(width: 76, height: 76, decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.5))),
-              child: const Icon(Icons.person_rounded, color: mindLilac, size: 39)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 110),
+          children: [
+            Text(s.t('profileEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(s.t('profileTitle'), style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+            const SizedBox(height: 22),
+            ValueListenableBuilder<MindMatchProfileSnapshot>(
+              valueListenable: MindMatchProfile.instance.snapshot,
+              builder: (context, profile, _) => Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
+                  border: Border.all(color: const Color(0xFF725A9B)),
+                ),
+                child: Column(children: [
+                  Container(
+                    width: 76,
+                    height: 76,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.5))),
+                    child: Text(
+                      profile.displayName.isEmpty ? '✦' : profile.displayName.characters.first.toUpperCase(),
+                      style: const TextStyle(color: mindLilac, fontSize: 30, fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(profile.displayName.isEmpty ? s.t('guestMode') : profile.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  if (profile.region.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 11)),
+                  ],
+                  if (profile.bio.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(profile.bio, textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(s.t('guestModeBody'), textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(20)),
+                    child: Text(s.t('localPrivate'), style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900)),
+                  ),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(s.t('profileEditTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 10),
+            _ProfileField(controller: _nameController, label: s.t('profileName'), hint: s.t('profileNameHint'), maxLength: 28),
+            const SizedBox(height: 10),
+            _ProfileField(controller: _bioController, label: s.t('profileBio'), hint: s.t('profileBioHint'), maxLength: 120, maxLines: 3),
+            const SizedBox(height: 10),
+            _ProfileField(controller: _regionController, label: s.t('profileRegion'), hint: s.t('profileRegionHint'), maxLength: 48),
             const SizedBox(height: 12),
-            Text(s.t('guestMode'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-            const SizedBox(height: 5),
-            Text(s.t('guestModeBody'), textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
-            const SizedBox(height: 14),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(20)),
-              child: Text(s.t('localPrivate'), style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900))),
-          ]),
+            SizedBox(
+              height: 50,
+              child: FilledButton.icon(
+                onPressed: _saving ? null : _saveProfile,
+                icon: _saving
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.save_rounded, size: 17),
+                label: Text(s.t('profileSave'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: .5)),
+                style: FilledButton.styleFrom(backgroundColor: mindPurple, foregroundColor: const Color(0xFF160F25), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
+              ),
+            ),
+            const SizedBox(height: 25),
+            Text(s.t('settingsTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 10),
+            Container(
+              decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFF352B4A))),
+              child: Column(children: [
+                ListTile(
+                  leading: const Icon(Icons.language_rounded, color: mindLilac),
+                  title: Text(s.t('languageSetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(s.t('languageSettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: language,
+                      dropdownColor: mindSurfaceRaised,
+                      items: const [
+                        DropdownMenuItem(value: 'en', child: Text('EN')),
+                        DropdownMenuItem(value: 'ar', child: Text('عربي')),
+                        DropdownMenuItem(value: 'fr', child: Text('FR')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) setMindLocale(Locale(value));
+                      },
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.shield_outlined, color: mindLilac),
+                  title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.lock_outline_rounded, color: mindMuted, size: 18),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.cloud_off_rounded, color: mindLilac),
+                  title: Text(s.t('accountComing'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(s.t('accountComingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.info_outline_rounded, color: mindMuted, size: 18),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 20),
+            Center(child: Text('MINDMATCH  ·  2.0', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+          ],
         ),
-        const SizedBox(height: 25),
-        Text(s.t('settingsTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFF352B4A))),
-          child: Column(children: [
-            ListTile(
-              leading: const Icon(Icons.language_rounded, color: mindLilac),
-              title: Text(s.t('languageSetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-              subtitle: Text(s.t('languageSettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-              trailing: DropdownButtonHideUnderline(child: DropdownButton<String>(
-                value: language, dropdownColor: mindSurfaceRaised,
-                items: const [DropdownMenuItem(value: 'en', child: Text('EN')), DropdownMenuItem(value: 'ar', child: Text('عربي')), DropdownMenuItem(value: 'fr', child: Text('FR'))],
-                onChanged: (value) { if (value != null) mindLocale.value = Locale(value); },
-              )),
-            ),
-            const Divider(height: 1, color: Color(0xFF352B4A)),
-            ListTile(
-              leading: const Icon(Icons.shield_outlined, color: mindLilac),
-              title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-              subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-              trailing: const Icon(Icons.lock_outline_rounded, color: mindMuted, size: 18),
-            ),
-            const Divider(height: 1, color: Color(0xFF352B4A)),
-            ListTile(
-              leading: const Icon(Icons.cloud_off_rounded, color: mindLilac),
-              title: Text(s.t('accountComing'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-              subtitle: Text(s.t('accountComingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-              trailing: const Icon(Icons.info_outline_rounded, color: mindMuted, size: 18),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 20),
-        Center(child: Text('MINDMATCH  ·  2.0 FOUNDATION', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
-      ])),
+      ),
+    );
+  }
+}
+
+class _ProfileField extends StatelessWidget {
+  const _ProfileField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.maxLength,
+    this.maxLines = 1,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final int maxLength;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      maxLength: maxLength,
+      maxLines: maxLines,
+      textCapitalization: TextCapitalization.sentences,
+      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        counterStyle: const TextStyle(color: mindMuted, fontSize: 9),
+        filled: true,
+        fillColor: mindSurface,
+        labelStyle: const TextStyle(color: mindLilac, fontSize: 11),
+        hintStyle: const TextStyle(color: mindMuted, fontSize: 11),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF352B4A))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF352B4A))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: mindPurple, width: 1.5)),
+      ),
     );
   }
 }
