@@ -12,17 +12,21 @@ This document is the implementation contract for the 2.0 product rebuild. It is 
 - Keep Arabic RTL, French, and English complete across every new screen.
 - Keep the Android release gate based on installing and launching the actual signed release artifact, not only compiling an AAB.
 
-## Release blocker — signed Android startup
+## Release verification — 2026-12-05
 
-Current main commit: `1893c6f` (2026-12-05). Flutter analyze, unit tests, and AAB compilation completed successfully in workflow run 47527398357. The subsequent emulator step that installs the signed AAB splits and checks that the process remains alive failed. This is still an open release blocker. Do not call the release fixed until the failing logcat evidence is inspected and the signed artifact passes cold-start verification.
+- The signed Android App Bundle built from `main` passed Flutter analyze, the full Flutter test suite, Android release bundle compilation, and the emulator cold-start gate. The universal APK extracted from the signed AAB installed and the app process remained alive for 25 seconds. See [Flutter CI run 47552451961](https://github.com/sbikazis/MINDMATCH/actions/runs/47552451961).
+- The separate diagnostic APK build and its Flutter tests also passed in [Build Android Test APK run 47552451985](https://github.com/sbikazis/MINDMATCH/actions/runs/47552451985). Its duplicate emulator job failed before installation because the software-rendered API 34 emulator's package service broke the ADB pipe; this is runner infrastructure failure, not an observed app crash.
+- Removed that redundant emulator job. The signed-AAB emulator gate remains the authoritative CI startup check.
+- The owner's reported Infinix HOT 30 / Google Play startup crash is **not yet confirmed fixed on physical hardware**. Emulator success does not replace verification on that device; retain device verification as an open release follow-up.
 
 ## Implementation progress — 2026-12-05
 
 - MINDMATCH 2.0 foundation merged to main: four-tab navigation (Home, Discover, Activity, Profile), curated pack discovery, and guest-first preferences.
-- Profile work in progress on main: optional display name, bio, and region persist locally; language preference persists locally; no account or cloud sync is implied.
-- Custom challenge work in progress on main: users can combine 1, 2, or 4 curated packs into 7, 14, or 28 question invitations. The existing MM1 encoder/decoder remains the transport.
-- Added unit coverage for profile serialization/validation and custom challenge pack combinations. Latest CI for commit `bdc9f0d` is queued; do not mark this slice complete until Flutter analyze, all tests, and Android/iOS build workflows finish successfully.
-- The signed-AAB cold-start gate remains open. The main-only emulator test is not run on pull requests; the next successful main workflow must provide the signed-AAB startup evidence.
+- Local profile and language preferences are implemented. Display name, bio, region, and EN/AR/FR language preference persist locally; no account or cloud sync is implied.
+- Custom challenges are implemented: users can combine 1, 2, or 4 curated packs into 7, 14, or 28 question invitations. The existing MM1 encoder/decoder remains unchanged.
+- Content expansion is implemented: 84 original questions across 12 packs, including four new themes (teamwork, creativity, travel, digital life), with English, Arabic, and French prompts and answer choices.
+- Catalog tests verify 84 unique IDs, seven questions per pack, complete Arabic/French question and option translations, and full pack coverage. Flutter analyze, all tests, Android release build, signed-AAB emulator cold start, and iOS build passed on commit `bc8df44dc2cbe126c8037ff9dc65ed8bbde2e0a2`.
+- The MM1 challenge format and all pre-existing question IDs must remain stable as future content is added.
 
 ## 2.0 workstreams
 
@@ -80,5 +84,5 @@ Current main commit: `1893c6f` (2026-12-05). Flutter analyze, unit tests, and AA
 ## Current known baseline
 
 - Flutter app; package `com.sbikazis.mindmatch`; current version `1.0.1+2`.
-- Current app has local quiz history (up to 50 entries), daily streak, eight packs, 56 catalogued questions, challenge codes, QR/share, and AdMob/UMP.
+- Current app has local quiz history (up to 50 entries), daily streak, twelve packs, 84 catalogued questions, challenge codes, QR/share, and AdMob/UMP.
 - No Firebase/Supabase SDK, project configuration, authentication service, or remote database is currently present in the repository.
