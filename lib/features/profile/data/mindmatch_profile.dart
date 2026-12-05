@@ -1,0 +1,132 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+class MindMatchProfileSnapshot {
+  const MindMatchProfileSnapshot({
+    this.displayName = '',
+    this.bio = '',
+    this.region = '',
+    this.localeCode = 'en',
+  });
+
+  final String displayName;
+  final String bio;
+  final String region;
+  final String localeCode;
+
+  Map<String, Object> toJson() => {
+        'displayName': displayName,
+        'bio': bio,
+        'region': region,
+        'localeCode': localeCode,
+      };
+
+  static MindMatchProfileSnapshot fromJson(Object? value) {
+    if (value is! Map<String, dynamic>) {
+      return const MindMatchProfileSnapshot();
+    }
+    String read(String key, int maxLength, String fallback) {
+      final candidate = value[key];
+      if (candidate is! String) return fallback;
+      final trimmed = candidate.trim();
+      return trimmed.length <= maxLength ? trimmed : trimmed.substring(0, maxLength);
+    }
+
+    final locale = read('localeCode', 2, 'en');
+    return MindMatchProfileSnapshot(
+      displayName: read('displayName', 28, ''),
+      bio: read('bio', 120, ''),
+      region: read('region', 48, ''),
+      localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'en',
+    );
+  }
+
+  MindMatchProfileSnapshot copyWith({
+    String? displayName,
+    String? bio,
+    String? region,
+    String? localeCode,
+  }) =>
+      MindMatchProfileSnapshot(
+        displayName: displayName ?? this.displayName,
+        bio: bio ?? this.bio,
+        region: region ?? this.region,
+        localeCode: localeCode ?? this.localeCode,
+      );
+}
+
+/// Stores optional profile details and app preferences on this device only.
+class MindMatchProfile {
+  MindMatchProfile._();
+
+  static final instance = MindMatchProfile._();
+
+  final ValueNotifier<MindMatchProfileSnapshot> snapshot =
+      ValueNotifier(const MindMatchProfileSnapshot());
+
+  bool _loaded = false;
+  Future<void> _writeQueue = Future<void>.value();
+
+  Future<File> _file() async {
+    final directory = await getApplicationDocumentsDirectory();
+    return File('${directory.path}/mindmatch-profile.json');
+  }
+
+  Future<void> load() async {
+    if (_loaded) return;
+    try {
+      final file = await _file();
+      if (await file.exists()) {
+        snapshot.value = MindMatchProfileSnapshot.fromJson(
+          jsonDecode(await file.readAsString()),
+        );
+      }
+    } catch (_) {
+      // A damaged profile must never prevent the user from opening the game.
+      snapshot.value = const MindMatchProfileSnapshot();
+    }
+    _loaded = true;
+  }
+
+  Future<void> update({
+    required String displayName,
+    required String bio,
+    required String region,
+  }) async {
+    await load();
+    snapshot.value = snapshot.value.copyWith(
+      displayName: displayName.trim().characters.take(28).toString(),
+      bio: bio.trim().characters.take(120).toString(),
+      region: region.trim().characters.take(48).toString(),
+    );
+    await _persist();
+  }
+
+  Future<void> updateLocale(String localeCode) async {
+    if (!const {'en', 'ar', 'fr'}.contains(localeCode)) return;
+    await load();
+    snapshot.value = snapshot.value.copyWith(localeCode: localeCode);
+    await _persist();
+  }
+
+  Future<void> _persist() {
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        final file = await _file();
+        final temporary = File('${file.path}.tmp');
+        await temporary.writeAsString(
+          jsonEncode(snapshot.value.toJson()),
+          flush: true,
+        );
+        if (await file.exists()) await file.delete();
+        await temporary.rename(file.path);
+      } catch (_) {
+        // Local profile convenience must never block a quiz or app startup.
+      }
+    });
+    return _writeQueue;
+  }
+}
