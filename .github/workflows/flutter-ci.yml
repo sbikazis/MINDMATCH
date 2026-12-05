@@ -95,26 +95,14 @@ jobs:
             curl -fL --retry 3 "https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar" -o "$RUNNER_TEMP/bundletool.jar"
             DEVICE_ID="$(adb devices | awk '$2 == "device" {print $1; exit}')"
             test -n "$DEVICE_ID"
-            java -jar "$RUNNER_TEMP/bundletool.jar" build-apks \
-              --bundle=build/app/outputs/bundle/release/app-release.aab \
-              --output="$RUNNER_TEMP/mindmatch-device.apks" \
-              --connected-device \
-              --device-id="$DEVICE_ID" \
-              --ks="$ANDROID_KEYSTORE_PATH" \
-              --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" \
-              --ks-key-alias="$ANDROID_KEY_ALIAS" \
-              --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
+            java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/mindmatch-device.apks" --connected-device --device-id="$DEVICE_ID" --ks="$ANDROID_KEYSTORE_PATH" --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" --ks-key-alias="$ANDROID_KEY_ALIAS" --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
             adb logcat -c
             java -jar "$RUNNER_TEMP/bundletool.jar" install-apks --apks="$RUNNER_TEMP/mindmatch-device.apks"
             adb shell am force-stop com.sbikazis.mindmatch
             adb shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
             adb logcat -d -v threadtime > diagnostics/signed-aab-startup-logcat.txt
-            if ! adb shell pidof com.sbikazis.mindmatch >/dev/null; then
-              echo "FAIL: MINDMATCH process exited after installing the signed AAB device splits."
-              grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true
-              exit 1
-            fi
+            adb shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed AAB device splits."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
             echo "PASS: MINDMATCH process remained alive for 25 seconds after signed AAB split install."
             adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
       - name: Upload signed AAB startup diagnostics
