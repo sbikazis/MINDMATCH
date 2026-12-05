@@ -33,9 +33,9 @@ void main() {
 
     test('limits profile fields without splitting Unicode code points', () {
       final profile = MindMatchProfileSnapshot.fromJson({
-        'displayName': '😀' * 35,
-        'bio': 'é' * 140,
-        'region': '界' * 60,
+        'displayName': List.filled(35, '😀').join(),
+        'bio': List.filled(140, 'é').join(),
+        'region': List.filled(60, '界').join(),
         'localeCode': 'ar',
       });
 
