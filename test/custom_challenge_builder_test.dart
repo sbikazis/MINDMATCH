@@ -29,29 +29,19 @@ void main() {
     });
 
     test('every two-theme and four-theme combination is a valid MM1 size', () {
-      for (var a = 0; a < 8; a++) {
-        for (var b = a + 1; b < 8; b++) {
-          final pair = CustomChallengeBuilder.buildQuestions({
-            'friendship',
-            'deep',
-            'chaos',
-            'social',
-            'lifestyle',
-            'ambition',
-            'imagination',
-            'connection',
-          }.toList().asMap().entries
-              .where((entry) => entry.key == a || entry.key == b)
-              .map((entry) => entry.value)
-              .toSet());
-          expect(pair, hasLength(14), reason: 'pair $a/$b');
-        }
-      }
-
       const ids = [
         'friendship', 'deep', 'chaos', 'social',
         'lifestyle', 'ambition', 'imagination', 'connection',
       ];
+      for (var a = 0; a < ids.length; a++) {
+        for (var b = a + 1; b < ids.length; b++) {
+          expect(
+            CustomChallengeBuilder.buildQuestions({ids[a], ids[b]}),
+            hasLength(14),
+            reason: 'pair $a/$b',
+          );
+        }
+      }
       for (var a = 0; a < ids.length; a++) {
         for (var b = a + 1; b < ids.length; b++) {
           for (var c = b + 1; c < ids.length; c++) {
