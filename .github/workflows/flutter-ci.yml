@@ -88,6 +88,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -eu
             mkdir -p diagnostics
