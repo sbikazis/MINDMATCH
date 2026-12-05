@@ -32,7 +32,7 @@ class MindMatchProfileSnapshot {
       final candidate = value[key];
       if (candidate is! String) return fallback;
       final trimmed = candidate.trim();
-      return trimmed.length <= maxLength ? trimmed : trimmed.substring(0, maxLength);
+      return String.fromCharCodes(trimmed.runes.take(maxLength));
     }
 
     final locale = read('localeCode', 2, 'en');
