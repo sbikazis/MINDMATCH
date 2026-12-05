@@ -14,7 +14,7 @@ class LocalizedQuestion {
 }
 
 LocalizedQuestion localizedQuestion(QuizQuestion question, String languageCode) {
-  final data = _translations[question.id]?[languageCode] ?? expandedQuestionTranslations[question.id]?[languageCode];
+  final data = _translations[question.id]?[languageCode] ?? expandedQuestionTranslations[question.id]?[languageCode] ?? nextWaveQuestionTranslations[question.id]?[languageCode];
   if (data == null) return LocalizedQuestion(question.category, question.prompt, question.options);
   return LocalizedQuestion(data[0], data[1], data.sublist(2));
 }
