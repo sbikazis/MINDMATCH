@@ -51,4 +51,14 @@ void main() {
     final tomorrow = dailyQuestions(DateTime(2026, 11, 25)).map((question) => question.id).toSet();
     expect(today, isNot(equals(tomorrow)));
   });
+
+  test('quick mix is a repeatable seven-question unique round', () {
+    final first = quickMixQuestions(seed: 42);
+    final second = quickMixQuestions(seed: 42);
+    expect(first, hasLength(7));
+    expect(first.map((question) => question.id).toSet(), hasLength(7));
+    expect(first.map((question) => question.id).toList(),
+        second.map((question) => question.id).toList());
+    expect(mindMatchQuestions, hasLength(84));
+  });
 }
