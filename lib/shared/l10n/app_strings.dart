@@ -7,7 +7,7 @@ class AppStrings {
 
   static const _values = <String, Map<String, String>>{
     'brandTag': {'en':'THE SOCIAL MIND GAME','ar':'لعبة العقول الاجتماعية','fr':'LE JEU DES ESPRITS'},
-    'quickQs': {'en':'56 QUICK QUESTIONS','ar':'٥٦ سؤالاً سريعاً','fr':'56 QUESTIONS'},
+    'quickQs': {'en':'84 QUICK QUESTIONS','ar':'٨٤ سؤالاً سريعاً','fr':'84 QUESTIONS'},
     'eyebrow': {'en':'✦  ONE GAME. TWO MINDS.  ✦','ar':'✦  لعبة واحدة، عقلان  ✦','fr':'✦  UN JEU. DEUX ESPRITS.  ✦'},
     'heroTitle': {'en':'SAME BRAIN?\nLET’S FIND OUT.','ar':'هل نفكر بنفس الطريقة؟\nلنكتشف ذلك!','fr':'LE MÊME CERVEAU ?\nVÉRIFIONS !'},
     'heroBody': {'en':'Your choices say more than you think. Answer unexpected questions, challenge your people, and see where your minds meet.','ar':'اختياراتك تكشف أكثر مما تتوقع. أجب عن أسئلة ممتعة، وتحدَّ أصدقاءك واكتشف مدى تشابه عقولكم.','fr':'Tes choix en disent long. Réponds à des questions surprenantes, défie tes proches et découvre vos points communs.'},
@@ -105,6 +105,9 @@ class AppStrings {
     'discoverBody': {'en':'Choose a world, answer your way, then invite someone into the same questions.','ar':'اختر عالماً، وأجب بطريقتك، ثم ادعُ شخصاً لخوض الأسئلة نفسها.','fr':'Choisis un univers, réponds à ta façon, puis invite quelqu’un à relever le même défi.'},
     'discoverMixTitle': {'en':'Surprise me','ar':'فاجئني','fr':'Surprends-moi'},
     'discoverMixBody': {'en':'Jump into the full question journey with a mixed selection.','ar':'ابدأ رحلة أسئلة متنوعة ومليئة بالمفاجآت.','fr':'Lance-toi dans un parcours de questions variées.'},
+    'quickMixTitle': {'en':'Quick spark · 7 questions','ar':'شرارة سريعة · ٧ أسئلة','fr':'Étincelle rapide · 7 questions'},
+    'quickMixBody': {'en':'A fresh random mix from all 84 questions. Every round feels different.','ar':'مزيج عشوائي جديد من بين ٨٤ سؤالاً. كل جولة مختلفة.','fr':'Un mélange aléatoire parmi 84 questions. Chaque partie est différente.'},
+    'quickMixStart': {'en':'START QUICK ROUND','ar':'ابدأ الجولة السريعة','fr':'LANCER LA PARTIE RAPIDE'},
     'discoverPacks': {'en':'EXPLORE THE WORLDS','ar':'استكشف العوالم','fr':'EXPLORE LES UNIVERS'},
     'profileEyebrow': {'en':'YOUR MINDMATCH SPACE','ar':'مساحتك في مايند ماتش','fr':'TON ESPACE MINDMATCH'},
     'profileTitle': {'en':'Your space. Your pace.','ar':'مساحتك، وعلى طريقتك.','fr':'Ton espace, ton rythme.'},
