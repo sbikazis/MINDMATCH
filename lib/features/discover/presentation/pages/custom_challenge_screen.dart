@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
+import 'package:mindmatch/features/challenges/domain/custom_challenge_builder.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -18,7 +19,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
       .where((pack) => _selected.contains(pack.id))
       .fold(0, (total, pack) => total + pack.questions.length);
 
-  bool get _canStart => const {7, 14, 28}.contains(_questionCount);
+  bool get _canStart => CustomChallengeBuilder.buildQuestions(_selected) != null;
 
   void _toggle(String id) {
     setState(() {
@@ -32,10 +33,8 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
 
   void _start() {
     if (!_canStart) return;
-    final questions = quizPacks
-        .where((pack) => _selected.contains(pack.id))
-        .expand((pack) => pack.questions)
-        .toList(growable: false);
+    final questions = CustomChallengeBuilder.buildQuestions(_selected);
+    if (questions == null) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => QuizScreen(questions: questions),
