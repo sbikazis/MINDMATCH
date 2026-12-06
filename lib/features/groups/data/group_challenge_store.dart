@@ -186,7 +186,16 @@ class GroupChallengeStore {
     LocalGroupChallenge group,
     String responseCode,
   ) {
-    final decoded = decodeParticipantResponse(group, responseCode);
+    final decoded = ChallengeCodec.decode(
+      responseCode,
+      expectedQuestions: group.hostAnswers.length,
+    );
+    if (decoded.questionIds.isEmpty ||
+        !listEquals(decoded.questionIds, group.questionIds)) {
+      throw const FormatException(
+        'This response belongs to a different question set.',
+      );
+    }
     return decoded;
   }
 
@@ -208,16 +217,7 @@ class GroupChallengeStore {
     )) {
       throw ArgumentError('This participant name is already in the group.');
     }
-    final decoded = ChallengeCodec.decode(
-      responseCode,
-      expectedQuestions: group.hostAnswers.length,
-    );
-    if (decoded.questionIds.isEmpty ||
-        !listEquals(decoded.questionIds, group.questionIds)) {
-      throw const FormatException(
-        'This response belongs to a different question set.',
-      );
-    }
+    final decoded = decodeParticipantResponse(group, responseCode);
     final updated = LocalGroupChallenge(
       id: group.id,
       title: group.title,
