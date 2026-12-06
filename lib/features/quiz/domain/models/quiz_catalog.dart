@@ -37,6 +37,14 @@ List<QuizQuestion> quickMixQuestions({int? seed}) {
   return shuffled.take(7).toList(growable: false);
 }
 
+/// A longer solo session with 28 distinct questions from the whole library.
+/// A seed can be supplied to make a round reproducible in tests.
+List<QuizQuestion> marathonQuestions({int? seed}) {
+  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
+    ..shuffle(Random(seed));
+  return shuffled.take(28).toList(growable: false);
+}
+
 List<QuizQuestion> dailyQuestions(DateTime date) {
   final dayNumber = DateTime.utc(date.year, date.month, date.day).difference(DateTime.utc(2024, 1, 1)).inDays;
   final start = (dayNumber * 11) % mindMatchQuestions.length;
