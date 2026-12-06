@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -25,7 +26,7 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
   void initState() {
     super.initState();
     _selectedGroupId = widget.initialGroupId;
-    GroupChallengeStore.instance.load();
+    unawaited(GroupChallengeStore.instance.load());
   }
 
   @override
