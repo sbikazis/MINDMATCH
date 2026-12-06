@@ -99,6 +99,8 @@ export default {
             questionIds: body.value.questionIds,
             hostAnswers: body.value.hostAnswers,
           });
+          if (created.error === "room_code_collision") continue;
+          if (created.error) return json({ error: created.error }, 400);
           return json({
             roomCode: code,
             hostToken: created.token,
@@ -123,20 +125,16 @@ export default {
       if (!name) return json({ error: "invalid_name" }, 400);
       try {
         const joined = await env.ROOMS.getByName(code).joinRoom({ name });
+        if (joined.error) {
+          const status = joined.error === "room_not_found" || joined.error === "room_expired" ? 404 : 409;
+          return json({ error: joined.error }, status);
+        }
         return json({
           roomCode: code,
           participantToken: joined.token,
           expiresAt: joined.expiresAt,
           snapshot: joined.snapshot,
         }, 201);
-      } catch (error) {
-        const message = error?.message || "";
-        if (message === "room_not_found" || message === "room_expired") return json({ error: message }, 404);
-        if (message === "room_full" || message === "room_already_started" || message === "name_taken") {
-          return json({ error: message }, 409);
-        }
-        throw error;
-      }
     }
 
     const socketMatch = url.pathname.match(/^\/v1\/rooms\/([A-Z2-9]+)\/socket$/);
@@ -191,11 +189,11 @@ export class MindMatchRoom extends DurableObject {
   }
 
   async createRoom({ code, questionIds, hostAnswers }) {
-    if (!validateCreatePayload({ questionIds, hostAnswers })) throw new Error("invalid_room_payload");
+    if (!validateCreatePayload({ questionIds, hostAnswers })) return { error: "invalid_room_payload" };
     const token = randomToken();
     const tokenHash = await hashToken(token);
     // No await between the collision check and insert: concurrent creates cannot overwrite a room.
-    if (this.roomRow()) throw new Error("room_code_collision");
+    if (this.roomRow()) return { error: "room_code_collision" };
     const now = Date.now();
     const expiresAt = now + ROOM_TTL_MS;
     this.ctx.storage.sql.exec(
@@ -214,18 +212,18 @@ export class MindMatchRoom extends DurableObject {
     const room = this.roomRow();
     if (!room) {
       await this.ctx.storage.setAlarm(Date.now() + 60_000);
-      throw new Error("room_not_found");
+      return { error: "room_not_found" };
     }
-    if (room.expires_at <= Date.now()) throw new Error("room_expired");
-    if (room.status !== "waiting") throw new Error("room_already_started");
+    if (room.expires_at <= Date.now()) return { error: "room_expired" };
+    if (room.status !== "waiting") return { error: "room_already_started" };
     const cleanName = normalizeParticipantName(name);
-    if (!cleanName) throw new Error("invalid_name");
+    if (!cleanName) return { error: "invalid_name" };
     const count = this.ctx.storage.sql.exec("SELECT COUNT(*) AS count FROM participants").one().count;
-    if (count >= MAX_ROOM_PARTICIPANTS + 1) throw new Error("room_full");
+    if (count >= MAX_ROOM_PARTICIPANTS + 1) return { error: "room_full" };
     const duplicate = this.ctx.storage.sql.exec(
       "SELECT id FROM participants WHERE lower(name) = lower(?) LIMIT 1", cleanName
     ).toArray()[0];
-    if (duplicate) throw new Error("name_taken");
+    if (duplicate) return { error: "name_taken" };
 
     const id = crypto.randomUUID();
     const token = randomToken();
@@ -236,7 +234,7 @@ export class MindMatchRoom extends DurableObject {
         id, cleanName, tokenHash, Date.now()
       );
     } catch {
-      throw new Error("name_taken");
+      return { error: "name_taken" };
     }
     return { token, expiresAt: room.expires_at, snapshot: this.snapshot() };
   }

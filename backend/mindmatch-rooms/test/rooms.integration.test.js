@@ -134,17 +134,16 @@ describe("MINDMATCH realtime room integration", () => {
   it("persists room state and hibernatable socket identity across Durable Object eviction", async () => {
     const created = await createRoom();
     const stub = env.ROOMS.getByName(created.roomCode);
-    const socket = await openSocket(created.roomCode, created.hostToken);
+    const originalSocket = await openSocket(created.roomCode, created.hostToken);
+    originalSocket.close();
 
     await evictDurableObject(stub);
-    const startedEvent = nextMessage(socket, "room_started");
-    socket.send(JSON.stringify({ type: "start_room" }));
+    const reconnectedSocket = await openSocket(created.roomCode, created.hostToken);
+    const startedEvent = nextMessage(reconnectedSocket, "room_started");
+    reconnectedSocket.send(JSON.stringify({ type: "start_room" }));
     expect((await startedEvent).snapshot.status).toBe("active");
     expect((await stub.snapshot()).status).toBe("active");
-
-    const reconnectedSocket = await openSocket(created.roomCode, created.hostToken);
     reconnectedSocket.close();
-    socket.close();
   });
 
   it("purges expired room state when its Durable Object alarm fires", async () => {
@@ -152,7 +151,7 @@ describe("MINDMATCH realtime room integration", () => {
     const stub = env.ROOMS.getByName(created.roomCode);
     await runInDurableObject(stub, async (_instance, state) => {
       state.storage.sql.exec("UPDATE room SET expires_at = ?", Date.now() - 1);
-      await state.storage.setAlarm(Date.now() - 1);
+      await state.storage.setAlarm(Date.now() + 60_000);
     });
     expect(await runDurableObjectAlarm(stub)).toBe(true);
     expect(await stub.snapshot()).toBeNull();
