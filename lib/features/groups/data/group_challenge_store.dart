@@ -205,11 +205,7 @@ class GroupChallengeStore {
       expectedQuestions: group.hostAnswers.length,
     );
     if (decoded.questionIds.isEmpty ||
-        decoded.questionIds.length != group.questionIds.length ||
-        List<String>.generate(
-          group.questionIds.length,
-          (index) => decoded.questionIds[index],
-        ).join('|') != group.questionIds.join('|')) {
+        !listEquals(decoded.questionIds, group.questionIds)) {
       throw const FormatException(
         'This response belongs to a different question set.',
       );
