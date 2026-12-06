@@ -9,7 +9,7 @@
     "check": "wrangler deploy --dry-run --outdir .wrangler/deploy"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.10.3",
+    "@cloudflare/vitest-pool-workers": "0.8.22",
     "vitest": "^4.1.0",
     "wrangler": "^4.0.0"
   }

@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Worker test dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Run Durable Object integration and validation tests
         run: npm test
       - name: Validate Worker bundle and Durable Object migration
