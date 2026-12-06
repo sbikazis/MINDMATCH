@@ -69,6 +69,11 @@ function allowRequest(request, bucket, limit) {
   const key = bucket + ":" + ip;
   const now = Date.now();
   const current = rateBuckets.get(key);
+  if (rateBuckets.size > 10_000) {
+    for (const [bucketKey, bucketValue] of rateBuckets) {
+      if (now - bucketValue.startedAt >= 60_000) rateBuckets.delete(bucketKey);
+    }
+  }
   if (!current || now - current.startedAt >= 60_000) {
     rateBuckets.set(key, { startedAt: now, count: 1 });
     return true;
@@ -92,24 +97,19 @@ export default {
 
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const code = generateRoomCode(crypto.getRandomValues(new Uint8Array(10)));
-        const room = env.ROOMS.getByName(code);
-        try {
-          const created = await room.createRoom({
-            code,
-            questionIds: body.value.questionIds,
-            hostAnswers: body.value.hostAnswers,
-          });
-          if (created.error === "room_code_collision") continue;
-          if (created.error) return json({ error: created.error }, 400);
-          return json({
-            roomCode: code,
-            hostToken: created.token,
-            expiresAt: created.expiresAt,
-            snapshot: created.snapshot,
-          }, 201);
-        } catch (error) {
-          if (error?.message !== "room_code_collision") throw error;
-        }
+        const created = await env.ROOMS.getByName(code).createRoom({
+          code,
+          questionIds: body.value.questionIds,
+          hostAnswers: body.value.hostAnswers,
+        });
+        if (created.error === "room_code_collision") continue;
+        if (created.error) return json({ error: created.error }, 400);
+        return json({
+          roomCode: code,
+          hostToken: created.token,
+          expiresAt: created.expiresAt,
+          snapshot: created.snapshot,
+        }, 201);
       }
       return json({ error: "room_creation_unavailable" }, 503);
     }
@@ -123,18 +123,18 @@ export default {
       if (body.error) return json({ error: body.error }, body.error === "payload_too_large" ? 413 : 400);
       const name = normalizeParticipantName(body.value?.name);
       if (!name) return json({ error: "invalid_name" }, 400);
-      try {
-        const joined = await env.ROOMS.getByName(code).joinRoom({ name });
-        if (joined.error) {
-          const status = joined.error === "room_not_found" || joined.error === "room_expired" ? 404 : 409;
-          return json({ error: joined.error }, status);
-        }
-        return json({
-          roomCode: code,
-          participantToken: joined.token,
-          expiresAt: joined.expiresAt,
-          snapshot: joined.snapshot,
-        }, 201);
+
+      const joined = await env.ROOMS.getByName(code).joinRoom({ name });
+      if (joined.error) {
+        const status = joined.error === "room_not_found" || joined.error === "room_expired" ? 404 : 409;
+        return json({ error: joined.error }, status);
+      }
+      return json({
+        roomCode: code,
+        participantToken: joined.token,
+        expiresAt: joined.expiresAt,
+        snapshot: joined.snapshot,
+      }, 201);
     }
 
     const socketMatch = url.pathname.match(/^\/v1\/rooms\/([A-Z2-9]+)\/socket$/);
@@ -154,7 +154,6 @@ export default {
 export class MindMatchRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sockets = new Set();
     ctx.blockConcurrencyWhile(async () => {
       ctx.storage.sql.exec(`
         CREATE TABLE IF NOT EXISTS room (
@@ -267,6 +266,7 @@ export class MindMatchRoom extends DurableObject {
     const room = this.roomRow();
     if (!room) return json({ error: "room_not_found" }, 404);
     if (room.expires_at <= Date.now()) return json({ error: "room_expired" }, 410);
+    if (room.status === "closed") return json({ error: "room_closed" }, 410);
     const authorization = request.headers.get("authorization") || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!token || token.length > 128) return json({ error: "unauthorized" }, 401);
@@ -276,19 +276,21 @@ export class MindMatchRoom extends DurableObject {
     ).toArray()[0];
     if (!participant) return json({ error: "unauthorized" }, 401);
 
-    const pair = new WebSocketPair();
-    const client = pair[0];
-    const server = pair[1];
-    server.accept();
-    this.sockets.add(server);
-    server.addEventListener("message", (event) => {
-      void this.onSocketMessage(server, participant, event.data);
-    });
-    server.addEventListener("close", () => this.sockets.delete(server));
-    server.addEventListener("error", () => this.sockets.delete(server));
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ participantId: participant.id, role: participant.role });
     server.send(JSON.stringify({ type: "room_snapshot", snapshot: this.snapshot() }));
     return new Response(null, { status: 101, webSocket: client });
   }
+
+  async webSocketMessage(socket, raw) {
+    const participant = socket.deserializeAttachment();
+    await this.onSocketMessage(socket, participant, raw);
+  }
+
+  webSocketClose() {}
+
+  webSocketError() {}
 
   async onSocketMessage(socket, participant, raw) {
     try {
@@ -343,7 +345,7 @@ export class MindMatchRoom extends DurableObject {
           return;
         }
         const current = this.ctx.storage.sql.exec(
-          "SELECT answers FROM participants WHERE id = ?", participant.id
+          "SELECT answers FROM participants WHERE id = ?", participant.participantId
         ).toArray()[0];
         if (!current || current.answers !== null) {
           this.send(socket, { type: "protocol_error", code: "duplicate_or_unknown_submission" });
@@ -352,7 +354,7 @@ export class MindMatchRoom extends DurableObject {
         const score = calculateMatchPercent(hostAnswers, message.answers);
         this.ctx.storage.sql.exec(
           "UPDATE participants SET answers = ?, score = ? WHERE id = ? AND answers IS NULL",
-          JSON.stringify(message.answers), score, participant.id
+          JSON.stringify(message.answers), score, participant.participantId
         );
         const snapshot = this.snapshot();
         this.broadcast({
@@ -369,7 +371,7 @@ export class MindMatchRoom extends DurableObject {
           this.send(socket, { type: "protocol_error", code: "host_must_close_room" });
           return;
         }
-        this.ctx.storage.sql.exec("DELETE FROM participants WHERE id = ?", participant.id);
+        this.ctx.storage.sql.exec("DELETE FROM participants WHERE id = ?", participant.participantId);
         this.broadcast({ type: "participant_left", snapshot: this.snapshot() });
         socket.close(1000, "Left room");
         return;
@@ -382,8 +384,7 @@ export class MindMatchRoom extends DurableObject {
         }
         this.ctx.storage.sql.exec("UPDATE room SET status = 'closed' WHERE singleton = 1");
         this.broadcast({ type: "room_closed" });
-        for (const peer of this.sockets) peer.close(1000, "Room closed");
-        this.sockets.clear();
+        for (const peer of this.ctx.getWebSockets()) peer.close(1000, "Room closed");
         await this.ctx.storage.setAlarm(Date.now() + 60_000);
         return;
       }
@@ -400,9 +401,8 @@ export class MindMatchRoom extends DurableObject {
 
   broadcast(message) {
     const encoded = JSON.stringify(message);
-    for (const socket of this.sockets) {
+    for (const socket of this.ctx.getWebSockets()) {
       if (socket.readyState === WebSocket.OPEN) socket.send(encoded);
-      else this.sockets.delete(socket);
     }
   }
 
@@ -414,8 +414,7 @@ export class MindMatchRoom extends DurableObject {
       return;
     }
     this.broadcast({ type: "room_expired" });
-    for (const socket of this.sockets) socket.close(1000, "Room expired");
-    this.sockets.clear();
+    for (const socket of this.ctx.getWebSockets()) socket.close(1000, "Room expired");
     this.ctx.storage.sql.exec("DELETE FROM participants");
     this.ctx.storage.sql.exec("DELETE FROM room");
   }
