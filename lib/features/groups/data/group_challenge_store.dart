@@ -212,6 +212,9 @@ class GroupChallengeStore {
       throw ArgumentError('Enter a name of 1 to 32 characters.');
     }
     final group = groups.value[groupIndex];
+    if (group.participants.length >= 100) {
+      throw StateError('This group has reached its participant limit.');
+    }
     if (group.participants.any(
       (item) => item.name.toLowerCase() == cleanName.toLowerCase(),
     )) {
