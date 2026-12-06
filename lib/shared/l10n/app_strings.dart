@@ -64,6 +64,7 @@ class AppStrings {
     'groupAddButton': {'en':'ADD TO LEADERBOARD','ar':'أضف إلى الترتيب','fr':'AJOUTER AU CLASSEMENT'},
     'groupLeaderboard': {'en':'GROUP MATCH SCORES','ar':'نتائج تطابق المجموعة','fr':'SCORES DU GROUPE'},
     'groupWaiting': {'en':'Waiting for the first friend to send a response.','ar':'بانتظار أول صديق لإرسال إجاباته.','fr':'En attente de la première réponse.'},
+    'groupDeleteConfirm': {'en':'Delete this group and all participant results from this device?','ar':'هل تريد حذف هذه المجموعة وكل نتائج المشاركين من هذا الجهاز؟','fr':'Supprimer ce groupe et tous les résultats des participants de cet appareil ?'},
     'groupDelete': {'en':'DELETE THIS GROUP','ar':'احذف هذه المجموعة','fr':'SUPPRIMER CE GROUPE'},
     'groupLocalPrivacy': {'en':'Group answers and scores stay on this device. Nothing is uploaded.','ar':'إجابات المجموعة ونتائجها تبقى على هذا الجهاز. لا يتم رفع أي بيانات.','fr':'Les réponses et scores du groupe restent sur cet appareil. Rien n’est envoyé en ligne.'},
     'groupNotFound': {'en':'This group challenge is no longer available.','ar':'هذا التحدي الجماعي لم يعد متاحاً.','fr':'Ce défi de groupe n’est plus disponible.'},
