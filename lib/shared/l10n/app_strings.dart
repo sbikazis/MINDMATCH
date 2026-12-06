@@ -74,6 +74,7 @@ class AppStrings {
     'groupSaveError': {'en':'Could not save this response. Please try again.','ar':'تعذر حفظ هذه الإجابة. حاول مرة أخرى.','fr':'Impossible d’enregistrer cette réponse. Réessaie.'},
     'groupCreate': {'en':'CREATE A GROUP CHALLENGE','ar':'أنشئ تحدياً جماعياً','fr':'CRÉER UN DÉFI DE GROUPE'},
     'groupResponseCode': {'en':'COPY MY RESPONSE CODE','ar':'انسخ رمز إجاباتي','fr':'COPIER MON CODE DE RÉPONSE'},
+    'groupResponseShareBody': {'en':'Send this code to the person who created the group challenge.','ar':'أرسل هذا الرمز إلى الشخص الذي أنشأ التحدي الجماعي.','fr':'Envoie ce code à la personne qui a créé le défi de groupe.'},
     'groupResponseShare': {'en':'SHARE MY RESPONSE CODE','ar':'شارك رمز إجاباتي','fr':'PARTAGER MON CODE DE RÉPONSE'},
     'groupResponseCopied': {'en':'Response code copied. Send it to the group host.','ar':'تم نسخ رمز إجاباتك. أرسله إلى منشئ المجموعة.','fr':'Code de réponse copié. Envoie-le à l’organisateur.'},
     'groupDefaultTitle': {'en':'My MINDMATCH group','ar':'مجموعتي في MINDMATCH','fr':'Mon groupe MINDMATCH'},
