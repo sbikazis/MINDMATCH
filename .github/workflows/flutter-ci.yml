@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest validation run for each branch to avoid a stale CI queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze-and-test:
     runs-on: ubuntu-24.04
