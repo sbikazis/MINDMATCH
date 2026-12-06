@@ -182,6 +182,14 @@ class GroupChallengeStore {
     return group;
   }
 
+  static ChallengeData decodeParticipantResponse(
+    LocalGroupChallenge group,
+    String responseCode,
+  ) {
+    final decoded = decodeParticipantResponse(group, responseCode);
+    return decoded;
+  }
+
   Future<LocalGroupChallenge> addParticipant({
     required String groupId,
     required String name,
