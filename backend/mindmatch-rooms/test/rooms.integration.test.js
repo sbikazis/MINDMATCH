@@ -131,16 +131,19 @@ describe("MINDMATCH realtime room integration", () => {
     expect((await join(" alex ")).status).toBe(409);
   });
 
-  it("persists room state across Durable Object eviction and keeps sockets reconnectable", async () => {
+  it("persists room state and hibernatable socket identity across Durable Object eviction", async () => {
     const created = await createRoom();
     const stub = env.ROOMS.getByName(created.roomCode);
     const socket = await openSocket(created.roomCode, created.hostToken);
 
     await evictDurableObject(stub);
-    const pong = nextMessage(socket, "pong");
-    socket.send(JSON.stringify({ type: "ping" }));
-    expect((await pong).at).toBeGreaterThan(0);
-    expect((await stub.snapshot()).status).toBe("waiting");
+    const startedEvent = nextMessage(socket, "room_started");
+    socket.send(JSON.stringify({ type: "start_room" }));
+    expect((await startedEvent).snapshot.status).toBe("active");
+    expect((await stub.snapshot()).status).toBe("active");
+
+    const reconnectedSocket = await openSocket(created.roomCode, created.hostToken);
+    reconnectedSocket.close();
     socket.close();
   });
 
@@ -153,5 +156,17 @@ describe("MINDMATCH realtime room integration", () => {
     });
     expect(await runDurableObjectAlarm(stub)).toBe(true);
     expect(await stub.snapshot()).toBeNull();
+  });
+
+  it("rejects request bodies above the configured size limit", async () => {
+    const response = await exports.default.fetch("https://mindmatch.test/v1/rooms", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "content-length": "33000",
+      },
+      body: "x".repeat(33_000),
+    });
+    expect(response.status).toBe(413);
   });
 });

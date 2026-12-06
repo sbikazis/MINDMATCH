@@ -31,10 +31,32 @@ async function hashToken(token) {
 async function readJson(request) {
   const declared = Number(request.headers.get("content-length") || 0);
   if (declared > MAX_MESSAGE_BYTES) return { error: "payload_too_large" };
-  const raw = await request.text();
-  if (encoder.encode(raw).byteLength > MAX_MESSAGE_BYTES) return { error: "payload_too_large" };
+  if (!request.body) return { error: "invalid_json" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
   try {
-    return { value: JSON.parse(raw) };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_MESSAGE_BYTES) {
+        await reader.cancel();
+        return { error: "payload_too_large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "invalid_json" };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { value: JSON.parse(new TextDecoder().decode(bytes)) };
   } catch {
     return { error: "invalid_json" };
   }
@@ -247,7 +269,6 @@ export class MindMatchRoom extends DurableObject {
     const room = this.roomRow();
     if (!room) return json({ error: "room_not_found" }, 404);
     if (room.expires_at <= Date.now()) return json({ error: "room_expired" }, 410);
-    if (room.status === "closed") return json({ error: "room_closed" }, 410);
     const authorization = request.headers.get("authorization") || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!token || token.length > 128) return json({ error: "unauthorized" }, 401);
