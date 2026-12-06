@@ -56,6 +56,7 @@ This document is the implementation contract for the 2.0 product rebuild. It is 
 - Keep old question IDs and challenge payloads valid.
 
 ### D. Accounts and cloud data
+- Next social milestone: secure live friend rooms using an isolated Cloudflare Worker and one SQLite-backed Durable Object per room. The protocol, privacy rules, room lifecycle, test matrix, and deployment gates are specified in [MINDMATCH_REALTIME_ROOMS_DESIGN.md](MINDMATCH_REALTIME_ROOMS_DESIGN.md). This is design-only until the current offline-group CI gate is green; no Worker, namespace, or mobile remote endpoint has been deployed.
 - Add guest-first onboarding and optional email/password sign-up, sign-in, password reset, and account deletion.
 - Add profile editing (display name, avatar, bio, language, privacy controls).
 - Add cloud sync for profile and explicitly opted-in history, with conflict handling and local cache.
