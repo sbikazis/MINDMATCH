@@ -25,8 +25,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() { _codeController.dispose(); super.dispose(); }
 
   void _startQuiz({ChallengeData? challenge, List<QuizQuestion>? questions, bool isDaily = false}) {
+    final sessionQuestions = challenge == null
+        ? (questions ?? marathonQuestions())
+        : questions;
     Navigator.of(context).push(PageRouteBuilder<void>(
-      pageBuilder: (_, animation, secondaryAnimation) => QuizScreen(incomingChallenge: challenge, questions: questions, isDaily: isDaily),
+      pageBuilder: (_, animation, secondaryAnimation) => QuizScreen(incomingChallenge: challenge, questions: sessionQuestions, isDaily: isDaily),
       transitionsBuilder: (_, animation, secondaryAnimation, child) {
         final curve = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
         return FadeTransition(opacity: curve, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, .035), end: Offset.zero).animate(curve), child: child));
