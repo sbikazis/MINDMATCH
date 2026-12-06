@@ -13,6 +13,8 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/groups/data/group_challenge_store.dart';
+import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
 
 class ResultScreen extends StatefulWidget{
   const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true});
@@ -45,6 +47,37 @@ class _ResultScreenState extends State<ResultScreen>{
     setState(()=>_copied=true);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(AppStrings.of(context).t('copiedToast'))));
   }
+  Future<void> _copyResponseCode() async {
+    await Clipboard.setData(ClipboardData(text: _challengeCode));
+    if (!mounted) return;
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppStrings.of(context).t('groupResponseCopied'))),
+    );
+  }
+
+  Future<void> _shareResponseCode() async {
+    final s = AppStrings.of(context);
+    await Share.share(
+      '${s.t('groupResponseCode')}:\n$_challengeCode\n'
+      'Send this code to the person who created the group challenge.',
+      subject: 'MINDMATCH — my challenge answers',
+    );
+  }
+
+  Future<void> _createGroupChallenge() async {
+    final s = AppStrings.of(context);
+    final group = await GroupChallengeStore.instance.create(
+      title: s.t('groupDefaultTitle'),
+      questionIds: widget.quizQuestions.map((question) => question.id).toList(growable: false),
+      hostAnswers: widget.answers,
+    );
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => GroupChallengesScreen(initialGroupId: group.id),
+    ));
+  }
+
   Future<void> _shareChallenge()async{
     final s=AppStrings.of(context);
     final inviteUrl = Uri.https(
@@ -130,6 +163,21 @@ class _ResultScreenState extends State<ResultScreen>{
           )),
           const SizedBox(height:12),
           Text(s.t('howTo'),textAlign:TextAlign.center,style:const TextStyle(color:mindMuted,fontSize:11,height:1.5)),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 51,
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _createGroupChallenge,
+              icon: const Icon(Icons.groups_2_rounded),
+              label: Text(s.t('groupCreate')),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: mindGold,
+                side: const BorderSide(color: Color(0xFF8A7041)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ),
         ]else...[
           Text(s.t('where'),style:const TextStyle(fontSize:10,letterSpacing:1.4,color:mindLilac,fontWeight:FontWeight.w900)),
           const SizedBox(height:12),
@@ -182,6 +230,36 @@ class _ResultScreenState extends State<ResultScreen>{
           }),
           const SizedBox(height:8),
           SizedBox(height:53,child:OutlinedButton.icon(onPressed:()=>_shareResult(score),icon:const Icon(Icons.ios_share_rounded,size:18),label:Text(s.t('shareScore')),style:OutlinedButton.styleFrom(foregroundColor:mindLilac,side:const BorderSide(color:Color(0xFF66518D)),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))))),
+          const SizedBox(height: 9),
+          SizedBox(
+            height: 51,
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _copyResponseCode,
+              icon: const Icon(Icons.copy_rounded),
+              label: Text(s.t('groupResponseCode')),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: mindLilac,
+                side: const BorderSide(color: Color(0xFF66518D)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 51,
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _shareResponseCode,
+              icon: const Icon(Icons.ios_share_rounded),
+              label: Text(s.t('groupResponseShare')),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: mindLilac,
+                side: const BorderSide(color: Color(0xFF66518D)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+            ),
+          ),
         ],
         const SizedBox(height:18),
         TextButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),child:Text(s.t('back'),style:const TextStyle(color:mindMuted,letterSpacing:1,fontSize:10,fontWeight:FontWeight.w900))),
