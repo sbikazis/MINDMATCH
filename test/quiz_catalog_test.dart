@@ -61,4 +61,14 @@ void main() {
         second.map((question) => question.id).toList());
     expect(mindMatchQuestions, hasLength(84));
   });
+
+  test('marathon is a repeatable 28-question unique round', () {
+    final first = marathonQuestions(seed: 84);
+    final second = marathonQuestions(seed: 84);
+    expect(first, hasLength(28));
+    expect(first.map((question) => question.id).toSet(), hasLength(28));
+    expect(first.map((question) => question.id).toList(),
+        second.map((question) => question.id).toList());
+    expect(first.every(mindMatchQuestions.contains), isTrue);
+  });
 }
