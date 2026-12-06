@@ -49,6 +49,60 @@ void main() {
       expect(decoded.questionIds, ids);
     });
 
+    test('accepts a friend response only for the exact same question order', () {
+      final group = LocalGroupChallenge(
+        id: 'group-4',
+        title: 'Friends',
+        createdAt: DateTime.utc(2026, 12, 6),
+        questionIds: ids,
+        hostAnswers: hostAnswers,
+      );
+      final response = ChallengeCodec.encode(
+        [3, 2, 1, 0, 3, 2, 1],
+        questionIds: ids,
+      );
+
+      expect(
+        GroupChallengeStore.decodeParticipantResponse(group, response).answers,
+        [3, 2, 1, 0, 3, 2, 1],
+      );
+    });
+
+    test('rejects legacy response codes without question IDs for group imports', () {
+      final group = LocalGroupChallenge(
+        id: 'group-5',
+        title: 'Friends',
+        createdAt: DateTime.utc(2026, 12, 6),
+        questionIds: ids,
+        hostAnswers: hostAnswers,
+      );
+      final response = ChallengeCodec.encode([3, 2, 1, 0, 3, 2, 1]);
+
+      expect(
+        () => GroupChallengeStore.decodeParticipantResponse(group, response),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('rejects a response with a different question order', () {
+      final group = LocalGroupChallenge(
+        id: 'group-6',
+        title: 'Friends',
+        createdAt: DateTime.utc(2026, 12, 6),
+        questionIds: ids,
+        hostAnswers: hostAnswers,
+      );
+      final response = ChallengeCodec.encode(
+        [3, 2, 1, 0, 3, 2, 1],
+        questionIds: [...ids.reversed],
+      );
+
+      expect(
+        () => GroupChallengeStore.decodeParticipantResponse(group, response),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('ignores malformed participant data safely', () {
       final restored = LocalGroupChallenge.fromJson({
         'id': 'group-3',
