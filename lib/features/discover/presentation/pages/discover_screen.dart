@@ -43,7 +43,9 @@ class DiscoverScreen extends StatelessWidget {
                     ])),
                     IconButton(
                       tooltip: s.t('discoverMixTitle'),
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuizScreen())),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => QuizScreen(questions: marathonQuestions()),
+                      )),
                       icon: const Icon(Icons.arrow_forward_rounded, color: mindLilac),
                     ),
                   ]),
