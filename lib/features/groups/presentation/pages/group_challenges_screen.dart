@@ -203,6 +203,9 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
   }
 
   Widget _buildDetail(LocalGroupChallenge group, AppStrings strings) {
+    final rankedParticipants = [...group.participants]
+      ..sort((a, b) => b.matchPercent(group.hostAnswers)
+          .compareTo(a.matchPercent(group.hostAnswers)));
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
       children: [
@@ -309,7 +312,8 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
         if (group.participants.isEmpty)
           _panel(child: Text(strings.t('groupWaiting'), style: const TextStyle(color: mindMuted, fontSize: 11)))
         else
-          ...group.participants.map((participant) {
+          ...rankedParticipants.asMap().entries.map((entry) {
+            final participant = entry.value;
             final score = participant.matchPercent(group.hostAnswers);
             return Container(
               margin: const EdgeInsets.only(bottom: 9),
@@ -317,7 +321,23 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
               decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(15)),
               child: Row(
                 children: [
-                  const Icon(Icons.person_rounded, color: mindLilac, size: 19),
+                  Container(
+                    width: 27,
+                    height: 27,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: entry.key == 0 ? mindGold.withOpacity(.16) : mindSurfaceRaised,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      '${entry.key + 1}',
+                      style: TextStyle(
+                        color: entry.key == 0 ? mindGold : mindLilac,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(child: Text(participant.name, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
                   Text('$score%', style: const TextStyle(color: mindGold, fontSize: 17, fontWeight: FontWeight.w900)),
@@ -328,6 +348,25 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
         const SizedBox(height: 12),
         TextButton.icon(
           onPressed: () async {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                backgroundColor: mindSurfaceRaised,
+                title: Text(strings.t('groupDelete')),
+                content: Text(strings.t('groupDeleteConfirm')),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: Text(strings.t('cancel')),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    child: Text(strings.t('groupDelete')),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed != true) return;
             await GroupChallengeStore.instance.delete(group.id);
             if (mounted) setState(() => _selectedGroupId = null);
           },
