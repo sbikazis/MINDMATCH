@@ -1,0 +1,30 @@
+name: MINDMATCH Rooms Worker
+
+on:
+  push:
+    paths:
+      - "backend/mindmatch-rooms/**"
+      - ".github/workflows/mindmatch-rooms.yml"
+  pull_request:
+    paths:
+      - "backend/mindmatch-rooms/**"
+      - ".github/workflows/mindmatch-rooms.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/mindmatch-rooms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run validation and scoring tests
+        run: npm test
+      - name: Validate Worker bundle and Durable Object migration
+        run: npx --yes wrangler@4 deploy --dry-run

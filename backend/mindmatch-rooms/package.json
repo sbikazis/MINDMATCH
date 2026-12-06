@@ -1,0 +1,14 @@
+{
+  "name": "mindmatch-rooms",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Private, ephemeral realtime friend rooms for MINDMATCH.",
+  "scripts": {
+    "test": "node --test",
+    "check": "npx wrangler deploy --dry-run --outdir .wrangler/deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
