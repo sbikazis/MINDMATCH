@@ -60,7 +60,7 @@ class _ResultScreenState extends State<ResultScreen>{
     final s = AppStrings.of(context);
     await Share.share(
       '${s.t('groupResponseCode')}:\n$_challengeCode\n'
-      'Send this code to the person who created the group challenge.',
+      '${s.t('groupResponseShareBody')}',
       subject: 'MINDMATCH — my challenge answers',
     );
   }
