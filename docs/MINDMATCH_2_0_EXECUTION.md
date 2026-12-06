@@ -25,6 +25,8 @@ This document is the implementation contract for the 2.0 product rebuild. It is 
 - Local profile and language preferences are implemented. Display name, bio, region, and EN/AR/FR language preference persist locally; no account or cloud sync is implied.
 - Custom challenges are implemented: users can combine 1, 2, or 4 curated packs into 7, 14, or 28 question invitations. The existing MM1 encoder/decoder remains unchanged.
 - Content expansion is implemented: 84 original questions across 12 packs, including four new themes (teamwork, creativity, travel, digital life), with English, Arabic, and French prompts and answer choices.
+- Offline solo modes now include the daily 14-question quest, a seven-question quick mix, and a seeded/reproducible 28-question Mind Marathon; all use the local catalogue and local result history.
+- Default solo entry points now launch a 28-question session rather than all 84 questions, keeping generated invitations within the existing MM1-supported 7/14/28 sizes. The MM1 wire format and old question IDs remain unchanged.
 - Catalog tests verify 84 unique IDs, seven questions per pack, complete Arabic/French question and option translations, and full pack coverage. Flutter analyze, all tests, Android release build, signed-AAB emulator cold start, and iOS build passed on commit `bc8df44dc2cbe126c8037ff9dc65ed8bbde2e0a2`.
 - The MM1 challenge format and all pre-existing question IDs must remain stable as future content is added.
 
