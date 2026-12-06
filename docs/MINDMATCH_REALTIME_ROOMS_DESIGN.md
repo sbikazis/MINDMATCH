@@ -1,6 +1,6 @@
 # MINDMATCH — realtime friend rooms
 
-Status: isolated Worker source and first validation suite committed; **not deployed and not enabled in Flutter**.
+Status: isolated Worker source and Durable Object integration tests committed; **not deployed and not enabled in Flutter**.
 
 ## Product behavior
 
@@ -21,6 +21,7 @@ A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Du
 - Worker: HTTP bootstrap, room-code routing, request bounds, and WebSocket upgrade.
 - Durable Object: authoritative room state, membership, WebSocket fan-out, answer validation, score calculation, and expiry alarm.
 - SQLite storage: ordered question IDs, host answer key, participant names, credential hashes, submitted answer sets, and room status.
+- Hibernatable WebSockets retain their per-connection participant identity in socket attachments; reconnect remains supported if a client disconnects.
 - No global Durable Object or external SQL database is required for this milestone.
 
 ## Security and privacy
@@ -43,12 +44,11 @@ The current app's GroupChallengeStore and MM1 codec remain untouched. The remote
 
 ## Verification and deployment gates
 
-1. Worker validation/scoring tests and Wrangler dry-run must pass.
-2. Add Durable Object integration tests for persistence, concurrent joins, reconnect, duplicate submissions, host-only commands, expiry alarms, and no answer leakage.
-3. Provision a separate namespace and deploy a staging Worker only; do not alter X12O or Pubget resources.
-4. Review Cloudflare quotas and expected usage; do not promise unlimited or permanently free usage.
-5. Run two-device staging tests before configuring any Flutter remote endpoint.
-6. Live rooms remain opt-in; offline play remains fully usable.
+1. Worker unit and Durable Object integration tests, including socket eviction/reconnect and expiry alarms, must pass.
+2. Provision a separate namespace and deploy a staging Worker only; do not alter X12O or Pubget resources.
+3. Review Cloudflare quotas and expected usage; do not promise unlimited or permanently free usage.
+4. Run two-device staging tests before configuring any Flutter remote endpoint.
+5. Live rooms remain opt-in; offline play remains fully usable.
 
 ## Out of scope
 

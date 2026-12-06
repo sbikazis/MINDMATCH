@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run validation and scoring tests
+      - name: Install Worker test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run Durable Object integration and validation tests
         run: npm test
       - name: Validate Worker bundle and Durable Object migration
-        run: npx --yes wrangler@4 deploy --dry-run
+        run: npm run check

@@ -10,6 +10,8 @@ npm test
 npm run check
 ```
 
+Tests include pure validation/scoring checks and Cloudflare's Workers Vitest integration for real Durable Object storage, HTTP routing, WebSocket scoring, authorization, eviction/reconnect, and expiry alarms.
+
 ## HTTP protocol
 
 - `GET /v1/health`
@@ -27,10 +29,10 @@ The room code is only a locator. Each device receives a separate 256-bit credent
 
 Server events include `room_snapshot`, `room_started`, `answer_progress`, `results_updated`, `participant_left`, `room_closed`, `room_expired`, and `protocol_error`.
 
-Rooms expire after 24 hours. A host-closed room is purged after 60 seconds. Room state is held only in the room's SQLite-backed Durable Object.
+WebSockets use the Durable Object hibernation API. Participant identity is stored in each socket attachment, and room state is recovered from SQLite after eviction. Rooms expire after 24 hours. A host-closed room is purged after 60 seconds. Room state is held only in the room's SQLite-backed Durable Object.
 
 ## Deployment boundary
 
-This commit contains the isolated Worker source and dry-run CI only. It does not create a Cloudflare Worker, publish an endpoint, enable remote play in Flutter, or upload any app data. Provision a separate `mindmatch-rooms` Durable Object namespace and deploy staging only after Worker integration tests and quotas are reviewed.
+This is isolated Worker source and CI only. It does not create a Cloudflare Worker, publish an endpoint, enable remote play in Flutter, or upload any app data. Provision a separate `mindmatch-rooms` Durable Object namespace and deploy staging only after all tests and quotas are reviewed.
 
 The current in-memory IP throttle is a best-effort edge guard, not a globally consistent rate limiter. Add a Cloudflare-enforced rate limit before production traffic.

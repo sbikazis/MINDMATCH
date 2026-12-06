@@ -247,6 +247,7 @@ export class MindMatchRoom extends DurableObject {
     const room = this.roomRow();
     if (!room) return json({ error: "room_not_found" }, 404);
     if (room.expires_at <= Date.now()) return json({ error: "room_expired" }, 410);
+    if (room.status === "closed") return json({ error: "room_closed" }, 410);
     const authorization = request.headers.get("authorization") || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
     if (!token || token.length > 128) return json({ error: "unauthorized" }, 401);
