@@ -6,6 +6,7 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
+import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -16,6 +17,13 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: strings.t('groupChallengesTitle'),
+            icon: const Icon(Icons.groups_2_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const GroupChallengesScreen(),
+            )),
+          ),
           ValueListenableBuilder<List<QuizHistoryEntry>>(
             valueListenable: MindMatchHistory.instance.entries,
             builder: (context, entries, _) => entries.isEmpty
