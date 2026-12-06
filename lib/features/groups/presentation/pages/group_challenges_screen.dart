@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/groups/data/group_challenge_store.dart';
@@ -39,6 +40,14 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(strings.t('groupCodeCopied'))),
+    );
+  }
+
+  Future<void> _shareInvite(LocalGroupChallenge group) async {
+    final strings = AppStrings.of(context);
+    await Share.share(
+      '${strings.t('groupInviteBody')}\n\n${group.inviteCode}',
+      subject: 'MINDMATCH — ${group.title}',
     );
   }
 
@@ -222,6 +231,19 @@ class _GroupChallengesScreenState extends State<GroupChallengesScreen> {
                   icon: const Icon(Icons.copy_rounded),
                   label: Text(strings.t('groupCopyInvite')),
                   style: FilledButton.styleFrom(backgroundColor: mindPurple, foregroundColor: const Color(0xFF160F25)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _shareInvite(group),
+                  icon: const Icon(Icons.ios_share_rounded),
+                  label: Text(strings.t('shareChallenge')),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: mindLilac,
+                    side: const BorderSide(color: Color(0xFF66518D)),
+                  ),
                 ),
               ),
             ],
