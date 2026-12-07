@@ -34,7 +34,8 @@ class _ResultScreenState extends State<ResultScreen>{
   Map<String, int> get _categoryCounts {
     final counts = <String, int>{};
     for (final question in widget.quizQuestions) {
-      counts.update(question.category, (value) => value + 1, ifAbsent: () => 1);
+      final category = localizedQuestion(question, Localizations.localeOf(context).languageCode).category;
+      counts.update(category, (value) => value + 1, ifAbsent: () => 1);
     }
     return counts;
   }
