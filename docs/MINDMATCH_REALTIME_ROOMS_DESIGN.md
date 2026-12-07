@@ -40,7 +40,7 @@ Create/join throttling uses a dedicated SQLite-backed Durable Object limiter. Th
 
 ## Flutter integration boundary
 
-The current app's GroupChallengeStore and MM1 codec remain untouched. The remote service is not yet wired into the app. Next Flutter work must add a repository abstraction, secure token storage, consent copy in EN/AR/FR, create/join/lobby/answer/results/reconnect/leave states, and an explicit configuration gate. Do not put reconnect credentials in ordinary preferences or logs.
+The current app's GroupChallengeStore and MM1 codec remain untouched. The optional remote service is wired into the app behind an explicit HTTPS build-time configuration gate. Consent copy is available in EN/AR/FR. Reconnect credentials are stored with flutter_secure_storage, never in ordinary preferences or logs. The UI supports create/join/lobby/answer/results and manual reconnect; the client restores a non-expired room session after app restart.
 
 ## Verification and deployment gates
 
@@ -65,4 +65,4 @@ flutter build appbundle --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch
 
 The URL above is a deployment template, not a live endpoint. Until the dedicated Worker is deployed and its health endpoint verified, leave the define unset. The UI then remains hidden and the existing offline/MM1 flows are unchanged.
 
-The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round.
+The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round. Reconnect snapshots include participant submission state so a player who already submitted is not sent back through the quiz.
