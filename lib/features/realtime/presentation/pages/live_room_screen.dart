@@ -57,6 +57,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       }
       _attach(credentials, session);
     } catch (error) {
+      if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
+        unawaited(LiveRoomCredentialStore.clear());
+      }
       if (mounted) setState(() => _error = AppStrings.of(context).t('liveRoomRestoreFailed'));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -252,24 +255,24 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   Future<void> _leaveRoom() async {
+    final session = _session;
     try {
-      _session?.leaveRoom();
-      await LiveRoomCredentialStore.clear();
-      final session = _session;
-      _session = null;
-      _subscription?.cancel();
-      _subscription = null;
-      if (session != null) await session.dispose();
-      if (mounted) {
-        setState(() {
-          _credentials = null;
-          _snapshot = null;
-          _notice = AppStrings.of(context).t('liveRoomLeftNotice');
-          _error = null;
-        });
-      }
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (session?.isConnected == true) session!.leaveRoom();
+    } catch (_) {
+      // Local credentials must still be cleared if the connection has dropped.
+    }
+    await LiveRoomCredentialStore.clear();
+    _session = null;
+    _subscription?.cancel();
+    _subscription = null;
+    if (session != null) await session.dispose();
+    if (mounted) {
+      setState(() {
+        _credentials = null;
+        _snapshot = null;
+        _notice = AppStrings.of(context).t('liveRoomLeftNotice');
+        _error = null;
+      });
     }
   }
 
