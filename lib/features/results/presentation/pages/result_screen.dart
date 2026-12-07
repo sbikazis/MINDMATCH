@@ -132,7 +132,16 @@ class _ResultScreenState extends State<ResultScreen>{
   }
   Future<void> _shareResult(int score) async {
     final s = AppStrings.of(context);
-    final message = '${s.scoreShare(score)}\nMINDMATCH — ${s.verdict(score)}\n${s.t('where')}: $score%';
+    final language = s.languageCode;
+    final detail = widget.quizQuestions.asMap().entries.map((entry) {
+      final localized = localizedQuestion(entry.value, language);
+      final index = entry.key;
+      return '${index + 1}. ${localized.category}: ${localized.prompt}\\n'
+          '${s.t('you')}: ${localized.options[widget.answers[index]]}\\n'
+          '${s.t('friend')}: ${localized.options[widget.incomingChallenge!.answers[index]]}';
+    }).join('\\n\\n');
+    final message = '${s.scoreShare(score)}\\nMINDMATCH — ${s.verdict(score)}\\n'
+        '${s.t('where')}: $score%\\n\\n$detail';
     try {
       await WidgetsBinding.instance.endOfFrame;
       final renderObject = _resultCardKey.currentContext?.findRenderObject();
@@ -174,7 +183,7 @@ class _ResultScreenState extends State<ResultScreen>{
           Text(score==null?s.t('firstDescription'):'$matches / ${widget.answers.length}  ·  ${score==100?s.t('sameDescription'):s.t('diffDescription')}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD2C8E2),height:1.55,fontSize:13)),
         ]))),
         const SizedBox(height:24),
-        if (score == null) ...[
+        ...[
           Container(
             padding: const EdgeInsets.all(17),
             decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF493B60))),
