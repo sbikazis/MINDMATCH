@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
@@ -16,6 +19,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _bioController = TextEditingController();
   final _regionController = TextEditingController();
   bool _saving = false;
+  bool _photoBusy = false;
+
+  Future<void> _pickAvatar() async {
+    if (_photoBusy) return;
+    setState(() => _photoBusy = true);
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 900);
+      if (picked == null || !mounted) return;
+      final directory = await getApplicationDocumentsDirectory();
+      final extension = picked.path.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+      final destination = File('${directory.path}/mindmatch-avatar.$extension');
+      await File(picked.path).copy(destination.path);
+      await MindMatchProfile.instance.updateAvatar(destination.path);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save this photo. Please choose another image.')));
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
 
   @override
   void initState() {
@@ -78,16 +100,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   border: Border.all(color: const Color(0xFF725A9B)),
                 ),
                 child: Column(children: [
-                  Container(
-                    width: 76,
-                    height: 76,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.5))),
-                    child: Text(
-                      profile.displayName.isEmpty ? '✦' : String.fromCharCode(profile.displayName.runes.first).toUpperCase(),
-                      style: const TextStyle(color: mindLilac, fontSize: 30, fontWeight: FontWeight.w900),
+                  Stack(alignment: Alignment.bottomRight, children: [
+                    Container(
+                      width: 84, height: 84, alignment: Alignment.center,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.65), width: 2)),
+                      clipBehavior: Clip.antiAlias,
+                      child: profile.avatarPath.isNotEmpty && File(profile.avatarPath).existsSync()
+                          ? Image.file(File(profile.avatarPath), width: 84, height: 84, fit: BoxFit.cover)
+                          : Text(profile.displayName.isEmpty ? '✦' : String.fromCharCode(profile.displayName.runes.first).toUpperCase(), style: const TextStyle(color: mindLilac, fontSize: 30, fontWeight: FontWeight.w900)),
                     ),
-                  ),
+                    Material(color: mindPurple, shape: const CircleBorder(),
+                      child: InkWell(onTap: _photoBusy ? null : _pickAvatar, customBorder: const CircleBorder(),
+                        child: Padding(padding: const EdgeInsets.all(7), child: _photoBusy ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.camera_alt_rounded, size: 15, color: Color(0xFF160F25)))),
+                    ),
+                  ]),
                   const SizedBox(height: 12),
                   Text(profile.displayName.isEmpty ? s.t('guestMode') : profile.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                   if (profile.region.isNotEmpty) ...[
