@@ -33,3 +33,5 @@ void main() {
     expect(snapshot.participants.single.hasSubmitted, isFalse);
   });
 }
+
+}
