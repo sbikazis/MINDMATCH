@@ -62,24 +62,11 @@ async function readJson(request) {
   }
 }
 
-// Best-effort per-isolate guard; production must add a Cloudflare-enforced limiter.
-const rateBuckets = new Map();
-function allowRequest(request, bucket, limit) {
+async function allowRequest(request, env, bucket, limit) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const key = bucket + ":" + ip;
-  const now = Date.now();
-  const current = rateBuckets.get(key);
-  if (rateBuckets.size > 10_000) {
-    for (const [bucketKey, bucketValue] of rateBuckets) {
-      if (now - bucketValue.startedAt >= 60_000) rateBuckets.delete(bucketKey);
-    }
-  }
-  if (!current || now - current.startedAt >= 60_000) {
-    rateBuckets.set(key, { startedAt: now, count: 1 });
-    return true;
-  }
-  current.count += 1;
-  return current.count <= limit;
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(ip));
+  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return env.RATE_LIMITER.getByName(key).limit(bucket, limit, 60_000);
 }
 
 export default {
@@ -90,7 +77,7 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/v1/rooms") {
-      if (!allowRequest(request, "create", 8)) return json({ error: "rate_limited" }, 429);
+      if (!(await allowRequest(request, env, "create", 8))) return json({ error: "rate_limited" }, 429);
       const body = await readJson(request);
       if (body.error) return json({ error: body.error }, body.error === "payload_too_large" ? 413 : 400);
       if (!validateCreatePayload(body.value)) return json({ error: "invalid_room_payload" }, 400);
@@ -116,7 +103,7 @@ export default {
 
     const joinMatch = url.pathname.match(/^\/v1\/rooms\/([A-Z2-9]+)\/join$/);
     if (request.method === "POST" && joinMatch) {
-      if (!allowRequest(request, "join", 30)) return json({ error: "rate_limited" }, 429);
+      if (!(await allowRequest(request, env, "join", 30))) return json({ error: "rate_limited" }, 429);
       const code = joinMatch[1];
       if (!validateRoomCode(code)) return json({ error: "invalid_room_code" }, 400);
       const body = await readJson(request);
