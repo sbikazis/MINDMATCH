@@ -1,0 +1,35 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindmatch/features/realtime/data/live_room_client.dart';
+
+void main() {
+  test('parses a safe room snapshot without answer data', () {
+    final snapshot = LiveRoomSnapshot.fromJson({
+      'roomCode': '23456789AB',
+      'status': 'waiting',
+      'expiresAt': 1796660000000,
+      'questionIds': ['q1', 'q2'],
+      'participants': [
+        {'id': 'host', 'name': 'Host', 'role': 'host', 'hasSubmitted': true, 'score': 100},
+        {'id': 'friend', 'name': 'Alex', 'role': 'participant', 'hasSubmitted': false},
+      ],
+    });
+    expect(snapshot.roomCode, '23456789AB');
+    expect(snapshot.questionIds, ['q1', 'q2']);
+    expect(snapshot.participants, hasLength(2));
+    expect(snapshot.participants.last.hasSubmitted, isFalse);
+    expect(snapshot.participants.last.score, isNull);
+  });
+
+  test('ignores malformed participant rows and unknown question ID values', () {
+    final snapshot = LiveRoomSnapshot.fromJson({
+      'roomCode': '23456789AB',
+      'status': 'active',
+      'expiresAt': 1796660000000,
+      'questionIds': ['q1', 4, null],
+      'participants': ['bad', {'id': 'p', 'name': 'Sam', 'role': 'participant'}],
+    });
+    expect(snapshot.questionIds, ['q1']);
+    expect(snapshot.participants, hasLength(1));
+    expect(snapshot.participants.single.hasSubmitted, isFalse);
+  });
+}

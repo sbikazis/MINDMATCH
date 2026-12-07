@@ -1,0 +1,397 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/features/realtime/data/live_room_client.dart';
+import 'package:mindmatch/shared/l10n/app_strings.dart';
+
+class LiveRoomScreen extends StatefulWidget {
+  const LiveRoomScreen({
+    super.key,
+    this.hostQuestionIds,
+    this.hostAnswers,
+  });
+
+  final List<String>? hostQuestionIds;
+  final List<int>? hostAnswers;
+
+  @override
+  State<LiveRoomScreen> createState() => _LiveRoomScreenState();
+}
+
+class _LiveRoomScreenState extends State<LiveRoomScreen> {
+  final _codeController = TextEditingController();
+  final _nameController = TextEditingController();
+  LiveRoomCredentials? _credentials;
+  LiveRoomSession? _session;
+  LiveRoomSnapshot? _snapshot;
+  StreamSubscription<Map<String, dynamic>>? _subscription;
+  bool _busy = false;
+  bool _openingQuiz = false;
+  String? _error;
+  String? _notice;
+
+  bool get _canHost => widget.hostQuestionIds != null && widget.hostAnswers != null;
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    final session = _session;
+    if (session != null) unawaited(session.dispose());
+    _codeController.dispose();
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _confirmAnswerSharing() async {
+    final strings = AppStrings.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: mindSurfaceRaised,
+            title: Text(strings.t('liveRoomConsentTitle')),
+            content: Text(strings.t('liveRoomConsentBody')),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(strings.t('back'))),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(strings.t('liveRoomConsentAccept'))),
+            ],
+          ),
+        ) ?? false;
+  }
+
+  Future<void> _createRoom() async {
+    if (_busy || !_canHost) return;
+    if (!await _confirmAnswerSharing() || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final credentials = await LiveRoomClient.create(
+        questionIds: widget.hostQuestionIds!,
+        hostAnswers: widget.hostAnswers!,
+      );
+      final session = await LiveRoomClient.connect(credentials);
+      if (!mounted) {
+        await session.dispose();
+        return;
+      }
+      _attach(credentials, session);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _joinRoom() async {
+    if (_busy) return;
+    if (!await _confirmAnswerSharing() || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final credentials = await LiveRoomClient.join(
+        roomCode: _codeController.text,
+        name: _nameController.text,
+      );
+      final session = await LiveRoomClient.connect(credentials);
+      if (!mounted) {
+        await session.dispose();
+        return;
+      }
+      _attach(credentials, session);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _attach(LiveRoomCredentials credentials, LiveRoomSession session) {
+    _subscription?.cancel();
+    _session = session;
+    _credentials = credentials;
+    _snapshot = credentials.snapshot;
+    _error = null;
+    _notice = null;
+    _subscription = session.events.listen(
+      _handleEvent,
+      onError: (Object error) {
+        if (mounted) setState(() => _error = 'Connection interrupted. Reconnect to continue.');
+      },
+      onDone: () {
+        if (mounted && _snapshot?.status != 'closed') {
+          setState(() => _notice = 'Connection closed. Your room may still be active.');
+        }
+      },
+    );
+    setState(() {});
+  }
+
+  void _handleEvent(Map<String, dynamic> json) {
+    if (!mounted) return;
+    final event = LiveRoomEvent.fromJson(json);
+    if (event.snapshot != null) {
+      setState(() => _snapshot = event.snapshot);
+    }
+    switch (event.type) {
+      case 'room_started':
+        if (_credentials?.isHost != true) unawaited(_openQuiz());
+        break;
+      case 'room_snapshot':
+        if (_credentials?.isHost != true && _snapshot?.status == 'active') unawaited(_openQuiz());
+        break;
+      case 'room_closed':
+      case 'room_expired':
+        setState(() => _notice = 'This room has closed.');
+        break;
+      case 'protocol_error':
+        setState(() => _error = event.code ?? 'Room command rejected.');
+        break;
+      case 'results_updated':
+        setState(() => _notice = 'New match results are available.');
+        break;
+    }
+  }
+
+  Future<void> _openQuiz() async {
+    if (_openingQuiz || !mounted) return;
+    final ids = _snapshot?.questionIds ?? _credentials?.snapshot.questionIds ?? const [];
+    final byId = {for (final question in mindMatchQuestions) question.id: question};
+    final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
+    if (questions.length != ids.length || !const [7, 14, 28].contains(questions.length)) {
+      setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
+      return;
+    }
+    _openingQuiz = true;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => QuizScreen(
+        questions: questions,
+        onLiveAnswersSubmitted: (answers) async {
+          _session?.submitAnswers(answers);
+        },
+      ),
+    ));
+    _openingQuiz = false;
+  }
+
+  Future<void> _reconnect() async {
+    final credentials = _credentials;
+    if (credentials == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final session = await LiveRoomClient.connect(credentials);
+      if (!mounted) {
+        await session.dispose();
+        return;
+      }
+      final old = _session;
+      _attach(credentials, session);
+      if (old != null) await old.dispose();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _copyCode() async {
+    final code = _credentials?.roomCode;
+    if (code == null) return;
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    setState(() => _notice = 'Room code copied.');
+  }
+
+  Future<void> _shareCode() async {
+    final code = _credentials?.roomCode;
+    if (code == null) return;
+    await Share.share('Join my MINDMATCH live room. Enter this code in the app:\n\n$code');
+  }
+
+  Future<void> _startRoom() async {
+    try {
+      _session?.startRoom();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _closeRoom() async {
+    try {
+      _session?.closeRoom();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
+  Widget _panel({required Widget child}) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: mindSurface,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(color: const Color(0xFF493B60)),
+        ),
+        child: child,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final credentials = _credentials;
+    final snapshot = _snapshot;
+    final isHost = credentials?.isHost == true;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.t('liveRoomTitle'),
+            style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          children: [
+            if (credentials == null) ...[
+              _panel(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(strings.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+                  if (_canHost) ...[
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        onPressed: _busy ? null : _createRoom,
+                        icon: const Icon(Icons.add_link_rounded),
+                        label: Text(strings.t('liveRoomCreate')),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  Text(strings.t('liveRoomJoin'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _codeController,
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 10,
+                    decoration: InputDecoration(labelText: strings.t('liveRoomCodeHint'), counterText: ''),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _nameController,
+                    maxLength: 32,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(labelText: strings.t('liveRoomNameHint'), counterText: ''),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: OutlinedButton.icon(
+                      onPressed: _busy ? null : _joinRoom,
+                      icon: const Icon(Icons.login_rounded),
+                      label: Text(strings.t('liveRoomJoinButton')),
+                    ),
+                  ),
+                ],
+              )),
+            ] else ...[
+              _panel(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(isHost ? strings.t('liveRoomHostLabel') : strings.t('liveRoomFriendLabel'),
+                      style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 10),
+                  Center(child: SelectableText(
+                    credentials.roomCode,
+                    style: const TextStyle(fontSize: 29, letterSpacing: 4, fontWeight: FontWeight.w900, color: Colors.white),
+                  )),
+                  const SizedBox(height: 13),
+                  Row(children: [
+                    Expanded(child: OutlinedButton.icon(onPressed: _copyCode, icon: const Icon(Icons.copy_rounded), label: Text(strings.t('copyCode')))),
+                    const SizedBox(width: 8),
+                    Expanded(child: OutlinedButton.icon(onPressed: _shareCode, icon: const Icon(Icons.ios_share_rounded), label: Text(strings.t('shareChallenge')))),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text(strings.t('liveRoomPrivacy'), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
+                ],
+              )),
+              const SizedBox(height: 14),
+              _panel(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Expanded(child: Text(strings.t('liveRoomParticipants'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900))),
+                    Text('${snapshot?.participants.length ?? 0}', style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900)),
+                  ]),
+                  const SizedBox(height: 12),
+                  for (final person in snapshot?.participants ?? const <LiveRoomParticipant>[])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(children: [
+                        Icon(person.role == 'host' ? Icons.workspace_premium_rounded : Icons.person_rounded, color: person.role == 'host' ? mindGold : mindLilac, size: 18),
+                        const SizedBox(width: 9),
+                        Expanded(child: Text(person.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+                        if (person.hasSubmitted && person.score != null)
+                          Text('${person.score}%', style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900))
+                        else
+                          Text(person.role == 'host' ? strings.t('liveRoomHost') : strings.t('liveRoomWaiting'),
+                              style: const TextStyle(color: mindMuted, fontSize: 9)),
+                      ]),
+                    ),
+                  if (snapshot?.status == 'waiting' && isHost) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        onPressed: _busy ? null : _startRoom,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: Text(strings.t('liveRoomStart')),
+                      ),
+                    ),
+                  ],
+                  if (snapshot?.status == 'active' && !isHost)
+                    Text(strings.t('liveRoomActive'), style: const TextStyle(color: mindGold, fontSize: 11)),
+                  if (isHost && snapshot?.status != 'closed') ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(onPressed: _closeRoom, icon: const Icon(Icons.close_rounded), label: Text(strings.t('liveRoomClose'))),
+                  ],
+                ],
+              )),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _reconnect,
+                icon: const Icon(Icons.sync_rounded),
+                label: Text(strings.t('liveRoomReconnect')),
+              ),
+            ],
+            if (_busy) ...[
+              const SizedBox(height: 14),
+              const Center(child: CircularProgressIndicator()),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(color: mindGold, fontSize: 11)),
+            ],
+            if (_notice != null) ...[
+              const SizedBox(height: 12),
+              Text(_notice!, style: const TextStyle(color: mindMuted, fontSize: 11)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

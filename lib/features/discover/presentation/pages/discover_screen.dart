@@ -4,6 +4,8 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
+import 'package:mindmatch/features/realtime/data/live_room_client.dart';
+import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
 
 class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
@@ -50,6 +52,31 @@ class DiscoverScreen extends StatelessWidget {
                     ),
                   ]),
                 ),
+                if (LiveRoomClient.isConfigured) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: mindSurface,
+                      borderRadius: BorderRadius.circular(19),
+                      border: Border.all(color: const Color(0xFF725A9B)),
+                    ),
+                    child: Row(children: [
+                      const Icon(Icons.wifi_tethering_rounded, color: mindGold, size: 27),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s.t('liveRoomTitle'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 3),
+                        Text(s.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                      ])),
+                      IconButton(
+                        tooltip: s.t('liveRoomJoin'),
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LiveRoomScreen())),
+                        icon: const Icon(Icons.arrow_forward_rounded, color: mindGold),
+                      ),
+                    ]),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

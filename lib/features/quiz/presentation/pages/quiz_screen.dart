@@ -9,10 +9,11 @@ import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.onLiveAnswersSubmitted});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
+  final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
   @override
   State<QuizScreen> createState()=>_QuizScreenState();
 }
@@ -32,6 +33,19 @@ class _QuizScreenState extends State<QuizScreen>{
     if(_answers.length<=_current)return;
     HapticFeedback.lightImpact();
     if(_current<_questions.length-1){setState(()=>_current++);return;}
+    if (widget.onLiveAnswersSubmitted != null) {
+      try {
+        await widget.onLiveAnswersSubmitted!(List<int>.unmodifiable(_answers));
+        if (mounted) Navigator.of(context).pop();
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())),
+          );
+        }
+      }
+      return;
+    }
     await MindMatchAds.instance.showInterstitialBetweenRounds();
     if (!mounted) return;
     if (widget.isDaily) {

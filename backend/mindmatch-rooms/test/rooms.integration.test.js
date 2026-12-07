@@ -52,6 +52,7 @@ describe("MINDMATCH realtime room integration", () => {
     expect(created.roomCode).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$/);
     expect(created.hostToken).toHaveLength(43);
     expect(created.snapshot.status).toBe("waiting");
+    expect(created.snapshot.questionIds).toEqual(questionIds);
     expect(JSON.stringify(created.snapshot)).not.toContain("hostAnswers");
 
     const joinResponse = await exports.default.fetch(
@@ -66,6 +67,7 @@ describe("MINDMATCH realtime room integration", () => {
     const joined = await joinResponse.json();
     expect(joined.participantToken).toHaveLength(43);
     expect(joined.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
+    expect(joined.snapshot.questionIds).toEqual(questionIds);
     expect(JSON.stringify(joined.snapshot)).not.toContain("answers");
 
     const hostSocket = await openSocket(created.roomCode, created.hostToken);

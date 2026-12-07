@@ -15,6 +15,8 @@ import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/groups/data/group_challenge_store.dart';
 import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
+import 'package:mindmatch/features/realtime/data/live_room_client.dart';
+import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
 
 class ResultScreen extends StatefulWidget{
   const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true});
@@ -63,6 +65,15 @@ class _ResultScreenState extends State<ResultScreen>{
       '${s.t('groupResponseShareBody')}',
       subject: 'MINDMATCH — my challenge answers',
     );
+  }
+
+  Future<void> _createLiveRoom() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => LiveRoomScreen(
+        hostQuestionIds: widget.quizQuestions.map((question) => question.id).toList(growable: false),
+        hostAnswers: widget.answers,
+      ),
+    ));
   }
 
   Future<void> _createGroupChallenge() async {
@@ -163,6 +174,19 @@ class _ResultScreenState extends State<ResultScreen>{
           )),
           const SizedBox(height:12),
           Text(s.t('howTo'),textAlign:TextAlign.center,style:const TextStyle(color:mindMuted,fontSize:11,height:1.5)),
+          if (LiveRoomClient.isConfigured) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 51,
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _createLiveRoom,
+                icon: const Icon(Icons.wifi_tethering_rounded),
+                label: Text(s.t('liveRoomCreate')),
+                style: FilledButton.styleFrom(backgroundColor: mindGold, foregroundColor: const Color(0xFF211832), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 51,

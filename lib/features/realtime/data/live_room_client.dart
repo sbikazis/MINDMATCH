@@ -1,0 +1,285 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+class LiveRoomException implements Exception {
+  const LiveRoomException(this.message, {this.statusCode});
+  final String message;
+  final int? statusCode;
+  @override
+  String toString() => message;
+}
+
+class LiveRoomParticipant {
+  const LiveRoomParticipant({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.hasSubmitted,
+    this.score,
+  });
+  final String id;
+  final String name;
+  final String role;
+  final bool hasSubmitted;
+  final int? score;
+
+  factory LiveRoomParticipant.fromJson(Map<String, dynamic> json) =>
+      LiveRoomParticipant(
+        id: json['id'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        role: json['role'] as String? ?? 'participant',
+        hasSubmitted: json['hasSubmitted'] == true,
+        score: json['score'] is int ? json['score'] as int : null,
+      );
+}
+
+class LiveRoomSnapshot {
+  const LiveRoomSnapshot({
+    required this.roomCode,
+    required this.status,
+    required this.expiresAt,
+    required this.questionIds,
+    required this.participants,
+  });
+  final String roomCode;
+  final String status;
+  final DateTime expiresAt;
+  final List<String> questionIds;
+  final List<LiveRoomParticipant> participants;
+
+  factory LiveRoomSnapshot.fromJson(Map<String, dynamic> json) {
+    final rawIds = json['questionIds'];
+    final rawParticipants = json['participants'];
+    return LiveRoomSnapshot(
+      roomCode: json['roomCode'] as String? ?? '',
+      status: json['status'] as String? ?? 'waiting',
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(
+        (json['expiresAt'] as num?)?.toInt() ?? 0,
+        isUtc: true,
+      ),
+      questionIds: rawIds is List
+          ? List<String>.unmodifiable(rawIds.whereType<String>())
+          : const [],
+      participants: rawParticipants is List
+          ? List<LiveRoomParticipant>.unmodifiable(
+              rawParticipants
+                  .whereType<Map>()
+                  .map((item) => LiveRoomParticipant.fromJson(
+                        Map<String, dynamic>.from(item),
+                      )),
+            )
+          : const [],
+    );
+  }
+}
+
+class LiveRoomCredentials {
+  const LiveRoomCredentials({
+    required this.roomCode,
+    required this.token,
+    required this.expiresAt,
+    required this.snapshot,
+    required this.isHost,
+  });
+  final String roomCode;
+  final String token;
+  final DateTime expiresAt;
+  final LiveRoomSnapshot snapshot;
+  final bool isHost;
+}
+
+class LiveRoomEvent {
+  const LiveRoomEvent(this.type, {this.snapshot, this.code});
+  final String type;
+  final LiveRoomSnapshot? snapshot;
+  final String? code;
+
+  factory LiveRoomEvent.fromJson(Map<String, dynamic> json) {
+    final rawSnapshot = json['snapshot'];
+    return LiveRoomEvent(
+      json['type'] as String? ?? 'unknown',
+      snapshot: rawSnapshot is Map
+          ? LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot))
+          : null,
+      code: json['code'] as String?,
+    );
+  }
+}
+
+class LiveRoomClient {
+  LiveRoomClient._();
+
+  static const _configuredUrl = String.fromEnvironment(
+    'MINDMATCH_ROOMS_BASE_URL',
+    defaultValue: '',
+  );
+
+  static Uri? get _baseUri {
+    if (_configuredUrl.trim().isEmpty) return null;
+    final uri = Uri.tryParse(_configuredUrl.trim());
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    return uri;
+  }
+
+  static bool get isConfigured => _baseUri != null;
+
+  static Uri _endpoint(String path) {
+    final base = _baseUri;
+    if (base == null) {
+      throw const LiveRoomException('Live rooms are not configured.');
+    }
+    return base.replace(
+      path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}$path',
+      query: null,
+      fragment: null,
+    );
+  }
+
+  static Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, Object?> body,
+  ) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    try {
+      final request = await client.postUrl(_endpoint(path)).timeout(
+            const Duration(seconds: 12),
+          );
+      request.headers.contentType = ContentType.json;
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      request.write(jsonEncode(body));
+      final response = await request.close().timeout(
+            const Duration(seconds: 12),
+          );
+      final text = await response.transform(utf8.decoder).join();
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) {
+        throw const LiveRoomException('The room server returned an invalid response.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw LiveRoomException(
+          decoded['error'] as String? ?? 'room_request_failed',
+          statusCode: response.statusCode,
+        );
+      }
+      return decoded;
+    } on TimeoutException {
+      throw const LiveRoomException('The room server timed out. Try again.');
+    } on SocketException {
+      throw const LiveRoomException('Could not reach the room server.');
+    } on FormatException {
+      throw const LiveRoomException('The room server returned invalid data.');
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  static Future<LiveRoomCredentials> create({
+    required List<String> questionIds,
+    required List<int> hostAnswers,
+  }) async {
+    if (questionIds.length != hostAnswers.length ||
+        !const [7, 14, 28].contains(questionIds.length)) {
+      throw const LiveRoomException('This round cannot be used for a live room.');
+    }
+    final json = await _post('/v1/rooms', {
+      'questionIds': questionIds,
+      'hostAnswers': hostAnswers,
+    });
+    return LiveRoomCredentials(
+      roomCode: json['roomCode'] as String,
+      token: json['hostToken'] as String,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(
+        (json['expiresAt'] as num).toInt(),
+        isUtc: true,
+      ),
+      snapshot: LiveRoomSnapshot.fromJson(
+        Map<String, dynamic>.from(json['snapshot'] as Map),
+      ),
+      isHost: true,
+    );
+  }
+
+  static Future<LiveRoomCredentials> join({
+    required String roomCode,
+    required String name,
+  }) async {
+    final code = roomCode.trim().toUpperCase();
+    if (!RegExp(r'^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$').hasMatch(code)) {
+      throw const LiveRoomException('Enter a valid 10-character room code.');
+    }
+    final json = await _post('/v1/rooms/$code/join', {'name': name.trim()});
+    return LiveRoomCredentials(
+      roomCode: json['roomCode'] as String,
+      token: json['participantToken'] as String,
+      expiresAt: DateTime.fromMillisecondsSinceEpoch(
+        (json['expiresAt'] as num).toInt(),
+        isUtc: true,
+      ),
+      snapshot: LiveRoomSnapshot.fromJson(
+        Map<String, dynamic>.from(json['snapshot'] as Map),
+      ),
+      isHost: false,
+    );
+  }
+
+  static Future<LiveRoomSession> connect(LiveRoomCredentials credentials) async {
+    final uri = _endpoint('/v1/rooms/${credentials.roomCode}/socket')
+        .replace(scheme: 'wss');
+    try {
+      final socket = await WebSocket.connect(
+        uri.toString(),
+        headers: {'authorization': 'Bearer ${credentials.token}'},
+      ).timeout(const Duration(seconds: 12));
+      return LiveRoomSession(credentials, socket);
+    } on TimeoutException {
+      throw const LiveRoomException('The live connection timed out.');
+    } on SocketException {
+      throw const LiveRoomException('Could not connect to the live room.');
+    } on WebSocketException {
+      throw const LiveRoomException('The live room connection was rejected.');
+    }
+  }
+}
+
+class LiveRoomSession {
+  LiveRoomSession(this.credentials, this._socket)
+      : events = _socketStream(_socket);
+
+  final LiveRoomCredentials credentials;
+  WebSocket _socket;
+  Stream<Map<String, dynamic>> events;
+
+  static Stream<Map<String, dynamic>> _socketStream(WebSocket socket) =>
+      socket
+          .where((message) => message is String)
+          .map((message) => jsonDecode(message as String))
+          .where((message) => message is Map)
+          .map((message) => Map<String, dynamic>.from(message as Map))
+          .asBroadcastStream();
+
+  bool get isConnected => _socket.readyState == WebSocket.open;
+
+  void startRoom() => _send({'type': 'start_room'});
+
+  void submitAnswers(List<int> answers) => _send({
+        'type': 'submit_answers',
+        'questionIds': credentials.snapshot.questionIds,
+        'answers': answers,
+      });
+
+  void closeRoom() => _send({'type': 'close_room'});
+
+  void leaveRoom() => _send({'type': 'leave_room'});
+
+  void _send(Map<String, Object?> message) {
+    if (!isConnected) {
+      throw const LiveRoomException('You are disconnected. Reconnect first.');
+    }
+    _socket.add(jsonEncode(message));
+  }
+
+  Future<void> dispose() async {
+    await _socket.close();
+  }
+}

@@ -254,6 +254,7 @@ export class MindMatchRoom extends DurableObject {
     return {
       roomCode: room.code,
       status: room.status,
+      questionIds: JSON.parse(room.question_ids),
       createdAt: room.created_at,
       expiresAt: room.expires_at,
       participants,
