@@ -27,18 +27,12 @@ The room code is only a locator. Each device receives a separate 256-bit credent
 - Participant: `submit_answers` with exact `questionIds` and `answers`, or `leave_room`
 - Any connected client: `ping`
 
-Server events include `room_snapshot`, `room_started`, `participant_joined`, `answer_progress`, `results_updated`, `participant_left`, `room_closed`, `room_expired`, and `protocol_error`.
+Server events include `room_snapshot`, `room_started`, `answer_progress`, `results_updated`, `participant_left`, `room_closed`, `room_expired`, and `protocol_error`.
 
 WebSockets use the Durable Object hibernation API. Participant identity is stored in each socket attachment, and room state is recovered from SQLite after eviction. Rooms expire after 24 hours. A host-closed room is purged after 60 seconds. Room state is held only in the room's SQLite-backed Durable Object.
 
-## Deployment and security boundary
+## Deployment boundary
 
-This is isolated Worker source and CI only. It does not create a Cloudflare Worker, publish an endpoint, or upload app data. Provision a separate `mindmatch-rooms` Durable Object namespace and deploy to staging only after tests, quotas, and security controls are reviewed.
+This is isolated Worker source and CI only. It does not create a Cloudflare Worker, publish an endpoint, enable remote play in Flutter, or upload any app data. Provision a separate `mindmatch-rooms` Durable Object namespace and deploy staging only after all tests and quotas are reviewed.
 
-The current in-memory IP throttle is a best-effort edge guard, not a globally consistent rate limiter. **Do not enable public production traffic until a Cloudflare-enforced rate limit is configured and verified.** Review Cloudflare quotas and expected usage; do not promise unlimited or permanently free usage.
-
-Flutter integration is present in `lib/features/realtime` and remains disabled unless `MINDMATCH_ROOMS_BASE_URL` is supplied at build time. The URL must be an HTTPS staging/production origin controlled for this service. Offline play and the existing MM1 manual sharing path remain available without it.
-
-## Final acceptance pass
-
-After implementation is frozen and the final CI/build batch is green, perform real-device acceptance for solo/offline play, MM1 sharing, room creation/joining, lobby updates, answer submission and results, reconnect, host close, expiry, and the disabled-live-room fallback. The end-to-end device pass is intentionally reserved for the Release build.
+Create/join requests use a dedicated SQLite-backed Durable Object limiter (8 creates and 30 joins per IP per fixed 60-second window). The IP is SHA-256 hashed before it is used as the limiter object's name; raw IPs are not persisted.
