@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/discover/presentation/pages/discover_screen.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
@@ -29,7 +30,11 @@ class _MindMatchShellState extends State<MindMatchShell> {
     return Scaffold(
       extendBody: true,
       body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const MindMatchBannerAd(),
+          SafeArea(
         minimum: const EdgeInsets.fromLTRB(14, 0, 14, 8),
         child: Container(
           height: 66,
@@ -74,6 +79,8 @@ class _MindMatchShellState extends State<MindMatchShell> {
             }),
           ),
         ),
+      ),
+        ],
       ),
     );
   }
