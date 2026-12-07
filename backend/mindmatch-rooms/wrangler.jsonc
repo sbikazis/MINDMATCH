@@ -10,13 +10,25 @@
       {
         "name": "ROOMS",
         "class_name": "MindMatchRoom"
+      },
+      {
+        "name": "RATE_LIMITER",
+        "class_name": "MindMatchRateLimiter"
       }
     ]
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["MindMatchRoom"]
+      "new_sqlite_classes": [
+        "MindMatchRoom"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "MindMatchRateLimiter"
+      ]
     }
   ]
 }
