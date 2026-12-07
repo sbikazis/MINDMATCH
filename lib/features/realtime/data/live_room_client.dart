@@ -81,12 +81,14 @@ class LiveRoomCredentials {
     required this.expiresAt,
     required this.snapshot,
     required this.isHost,
+    this.participantId,
   });
   final String roomCode;
   final String token;
   final DateTime expiresAt;
   final LiveRoomSnapshot snapshot;
   final bool isHost;
+  final String? participantId;
 }
 
 class LiveRoomEvent {
@@ -220,6 +222,7 @@ class LiveRoomClient {
         Map<String, dynamic>.from(json['snapshot'] as Map),
       ),
       isHost: false,
+      participantId: json['participantId'] as String?,
     );
   }
 
