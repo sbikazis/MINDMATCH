@@ -69,6 +69,8 @@ describe("MINDMATCH realtime room integration", () => {
     expect(joinResponse.status).toBe(201);
     const joined = await joinResponse.json();
     expect(joined.participantToken).toHaveLength(43);
+    expect(joined.participantId).toBeTruthy();
+    expect(joined.snapshot.participants.some((person) => person.id === joined.participantId)).toBe(true);
     expect(joined.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
     expect(joined.snapshot.questionIds).toEqual(questionIds);
     expect(JSON.stringify(joined.snapshot)).not.toContain("answers");
@@ -114,6 +116,15 @@ describe("MINDMATCH realtime room integration", () => {
 
     friendSocket.close();
     hostSocket.close();
+  });
+
+  it("enforces durable fixed-window limits independently of Worker isolates", async () => {
+    const limiter = env.RATE_LIMITER.getByName("integration-rate-limit");
+    expect(await limiter.limit("create", 2, 60_000)).toBe(true);
+    expect(await limiter.limit("create", 2, 60_000)).toBe(true);
+    expect(await limiter.limit("create", 2, 60_000)).toBe(false);
+    expect(await limiter.limit("join", 1, 60_000)).toBe(true);
+    expect(await limiter.limit("join", 1, 60_000)).toBe(false);
   });
 
   it("rejects invalid credentials and duplicate names", async () => {
