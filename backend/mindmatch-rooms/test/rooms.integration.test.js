@@ -163,6 +163,63 @@ describe("MINDMATCH realtime room integration", () => {
     reconnectedSocket.close();
   });
 
+  it("restores a participant socket identity after disconnect and Durable Object eviction", async () => {
+    const created = await createRoom();
+    const joinedResponse = await exports.default.fetch(
+      `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Reconnect Friend" }),
+      },
+    );
+    expect(joinedResponse.status).toBe(201);
+    const joined = await joinedResponse.json();
+    const stub = env.ROOMS.getByName(created.roomCode);
+
+    const firstSocket = await openSocket(created.roomCode, joined.participantToken);
+    firstSocket.close();
+    await evictDurableObject(stub);
+
+    const participantSocket = await openSocket(created.roomCode, joined.participantToken);
+    const hostSocket = await openSocket(created.roomCode, created.hostToken);
+    const started = nextMessage(participantSocket, "room_started");
+    hostSocket.send(JSON.stringify({ type: "start_room" }));
+    expect((await started).snapshot.status).toBe("active");
+
+    const results = nextMessage(participantSocket, "results_updated");
+    participantSocket.send(JSON.stringify({
+      type: "submit_answers",
+      questionIds,
+      answers: friendAnswers,
+    }));
+    const snapshot = (await results).snapshot;
+    const participant = snapshot.participants.find((person) => person.id === joined.participantId);
+    expect(participant).toBeDefined();
+    expect(participant.hasSubmitted).toBe(true);
+    expect(participant.score).toBe(86);
+
+    participantSocket.close();
+    hostSocket.close();
+  });
+
+  it("enforces create limits per client IP at the Worker boundary", async () => {
+    const makeRequest = (ip) => exports.default.fetch("https://mindmatch.test/v1/rooms", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "cf-connecting-ip": ip,
+      },
+      body: JSON.stringify({ questionIds, hostAnswers }),
+    });
+
+    for (let index = 0; index < 8; index += 1) {
+      expect((await makeRequest("198.51.100.42")).status).toBe(201);
+    }
+    expect((await makeRequest("198.51.100.42")).status).toBe(429);
+    expect((await makeRequest("198.51.100.43")).status).toBe(201);
+  });
+
   it("purges expired room state when its Durable Object alarm fires", async () => {
     const created = await createRoom();
     const stub = env.ROOMS.getByName(created.roomCode);
