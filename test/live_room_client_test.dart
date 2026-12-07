@@ -32,6 +32,29 @@ void main() {
     expect(snapshot.participants, hasLength(1));
     expect(snapshot.participants.single.hasSubmitted, isFalse);
   });
-}
 
+  test('round-trips reconnect credentials with participant identity and safe snapshot', () {
+    final snapshot = LiveRoomSnapshot.fromJson({
+      'roomCode': '23456789AB',
+      'status': 'active',
+      'expiresAt': 1796660000000,
+      'questionIds': ['q1', 'q2'],
+      'participants': [
+        {'id': 'friend-123', 'name': 'Alex', 'role': 'participant', 'hasSubmitted': false},
+      ],
+    });
+    final credentials = LiveRoomCredentials(
+      roomCode: snapshot.roomCode,
+      token: 'private-reconnect-token',
+      expiresAt: snapshot.expiresAt,
+      snapshot: snapshot,
+      isHost: false,
+      participantId: 'friend-123',
+    );
+    final restored = LiveRoomCredentials.fromJson(credentials.toJson());
+    expect(restored.participantId, 'friend-123');
+    expect(restored.token, 'private-reconnect-token');
+    expect(restored.snapshot.participants.single.hasSubmitted, isFalse);
+    expect(restored.withSnapshot(snapshot).participantId, 'friend-123');
+  });
 }
