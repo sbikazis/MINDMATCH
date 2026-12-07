@@ -70,6 +70,8 @@ class AppStrings {
     'liveRoomActive': {'en':'The round is live. Complete the questions to submit your answers.','ar':'بدأت الجولة. أكمل الأسئلة لإرسال إجاباتك.','fr':'La partie est lancée. Termine les questions pour envoyer tes réponses.'},
     'liveRoomClose': {'en':'Close room','ar':'أغلق الغرفة','fr':'Fermer le salon'},
     'liveRoomReconnect': {'en':'RECONNECT','ar':'أعد الاتصال','fr':'SE RECONNECTER'},
+    'liveRoomLeave': {'en':'Leave room','ar':'غادر الغرفة','fr':'Quitter le salon'},
+    'liveRoomLeftNotice': {'en':'You left the room.','ar':'لقد غادرت الغرفة.','fr':'Tu as quitté le salon.'},
     'groupChallengesTitle': {'en':'GROUP CHALLENGES','ar':'التحديات الجماعية','fr':'DÉFIS DE GROUPE'},
     'groupEmptyTitle': {'en':'Bring your people together.','ar':'اجمع أصدقاءك في تحدٍ واحد.','fr':'Rassemble tes proches.'},
     'groupEmptyBody': {'en':'Create a group from your finished challenge, share one invite, then collect each friend’s response code here.','ar':'أنشئ مجموعة من نتيجة تحديك، وشارك دعوة واحدة، ثم اجمع رموز إجابات أصدقائك هنا.','fr':'Crée un groupe depuis ton résultat, partage une invitation et rassemble ici les codes de réponse de tes amis.'},
