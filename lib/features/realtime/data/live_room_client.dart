@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 class LiveRoomException implements Exception {
   const LiveRoomException(this.message, {this.statusCode});
   final String message;
@@ -48,6 +50,20 @@ class LiveRoomSnapshot {
   final List<String> questionIds;
   final List<LiveRoomParticipant> participants;
 
+  Map<String, dynamic> toJson() => {
+        'roomCode': roomCode,
+        'status': status,
+        'expiresAt': expiresAt.millisecondsSinceEpoch,
+        'questionIds': questionIds,
+        'participants': participants.map((person) => {
+              'id': person.id,
+              'name': person.name,
+              'role': person.role,
+              'hasSubmitted': person.hasSubmitted,
+              'score': person.score,
+            }).toList(),
+      };
+
   factory LiveRoomSnapshot.fromJson(Map<String, dynamic> json) {
     final rawIds = json['questionIds'];
     final rawParticipants = json['participants'];
@@ -89,6 +105,70 @@ class LiveRoomCredentials {
   final LiveRoomSnapshot snapshot;
   final bool isHost;
   final String? participantId;
+
+  LiveRoomCredentials withSnapshot(LiveRoomSnapshot next) => LiveRoomCredentials(
+        roomCode: roomCode,
+        token: token,
+        expiresAt: expiresAt,
+        snapshot: next,
+        isHost: isHost,
+        participantId: participantId,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'roomCode': roomCode,
+        'token': token,
+        'expiresAt': expiresAt.millisecondsSinceEpoch,
+        'snapshot': snapshot.toJson(),
+        'isHost': isHost,
+        'participantId': participantId,
+      };
+
+  factory LiveRoomCredentials.fromJson(Map<String, dynamic> json) =>
+      LiveRoomCredentials(
+        roomCode: json['roomCode'] as String,
+        token: json['token'] as String,
+        expiresAt: DateTime.fromMillisecondsSinceEpoch(
+          (json['expiresAt'] as num).toInt(),
+          isUtc: true,
+        ),
+        snapshot: LiveRoomSnapshot.fromJson(
+          Map<String, dynamic>.from(json['snapshot'] as Map),
+        ),
+        isHost: json['isHost'] == true,
+        participantId: json['participantId'] as String?,
+      );
+}
+
+class LiveRoomCredentialStore {
+  static const _key = 'mindmatch.live_room_credentials.v1';
+  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+
+  static Future<void> save(LiveRoomCredentials credentials) =>
+      _storage.write(key: _key, value: jsonEncode(credentials.toJson()));
+
+  static Future<LiveRoomCredentials?> load() async {
+    final raw = await _storage.read(key: _key);
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) throw const FormatException('Invalid credentials');
+      final credentials = LiveRoomCredentials.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+      if (credentials.token.isEmpty ||
+          credentials.expiresAt.isBefore(DateTime.now().toUtc())) {
+        await clear();
+        return null;
+      }
+      return credentials;
+    } catch (_) {
+      await clear();
+      return null;
+    }
+  }
+
+  static Future<void> clear() => _storage.delete(key: _key);
 }
 
 class LiveRoomEvent {
