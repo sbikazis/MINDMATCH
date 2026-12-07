@@ -44,9 +44,9 @@ class _ResultScreenState extends State<ResultScreen>{
     final title = language == 'ar' ? 'تقريري الشخصي في MINDMATCH' : language == 'fr' ? 'Mon rapport personnel MINDMATCH' : 'My MINDMATCH personal report';
     final answers = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
-      return '\${entry.key + 1}. \${localized.category}\\n\${localized.prompt}\\n→ \${localized.options[widget.answers[entry.key]]}';
-    }).join('\\n\\n');
-    return '$title\\n\\n$answers\\n\\nMINDMATCH — this is a reflection of this round’s choices, not a psychological diagnosis.';
+      return '${entry.key + 1}. ${localized.category}\n${localized.prompt}\n→ ${localized.options[widget.answers[entry.key]]}';
+    }).join('\n\n');
+    return '$title\n\n$answers\n\nMINDMATCH — this is a reflection of this round’s choices, not a psychological diagnosis.';
   }
 
   Future<void> _sharePersonalReport() async {
@@ -136,12 +136,12 @@ class _ResultScreenState extends State<ResultScreen>{
     final detail = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
       final index = entry.key;
-      return '${index + 1}. ${localized.category}: ${localized.prompt}\\n'
-          '${s.t('you')}: ${localized.options[widget.answers[index]]}\\n'
+      return '${index + 1}. ${localized.category}: ${localized.prompt}\n'
+          '${s.t('you')}: ${localized.options[widget.answers[index]]}\n'
           '${s.t('friend')}: ${localized.options[widget.incomingChallenge!.answers[index]]}';
-    }).join('\\n\\n');
-    final message = '${s.scoreShare(score)}\\nMINDMATCH — ${s.verdict(score)}\\n'
-        '${s.t('where')}: $score%\\n\\n$detail';
+    }).join('\n\n');
+    final message = '${s.scoreShare(score)}\nMINDMATCH — ${s.verdict(score)}\n'
+        '${s.t('where')}: $score%\n\n$detail';
     try {
       await WidgetsBinding.instance.endOfFrame;
       final renderObject = _resultCardKey.currentContext?.findRenderObject();
