@@ -57,7 +57,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       }
       _attach(credentials, session);
     } catch (error) {
-      if (mounted) setState(() => _error = 'Could not restore the live room. Reconnect manually.');
+      if (mounted) setState(() => _error = AppStrings.of(context).t('liveRoomRestoreFailed'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -150,11 +150,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
-        if (mounted) setState(() => _error = 'Connection interrupted. Reconnect to continue.');
+        if (mounted) setState(() => _error = AppStrings.of(context).t('liveRoomConnectionInterrupted'));
       },
       onDone: () {
         if (mounted && _snapshot?.status != 'closed') {
-          setState(() => _notice = 'Connection closed. Your room may still be active.');
+          setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionClosed'));
         }
       },
     );
@@ -182,13 +182,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       case 'room_closed':
       case 'room_expired':
         unawaited(LiveRoomCredentialStore.clear());
-        setState(() => _notice = 'This room has closed.');
+        setState(() => _notice = AppStrings.of(context).t('liveRoomClosedNotice'));
         break;
       case 'protocol_error':
         setState(() => _error = event.code ?? 'Room command rejected.');
         break;
       case 'results_updated':
-        setState(() => _notice = 'New match results are available.');
+        setState(() => _notice = AppStrings.of(context).t('liveRoomResultsNotice'));
         break;
     }
   }
@@ -253,7 +253,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     if (code == null) return;
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
-    setState(() => _notice = 'Room code copied.');
+    setState(() => _notice = AppStrings.of(context).t('liveRoomCopiedNotice'));
   }
 
   Future<void> _shareCode() async {
