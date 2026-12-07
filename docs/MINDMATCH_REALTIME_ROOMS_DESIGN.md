@@ -1,13 +1,13 @@
 # MINDMATCH — realtime friend rooms
 
-Status: the isolated Cloudflare Worker source and Durable Object integration tests are committed. The optional Flutter live-room client and UI are integrated, including consent, create/join, lobby updates, answer submission, results, and reconnect handling. The Worker is **not deployed**; Flutter keeps live rooms disabled unless `MINDMATCH_ROOMS_BASE_URL` is supplied at build time.
+Status: isolated Worker source, Durable Object integration tests, and an optional Flutter live-room client/UI are committed. The Worker is **not deployed**, and the Flutter feature stays disabled unless `MINDMATCH_ROOMS_BASE_URL` is set to its HTTPS origin at build time.
 
 ## Product behavior
 
 1. The host completes a supported 7, 14, or 28-question round and chooses **Create live room**.
 2. The server creates a private room and returns a short, high-entropy room code plus a host reconnect credential.
 3. Friends enter the room code and choose a display name. Each device receives its own participant reconnect credential.
-4. The host sees participant joins in the live lobby and starts the round when ready.
+4. The host sees the live participant list and starts the round when ready.
 5. Participants answer the same immutable question-ID sequence. The server accepts one final answer set per participant and validates its shape and question IDs.
 6. The server calculates match percentages. Clients receive progress and results, but never receive other participants' raw answers.
 7. The host can close the room. Otherwise the room expires automatically.
@@ -16,7 +16,7 @@ Offline play and the existing manual MM1 sharing flow remain available when the 
 
 ## Infrastructure
 
-A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Durable Object per room. The source is in `backend/mindmatch-rooms`. It is isolated from X12O and Pubget resources.
+A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Durable Object per room. The source is in `backend/mindmatch-rooms`. It is isolated from `x12o-match` and Pubget resources.
 
 - Worker: HTTP bootstrap, room-code routing, request bounds, and WebSocket upgrade.
 - Durable Object: authoritative room state, membership, WebSocket fan-out, answer validation, score calculation, and expiry alarm.
@@ -36,28 +36,33 @@ A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Du
 - Before creating or joining a live room, Flutter obtains explicit consent to transmit answers for scoring. Declining or being offline leaves the local/offline path available.
 - No registration, analytics, permanent answer history, or cloud profile sync.
 
-**Production security gate:** the Worker currently has an in-memory per-isolate IP throttle. This is only a best-effort guard, not a globally consistent or Cloudflare-enforced rate limit. Do not deploy for public production traffic until an edge-enforced rate limit is configured and verified. Review Cloudflare quotas and expected usage before enabling the endpoint.
+Create/join throttling uses a dedicated SQLite-backed Durable Object limiter. The caller IP is SHA-256 hashed before it is used as the Durable Object name; raw IP addresses are not persisted. Each IP receives 8 room creations and 30 joins per fixed 60-second window.
 
-## Flutter integration
+## Flutter integration boundary
 
-The optional mobile client lives in `lib/features/realtime` and uses platform HTTP/WebSocket APIs; it adds no third-party networking dependency. Android internet permission is included. The feature is configuration-gated:
+The current app's GroupChallengeStore and MM1 codec remain untouched. The remote service is not yet wired into the app. Next Flutter work must add a repository abstraction, secure token storage, consent copy in EN/AR/FR, create/join/lobby/answer/results/reconnect/leave states, and an explicit configuration gate. Do not put reconnect credentials in ordinary preferences or logs.
+
+## Verification and deployment gates
+
+1. Worker unit and Durable Object integration tests, including socket eviction/reconnect and expiry alarms, must pass.
+2. Provision a separate namespace and deploy a staging Worker only; do not alter X12O or Pubget resources.
+3. Review Cloudflare quotas and expected usage; do not promise unlimited or permanently free usage.
+4. Run two-device staging tests before configuring any Flutter remote endpoint.
+5. Live rooms remain opt-in; offline play remains fully usable.
+
+## Out of scope
+
+Accounts, public matchmaking, global leaderboards, cloud history sync, public profiles, chat, image uploads, and long-term answer storage.
+
+
+## Flutter integration status
+
+The optional mobile client lives in `lib/features/realtime` and uses the platform HTTP/WebSocket APIs; it adds no third-party networking dependency. Configure the service with:
 
 ```sh
 flutter build appbundle --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.<account-subdomain>.workers.dev
 ```
 
-The URL above is a deployment template, not a live endpoint. Keep the define unset until a separate staging Worker has been provisioned, its health endpoint verified, and the rate-limit gate completed.
+The URL above is a deployment template, not a live endpoint. Until the dedicated Worker is deployed and its health endpoint verified, leave the define unset. The UI then remains hidden and the existing offline/MM1 flows are unchanged.
 
-The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select matching local question content. If a client does not contain that exact question set, it refuses to start the round.
-
-## Remaining release gates
-
-1. Complete the Cloudflare-enforced rate-limit configuration and document its thresholds and failure behavior.
-2. Provision a separate `mindmatch-rooms` staging namespace and deploy only the MINDMATCH Worker. Do not alter X12O or Pubget resources.
-3. Verify staging health and confirm the Flutter configuration points only to that staging origin.
-4. After code work is complete, run the final automated CI/build gates once as a batch.
-5. The user will then install the Release build and perform the final end-to-end acceptance pass on real devices, including solo/offline play, MM1 sharing, room create/join, simultaneous participants, answer submission/results, reconnect, host close, expiry, and operation when live rooms are disabled.
-
-## Out of scope for this release
-
-Accounts, public matchmaking, global leaderboards, cloud history sync, public profiles, chat, image uploads, and long-term answer storage. These must not be implied by the current feature set.
+The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round.
