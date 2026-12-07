@@ -215,6 +215,7 @@ class MindMatchBannerAd extends StatefulWidget {
 
 class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
   BannerAd? _banner;
+  Timer? _retryTimer;
 
   @override
   void initState() {
@@ -244,7 +245,15 @@ class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
-          if (mounted) setState(() => _banner = null);
+          if (mounted) {
+            setState(() => _banner = null);
+            // A temporary no-fill response should not permanently disable
+            // the app-wide banner for the rest of this session.
+            _retryTimer?.cancel();
+            _retryTimer = Timer(const Duration(seconds: 45), () {
+              if (mounted) _prepareBanner();
+            });
+          }
         },
       ),
     );
@@ -255,6 +264,7 @@ class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _banner?.dispose();
     super.dispose();
   }
