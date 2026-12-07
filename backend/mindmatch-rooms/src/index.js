@@ -2,9 +2,6 @@ import { DurableObject } from "cloudflare:workers";
 import { MindMatchRateLimiter } from "./rate-limiter.js";
 
 export { MindMatchRateLimiter };
-import { MindMatchRateLimiter } from "./rate-limiter.js";
-
-export { MindMatchRateLimiter };
 import {
   calculateMatchPercent,
   generateRoomCode,
