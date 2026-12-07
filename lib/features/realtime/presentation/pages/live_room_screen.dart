@@ -242,9 +242,34 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       _attach(credentials, session);
       if (old != null) await old.dispose();
     } catch (error) {
+      if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
+        unawaited(LiveRoomCredentialStore.clear());
+      }
       if (mounted) setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _leaveRoom() async {
+    try {
+      _session?.leaveRoom();
+      await LiveRoomCredentialStore.clear();
+      final session = _session;
+      _session = null;
+      _subscription?.cancel();
+      _subscription = null;
+      if (session != null) await session.dispose();
+      if (mounted) {
+        setState(() {
+          _credentials = null;
+          _snapshot = null;
+          _notice = AppStrings.of(context).t('liveRoomLeftNotice');
+          _error = null;
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
     }
   }
 
@@ -410,6 +435,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   if (isHost && snapshot?.status != 'closed') ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _closeRoom, icon: const Icon(Icons.close_rounded), label: Text(strings.t('liveRoomClose'))),
+                  ],
+                  if (!isHost && snapshot?.status != 'closed') ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(onPressed: _busy ? null : _leaveRoom, icon: const Icon(Icons.logout_rounded), label: Text(strings.t('liveRoomLeave'))),
                   ],
                 ],
               )),
