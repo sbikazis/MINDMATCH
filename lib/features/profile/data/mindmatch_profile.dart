@@ -10,18 +10,21 @@ class MindMatchProfileSnapshot {
     this.bio = '',
     this.region = '',
     this.localeCode = 'en',
+    this.avatarPath = '',
   });
 
   final String displayName;
   final String bio;
   final String region;
   final String localeCode;
+  final String avatarPath;
 
   Map<String, Object> toJson() => {
         'displayName': displayName,
         'bio': bio,
         'region': region,
         'localeCode': localeCode,
+        'avatarPath': avatarPath,
       };
 
   static MindMatchProfileSnapshot fromJson(Object? value) {
@@ -41,6 +44,7 @@ class MindMatchProfileSnapshot {
       bio: read('bio', 120, ''),
       region: read('region', 48, ''),
       localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'en',
+      avatarPath: read('avatarPath', 512, ''),
     );
   }
 
@@ -49,12 +53,14 @@ class MindMatchProfileSnapshot {
     String? bio,
     String? region,
     String? localeCode,
+    String? avatarPath,
   }) =>
       MindMatchProfileSnapshot(
         displayName: displayName ?? this.displayName,
         bio: bio ?? this.bio,
         region: region ?? this.region,
         localeCode: localeCode ?? this.localeCode,
+        avatarPath: avatarPath ?? this.avatarPath,
       );
 }
 
@@ -102,6 +108,12 @@ class MindMatchProfile {
       bio: String.fromCharCodes(bio.trim().runes.take(120)),
       region: String.fromCharCodes(region.trim().runes.take(48)),
     );
+    await _persist();
+  }
+
+  Future<void> updateAvatar(String path) async {
+    await load();
+    snapshot.value = snapshot.value.copyWith(avatarPath: path);
     await _persist();
   }
 
