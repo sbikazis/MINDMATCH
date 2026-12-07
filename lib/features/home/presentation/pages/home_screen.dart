@@ -6,7 +6,6 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
-import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
@@ -66,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    return Scaffold(bottomNavigationBar: const MindMatchBannerAd(), body: Stack(children: [
+    return Scaffold(body: Stack(children: [
       Positioned(top: -130, right: -100, child: Container(width: 320, height: 320, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [mindPurple.withOpacity(.22), mindBackground.withOpacity(0)])))),
       Positioned(bottom: 70, left: -160, child: Container(width: 300, height: 300, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [const Color(0xFF5B3D9D).withOpacity(.18), mindBackground.withOpacity(0)])))),
       SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 16, 22, 30), children: [
