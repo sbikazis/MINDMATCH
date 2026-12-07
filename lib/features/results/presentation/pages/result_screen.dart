@@ -30,6 +30,31 @@ class ResultScreen extends StatefulWidget{
 class _ResultScreenState extends State<ResultScreen>{
   final GlobalKey _resultCardKey = GlobalKey();
   bool _copied=false;
+
+  Map<String, int> get _categoryCounts {
+    final counts = <String, int>{};
+    for (final question in widget.quizQuestions) {
+      counts.update(question.category, (value) => value + 1, ifAbsent: () => 1);
+    }
+    return counts;
+  }
+
+  String _personalReportText() {
+    final language = Localizations.localeOf(context).languageCode;
+    final title = language == 'ar' ? 'تقريري الشخصي في MINDMATCH' : language == 'fr' ? 'Mon rapport personnel MINDMATCH' : 'My MINDMATCH personal report';
+    final answers = widget.quizQuestions.asMap().entries.map((entry) {
+      final localized = localizedQuestion(entry.value, language);
+      return '\${entry.key + 1}. \${localized.category}\\n\${localized.prompt}\\n→ \${localized.options[widget.answers[entry.key]]}';
+    }).join('\\n\\n');
+    return '$title\\n\\n$answers\\n\\nMINDMATCH — this is a reflection of this round’s choices, not a psychological diagnosis.';
+  }
+
+  Future<void> _sharePersonalReport() async {
+    final language = Localizations.localeOf(context).languageCode;
+    await Share.share(_personalReportText(), subject: 'MINDMATCH — personal report');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(language == 'ar' ? 'تمت مشاركة تقريرك' : language == 'fr' ? 'Rapport partagé' : 'Report shared')));
+  }
   @override
   void initState(){
     super.initState();
@@ -149,6 +174,56 @@ class _ResultScreenState extends State<ResultScreen>{
           Text(score==null?s.t('firstDescription'):'$matches / ${widget.answers.length}  ·  ${score==100?s.t('sameDescription'):s.t('diffDescription')}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD2C8E2),height:1.55,fontSize:13)),
         ]))),
         const SizedBox(height:24),
+        if (score == null) ...[
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF493B60))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.psychology_alt_rounded, color: mindGold, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(s.languageCode == 'ar' ? 'ملف اختياراتك في هذه الجولة' : s.languageCode == 'fr' ? 'TON PROFIL DE CETTE PARTIE' : 'YOUR CHOICES THIS ROUND', style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8))),
+              ]),
+              const SizedBox(height: 8),
+              Text(s.languageCode == 'ar'
+                ? 'هذا ملخص لما اخترته فعلياً، وليس تشخيصاً نفسياً أو حكماً ثابتاً على شخصيتك.'
+                : s.languageCode == 'fr'
+                  ? 'Un résumé de tes choix réels, pas un diagnostic psychologique ni une étiquette définitive.'
+                  : 'A transparent summary of the choices you made — not a psychological diagnosis or a fixed personality label.',
+                style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
+              const SizedBox(height: 13),
+              ..._categoryCounts.entries.map((entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  Expanded(child: Text(entry.key, style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w800))),
+                  Text('${entry.value} ${s.languageCode == 'ar' ? 'إجابات' : s.languageCode == 'fr' ? 'réponses' : 'answers'}', style: const TextStyle(fontSize: 9, color: mindLilac, fontWeight: FontWeight.w800)),
+                ]),
+              )),
+              const Divider(color: Color(0xFF493B60), height: 17),
+              Text(s.languageCode == 'ar' ? 'إجاباتك بالتفصيل' : s.languageCode == 'fr' ? 'TES RÉPONSES EN DÉTAIL' : 'YOUR ANSWERS, IN DETAIL', style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7)),
+              const SizedBox(height: 10),
+              ...List.generate(widget.answers.length, (index) {
+                final localized = localizedQuestion(widget.quizQuestions[index], s.languageCode);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${index + 1}. ${localized.category}', style: const TextStyle(color: mindGold, fontSize: 9, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 4),
+                    Text(localized.prompt, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.4, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('✦ ${localized.options[widget.answers[index]]}', style: const TextStyle(color: Color(0xFFB9E8D4), fontSize: 10, height: 1.4)),
+                  ]),
+                );
+              }),
+              SizedBox(width: double.infinity, height: 48, child: OutlinedButton.icon(
+                onPressed: _sharePersonalReport,
+                icon: const Icon(Icons.ios_share_rounded, size: 17),
+                label: Text(s.languageCode == 'ar' ? 'شارك تقريري الشخصي' : s.languageCode == 'fr' ? 'PARTAGER MON RAPPORT' : 'SHARE MY PERSONAL REPORT'),
+                style: OutlinedButton.styleFrom(foregroundColor: mindLilac, side: const BorderSide(color: Color(0xFF66518D)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              )),
+            ]),
+          ),
+        ],
         if(score==null)...[
           Text(s.t('invite'),style:const TextStyle(fontSize:10,letterSpacing:1.4,color:mindLilac,fontWeight:FontWeight.w900)),
           const SizedBox(height:10),
