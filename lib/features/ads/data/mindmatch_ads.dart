@@ -40,7 +40,20 @@ class MindMatchAds {
   String get rewardedAdUnitId =>
       kDebugMode ? _testRewarded : _productionRewarded;
 
-  Future<void> initialize() => _initialization ??= _initialize();
+  Future<void> initialize() {
+    if (_adsReady) return Future<void>.value();
+
+    final pending = _initialization;
+    if (pending != null) return pending;
+
+    final attempt = _initialize();
+    _initialization = attempt;
+    return attempt.whenComplete(() {
+      // A consent denial, timeout, or transient platform failure must not
+      // permanently cache a failed initialization for the whole app session.
+      if (identical(_initialization, attempt)) _initialization = null;
+    });
+  }
 
   Future<void> _initialize() async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
@@ -53,6 +66,7 @@ class MindMatchAds {
           if (!consentUpdate.isCompleted) consentUpdate.complete();
         },
         (FormError error) {
+          debugPrint('MINDMATCH UMP consent update failed: ${error.errorCode} ${error.message}');
           if (!consentUpdate.isCompleted) consentUpdate.complete();
         },
       );
@@ -60,16 +74,22 @@ class MindMatchAds {
       try {
         await consentUpdate.future.timeout(const Duration(seconds: 12));
       } on TimeoutException {
-        // Ads remain disabled unless UMP confirms that requests are allowed.
+        debugPrint('MINDMATCH UMP consent update timed out.');
+        // Cached UMP state may still permit requests; canRequestAds is the
+        // authoritative gate below.
       }
 
       final formCompleted = Completer<void>();
       ConsentForm.loadAndShowConsentFormIfRequired((FormError? error) {
+        if (error != null) {
+          debugPrint('MINDMATCH UMP consent form failed: ${error.errorCode} ${error.message}');
+        }
         if (!formCompleted.isCompleted) formCompleted.complete();
       });
       try {
         await formCompleted.future.timeout(const Duration(seconds: 45));
       } on TimeoutException {
+        debugPrint('MINDMATCH UMP consent form timed out.');
         // A missing consent form must never block the offline quiz experience.
       }
 
@@ -78,9 +98,14 @@ class MindMatchAds {
               PrivacyOptionsRequirementStatus.required;
       privacyOptionsVisible.value = _privacyOptionsRequired;
 
-      if (!await ConsentInformation.instance.canRequestAds()) return;
+      final canRequestAds = await ConsentInformation.instance.canRequestAds();
+      if (!canRequestAds) {
+        debugPrint('MINDMATCH ads are waiting for UMP consent eligibility.');
+        return;
+      }
 
-      await MobileAds.instance.initialize();
+      final adapterStatuses = await MobileAds.instance.initialize();
+      debugPrint('MINDMATCH Mobile Ads SDK initialized: $adapterStatuses');
       _adsReady = true;
       _loadInterstitial();
       _loadRewarded();
@@ -97,6 +122,9 @@ class MindMatchAds {
     if (!_privacyOptionsRequired) return;
     final completed = Completer<void>();
     ConsentForm.showPrivacyOptionsForm((FormError? error) {
+      if (error != null) {
+        debugPrint('MINDMATCH UMP privacy options failed: ${error.errorCode} ${error.message}');
+      }
       if (!completed.isCompleted) completed.complete();
     });
     await completed.future.timeout(
@@ -112,7 +140,10 @@ class MindMatchAds {
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) => _interstitialAd = ad,
-        onAdFailedToLoad: (error) => _interstitialAd = null,
+        onAdFailedToLoad: (error) {
+          debugPrint('MINDMATCH interstitial failed: $error');
+          _interstitialAd = null;
+        },
       ),
     );
   }
@@ -157,7 +188,10 @@ class MindMatchAds {
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) => _rewardedAd = ad,
-        onAdFailedToLoad: (error) => _rewardedAd = null,
+        onAdFailedToLoad: (error) {
+          debugPrint('MINDMATCH rewarded ad failed: $error');
+          _rewardedAd = null;
+        },
       ),
     );
   }
@@ -216,6 +250,7 @@ class MindMatchBannerAd extends StatefulWidget {
 class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
   BannerAd? _banner;
   Timer? _retryTimer;
+  bool _loading = false;
 
   @override
   void initState() {
@@ -223,17 +258,41 @@ class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
     _prepareBanner();
   }
 
+  void _scheduleRetry() {
+    if (!mounted || _retryTimer?.isActive == true) return;
+    _retryTimer = Timer(const Duration(seconds: 45), () {
+      _retryTimer = null;
+      if (mounted) _prepareBanner();
+    });
+  }
+
   Future<void> _prepareBanner() async {
+    if (!mounted || _loading || _banner != null) return;
+    _loading = true;
     await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
+    if (!mounted) {
+      _loading = false;
+      return;
+    }
     try {
       await MindMatchAds.instance.initialize();
     } catch (error, stackTrace) {
       debugPrint('MINDMATCH banner initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
+      _loading = false;
+      _scheduleRetry();
       return;
     }
-    if (!mounted || !MindMatchAds.instance.isReady) return;
+    if (!mounted) {
+      _loading = false;
+      return;
+    }
+    if (!MindMatchAds.instance.isReady) {
+      debugPrint('MINDMATCH banner deferred: ads are not currently requestable.');
+      _loading = false;
+      _scheduleRetry();
+      return;
+    }
 
     final banner = BannerAd(
       adUnitId: MindMatchAds.instance.bannerAdUnitId,
@@ -241,24 +300,45 @@ class _MindMatchBannerAdState extends State<MindMatchBannerAd> {
       size: AdSize.banner,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
+          debugPrint('MINDMATCH banner loaded: ${ad.adUnitId}');
           if (mounted) setState(() {});
         },
         onAdFailedToLoad: (ad, error) {
+          debugPrint(
+            'MINDMATCH banner failed: code=${error.code}, '
+            'domain=${error.domain}, message=${error.message}, '
+            'response=${error.responseInfo}',
+          );
           ad.dispose();
           if (mounted) {
-            setState(() => _banner = null);
-            // A temporary no-fill response should not permanently disable
-            // the app-wide banner for the rest of this session.
-            _retryTimer?.cancel();
-            _retryTimer = Timer(const Duration(seconds: 45), () {
-              if (mounted) _prepareBanner();
+            setState(() {
+              _banner = null;
+              _loading = false;
             });
+            // No-fill and temporary network failures are retried without
+            // repeatedly hammering AdMob.
+            _scheduleRetry();
           }
         },
       ),
     );
     _banner = banner;
-    await banner.load();
+    try {
+      await banner.load();
+    } catch (error, stackTrace) {
+      debugPrint('MINDMATCH banner load threw: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      banner.dispose();
+      if (mounted) {
+        setState(() {
+          _banner = null;
+          _loading = false;
+        });
+        _scheduleRetry();
+      }
+      return;
+    }
+    _loading = false;
     if (mounted) setState(() {});
   }
 
