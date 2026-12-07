@@ -143,10 +143,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     }
     switch (event.type) {
       case 'room_started':
-        if (_credentials?.isHost != true) unawaited(_openQuiz());
-        break;
       case 'room_snapshot':
-        if (_credentials?.isHost != true && _snapshot?.status == 'active') unawaited(_openQuiz());
+        if (_shouldParticipantAnswer()) unawaited(_openQuiz());
         break;
       case 'room_closed':
       case 'room_expired':
@@ -159,6 +157,17 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         setState(() => _notice = 'New match results are available.');
         break;
     }
+  }
+
+  bool _shouldParticipantAnswer() {
+    final credentials = _credentials;
+    if (credentials == null || credentials.isHost || _snapshot?.status != 'active') {
+      return false;
+    }
+    final participantId = credentials.participantId;
+    if (participantId == null) return false;
+    final participant = _snapshot!.participants.where((item) => item.id == participantId);
+    return participant.isNotEmpty && !participant.first.hasSubmitted;
   }
 
   Future<void> _openQuiz() async {
