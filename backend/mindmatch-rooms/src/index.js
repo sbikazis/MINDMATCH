@@ -235,7 +235,9 @@ export class MindMatchRoom extends DurableObject {
     } catch {
       return { error: "name_taken" };
     }
-    return { token, expiresAt: room.expires_at, snapshot: this.snapshot() };
+    const snapshot = this.snapshot();
+    this.broadcast({ type: "participant_joined", snapshot });
+    return { token, expiresAt: room.expires_at, snapshot };
   }
 
   snapshot() {

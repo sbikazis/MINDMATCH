@@ -55,6 +55,9 @@ describe("MINDMATCH realtime room integration", () => {
     expect(created.snapshot.questionIds).toEqual(questionIds);
     expect(JSON.stringify(created.snapshot)).not.toContain("hostAnswers");
 
+    const hostSocket = await openSocket(created.roomCode, created.hostToken);
+    const participantJoinedEvent = nextMessage(hostSocket, "participant_joined");
+
     const joinResponse = await exports.default.fetch(
       `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
       {
@@ -69,8 +72,9 @@ describe("MINDMATCH realtime room integration", () => {
     expect(joined.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
     expect(joined.snapshot.questionIds).toEqual(questionIds);
     expect(JSON.stringify(joined.snapshot)).not.toContain("answers");
+    const joinedNotification = await participantJoinedEvent;
+    expect(joinedNotification.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
 
-    const hostSocket = await openSocket(created.roomCode, created.hostToken);
     const startedEvent = nextMessage(hostSocket, "room_started");
     hostSocket.send(JSON.stringify({ type: "start_room" }));
     expect((await startedEvent).snapshot.status).toBe("active");
