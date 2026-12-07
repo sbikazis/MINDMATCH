@@ -121,6 +121,7 @@ export default {
       }
       return json({
         roomCode: code,
+        participantId: joined.participantId,
         participantToken: joined.token,
         expiresAt: joined.expiresAt,
         snapshot: joined.snapshot,
