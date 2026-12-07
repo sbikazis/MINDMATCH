@@ -184,8 +184,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         break;
       case 'room_closed':
       case 'room_expired':
-        unawaited(LiveRoomCredentialStore.clear());
-        setState(() => _notice = AppStrings.of(context).t('liveRoomClosedNotice'));
+        unawaited(_resetClosedRoom());
         break;
       case 'protocol_error':
         setState(() => _error = event.code ?? 'Room command rejected.');
@@ -194,6 +193,21 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         setState(() => _notice = AppStrings.of(context).t('liveRoomResultsNotice'));
         break;
     }
+  }
+
+  Future<void> _resetClosedRoom() async {
+    await LiveRoomCredentialStore.clear();
+    final session = _session;
+    _session = null;
+    _subscription?.cancel();
+    _subscription = null;
+    if (session != null) await session.dispose();
+    if (!mounted) return;
+    setState(() {
+      _credentials = null;
+      _snapshot = null;
+      _notice = AppStrings.of(context).t('liveRoomClosedNotice');
+    });
   }
 
   bool _shouldParticipantAnswer() {
