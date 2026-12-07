@@ -39,6 +39,31 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool get _canHost => widget.hostQuestionIds != null && widget.hostAnswers != null;
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_restoreSession());
+  }
+
+  Future<void> _restoreSession() async {
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      final credentials = await LiveRoomCredentialStore.load();
+      if (credentials == null || !mounted) return;
+      final session = await LiveRoomClient.connect(credentials);
+      if (!mounted) {
+        await session.dispose();
+        return;
+      }
+      _attach(credentials, session);
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Could not restore the live room. Reconnect manually.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   void dispose() {
     _subscription?.cancel();
     final session = _session;
@@ -121,6 +146,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _snapshot = credentials.snapshot;
     _error = null;
     _notice = null;
+    unawaited(LiveRoomCredentialStore.save(credentials));
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
@@ -139,7 +165,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     if (!mounted) return;
     final event = LiveRoomEvent.fromJson(json);
     if (event.snapshot != null) {
-      setState(() => _snapshot = event.snapshot);
+      final next = event.snapshot!;
+      setState(() {
+        _snapshot = next;
+        final credentials = _credentials;
+        if (credentials != null) _credentials = credentials.withSnapshot(next);
+      });
+      final credentials = _credentials;
+      if (credentials != null) unawaited(LiveRoomCredentialStore.save(credentials));
     }
     switch (event.type) {
       case 'room_started':
@@ -148,6 +181,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         break;
       case 'room_closed':
       case 'room_expired':
+        unawaited(LiveRoomCredentialStore.clear());
         setState(() => _notice = 'This room has closed.');
         break;
       case 'protocol_error':
