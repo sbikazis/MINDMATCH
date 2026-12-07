@@ -132,6 +132,9 @@ export default {
 
     const socketMatch = url.pathname.match(/^\/v1\/rooms\/([A-Z2-9]+)\/socket$/);
     if (request.method === "GET" && socketMatch) {
+      if (!(await allowRequest(request, env, "socket", 20))) {
+        return json({ error: "rate_limited" }, 429);
+      }
       const code = socketMatch[1];
       if (!validateRoomCode(code)) return json({ error: "invalid_room_code" }, 400);
       if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
@@ -290,6 +293,19 @@ export class MindMatchRoom extends DurableObject {
 
   async onSocketMessage(socket, participant, raw) {
     try {
+      const now = Date.now();
+      const windowStart = participant.messageWindowStart || now;
+      const messageCount = now - windowStart >= 60_000
+        ? 1
+        : (participant.messageCount || 0) + 1;
+      participant.messageWindowStart = now - windowStart >= 60_000 ? now : windowStart;
+      participant.messageCount = messageCount;
+      socket.serializeAttachment(participant);
+      if (messageCount > 60) {
+        this.send(socket, { type: "protocol_error", code: "message_rate_limited" });
+        socket.close(1008, "Message rate limit exceeded");
+        return;
+      }
       if (typeof raw !== "string" || encoder.encode(raw).byteLength > MAX_MESSAGE_BYTES) {
         this.send(socket, { type: "protocol_error", code: "invalid_message" });
         return;
