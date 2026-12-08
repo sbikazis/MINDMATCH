@@ -92,40 +92,61 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
                     final disabled = !selected && _selected.length >= 4;
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 9),
-                      child: Material(
-                        color: selected ? const Color(0xFF2D2342) : mindSurface,
-                        borderRadius: BorderRadius.circular(16),
-                        child: InkWell(
-                          onTap: disabled ? null : () => _toggle(pack.id),
+                      child: Semantics(
+                        button: true,
+                        selected: selected,
+                        enabled: !disabled,
+                        label: '${s.t(pack.titleKey)}, ${pack.questions.length} ${s.t('questionsShort')}',
+                        child: Material(
+                          color: selected ? const Color(0xFF2D2342) : mindSurface,
                           borderRadius: BorderRadius.circular(16),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 42,
-                                  height: 42,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: mindPurple.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
-                                  child: Text(pack.icon, style: const TextStyle(fontSize: 21)),
+                          child: InkWell(
+                            onTap: disabled ? null : () => _toggle(pack.id),
+                            borderRadius: BorderRadius.circular(16),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeOutCubic,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: selected ? mindPurple : const Color(0xFF352B4A),
+                                  width: selected ? 1.4 : 1,
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(s.t(pack.titleKey), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                                      const SizedBox(height: 3),
-                                      Text('${pack.questions.length} ${s.t('questionsShort')}', style: const TextStyle(color: mindMuted, fontSize: 9)),
-                                    ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(color: mindPurple.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
+                                    child: Text(pack.icon, style: const TextStyle(fontSize: 21)),
                                   ),
-                                ),
-                                Icon(
-                                  selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                                  color: selected ? mindLilac : (disabled ? mindMuted.withOpacity(.35) : mindMuted),
-                                  size: 21,
-                                ),
-                              ],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(s.t(pack.titleKey), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                                        const SizedBox(height: 3),
+                                        Text(s.t(pack.descriptionKey), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                                        const SizedBox(height: 4),
+                                        Text('${pack.questions.length} ${s.t('questionsShort')}', style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w800)),
+                                      ],
+                                    ),
+                                  ),
+                                  AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 160),
+                                    child: Icon(
+                                      selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                                      key: ValueKey(selected),
+                                      color: selected ? mindLilac : (disabled ? mindMuted.withOpacity(.35) : mindMuted),
+                                      size: 21,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
