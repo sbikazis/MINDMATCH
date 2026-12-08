@@ -211,6 +211,18 @@ export class MindMatchRoom extends DurableObject {
     if (room.status !== "waiting") return { error: "room_already_started" };
     const cleanName = normalizeParticipantName(name);
     if (!cleanName) return { error: "invalid_name" };
+
+    const id = crypto.randomUUID();
+    const token = randomToken();
+    const tokenHash = await hashToken(token);
+
+    // Token hashing yields to the event loop. Re-check room state and capacity
+    // after the await so concurrent joins cannot overfill the room or join
+    // after the host has started/closed it. Keep these checks and INSERT
+    // synchronous so no other event can interleave between them.
+    const currentRoom = this.roomRow();
+    if (!currentRoom || currentRoom.expires_at <= Date.now()) return { error: "room_expired" };
+    if (currentRoom.status !== "waiting") return { error: "room_already_started" };
     const count = this.ctx.storage.sql.exec("SELECT COUNT(*) AS count FROM participants").one().count;
     if (count >= MAX_ROOM_PARTICIPANTS + 1) return { error: "room_full" };
     const duplicate = this.ctx.storage.sql.exec(
@@ -218,9 +230,6 @@ export class MindMatchRoom extends DurableObject {
     ).toArray()[0];
     if (duplicate) return { error: "name_taken" };
 
-    const id = crypto.randomUUID();
-    const token = randomToken();
-    const tokenHash = await hashToken(token);
     try {
       this.ctx.storage.sql.exec(
         "INSERT INTO participants (id, name, role, token_hash, answers, score, joined_at) VALUES (?, ?, 'participant', ?, NULL, NULL, ?)",

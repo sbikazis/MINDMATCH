@@ -127,6 +127,20 @@ describe("MINDMATCH realtime room integration", () => {
     expect(await limiter.limit("join", 1, 60_000)).toBe(false);
   });
 
+  it("never exceeds the participant limit when many joins race", async () => {
+    const created = await createRoom();
+    const room = env.ROOMS.getByName(created.roomCode);
+    const attempts = await Promise.all(
+      Array.from({ length: 110 }, (_, index) => room.joinRoom({ name: `Racer ${index}` }))
+    );
+
+    const joined = attempts.filter((result) => !result.error);
+    const rejected = attempts.filter((result) => result.error === "room_full");
+    expect(joined).toHaveLength(100);
+    expect(rejected).toHaveLength(10);
+    expect((await room.snapshot()).participants).toHaveLength(101);
+  });
+
   it("rejects invalid credentials and duplicate names", async () => {
     const created = await createRoom();
     const unauthorized = await exports.default.fetch(
