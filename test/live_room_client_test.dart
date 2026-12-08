@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 
 void main() {
+  test('uses the deployed live-room server by default', () {
+    expect(LiveRoomClient.isConfigured, isTrue);
+  });
+
   test('uses bounded exponential reconnect delays', () {
     expect(LiveRoomReconnectPolicy.delayForAttempt(1), const Duration(seconds: 1));
     expect(LiveRoomReconnectPolicy.delayForAttempt(2), const Duration(seconds: 2));
