@@ -30,3 +30,14 @@ jobs:
         run: npm test
       - name: Validate Worker bundle and Durable Object migration
         run: npm run check
+      - name: Smoke-test deployed Worker health endpoint
+        run: |
+          node --input-type=module -e '
+            const response = await fetch("https://mindmatch-rooms.pubget.workers.dev/v1/health");
+            if (!response.ok) throw new Error(`Health endpoint returned HTTP ${response.status}`);
+            const body = await response.json();
+            if (body.ok !== true || body.service !== "mindmatch-rooms" || body.protocol !== 1) {
+              throw new Error(`Unexpected health response: ${JSON.stringify(body)}`);
+            }
+            console.log("PASS: deployed MINDMATCH rooms Worker is healthy.");
+          '
