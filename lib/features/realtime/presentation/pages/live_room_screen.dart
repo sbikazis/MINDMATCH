@@ -304,6 +304,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         });
         return;
       }
+      _autoReconnectRunning = false;
       _scheduleAutoReconnect();
     } finally {
       _autoReconnectRunning = false;
