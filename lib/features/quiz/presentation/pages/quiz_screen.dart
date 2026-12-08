@@ -25,7 +25,10 @@ class _QuizScreenState extends State<QuizScreen>{
       return ids.map((id) => mindMatchQuestions.firstWhere((question) => question.id == id)).toList(growable:false);
     }
     if (widget.incomingChallenge != null) return mindMatchQuestions.take(widget.incomingChallenge!.answers.length).toList(growable:false);
-    return widget.questions ?? mindMatchQuestions;
+    final supplied = widget.questions;
+    return supplied == null || supplied.isEmpty
+        ? mindMatchQuestions
+        : supplied;
   }
   int _current=0;
   void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});}
@@ -69,19 +72,113 @@ class _QuizScreenState extends State<QuizScreen>{
       body:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(22,14,22,22),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(20),child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:progress),duration:const Duration(milliseconds:420),curve:Curves.easeOutCubic,builder:(_,value,__)=>LinearProgressIndicator(value:value,minHeight:7,backgroundColor:mindSurfaceRaised,color:mindPurple)))),const SizedBox(width:12),Text('${(progress*100).round()}%',style:const TextStyle(color:mindMuted,fontSize:10,fontWeight:FontWeight.w800))]),
         const SizedBox(height:31),
-        Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:const TextStyle(color:mindLilac,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2))),
-        const SizedBox(height:17),
-        Text(localized.prompt,style:const TextStyle(fontSize:27,height:1.2,fontWeight:FontWeight.w900,letterSpacing:-.5)),
-        const SizedBox(height:9),Text(s.t('firstInstinct'),style:const TextStyle(color:mindMuted,fontSize:12,height:1.45)),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 280),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, .035), end: Offset.zero).animate(animation),
+              child: child,
+            ),
+          ),
+          child: Column(
+            key: ValueKey('question-${question.id}'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:const TextStyle(color:mindLilac,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2))),
+              const SizedBox(height:17),
+              Text(localized.prompt,style:const TextStyle(fontSize:27,height:1.2,fontWeight:FontWeight.w900,letterSpacing:-.5)),
+              const SizedBox(height:9),
+              Text(s.t('firstInstinct'),style:const TextStyle(color:mindMuted,fontSize:12,height:1.45)),
+            ],
+          ),
+        ),
         const SizedBox(height:24),
-        Expanded(child:ListView.separated(itemCount:localized.options.length,separatorBuilder:(_,__)=>const SizedBox(height:11),itemBuilder:(context,index){
-          final isSelected=selected==index;
-          return InkWell(borderRadius:BorderRadius.circular(19),onTap:()=>_select(index),child:AnimatedContainer(duration:const Duration(milliseconds:190),curve:Curves.easeOut,padding:const EdgeInsets.symmetric(horizontal:15,vertical:17),decoration:BoxDecoration(gradient:isSelected?const LinearGradient(colors:[Color(0xFF3B2A5C),Color(0xFF28203C)]):null,color:isSelected?null:mindSurface,borderRadius:BorderRadius.circular(19),border:Border.all(color:isSelected?mindPurple:const Color(0xFF352B4A),width:isSelected?1.6:1),boxShadow:isSelected?[BoxShadow(color:mindPurple.withOpacity(.12),blurRadius:18,offset:const Offset(0,7))]:[]),child:Row(children:[
-            Container(width:34,height:34,alignment:Alignment.center,decoration:BoxDecoration(color:isSelected?mindPurple:mindSurfaceRaised,borderRadius:BorderRadius.circular(11)),child:Text(String.fromCharCode(65+index),style:TextStyle(color:isSelected?const Color(0xFF160F25):mindLilac,fontWeight:FontWeight.w900,fontSize:12))),
-            const SizedBox(width:13),Expanded(child:Text(localized.options[index],style:TextStyle(fontSize:13,height:1.35,fontWeight:isSelected?FontWeight.w800:FontWeight.w600,color:isSelected?Colors.white:const Color(0xFFD4CDDF)))),
-            AnimatedSwitcher(duration:const Duration(milliseconds:160),child:isSelected?const Icon(Icons.check_circle_rounded,key:ValueKey('selected'),color:mindLilac,size:21):const Icon(Icons.circle_outlined,key:ValueKey('unselected'),color:Color(0xFF5A506B),size:20)),
-          ])));
-        })),
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 240),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(begin: const Offset(0, .025), end: Offset.zero).animate(animation),
+                child: child,
+              ),
+            ),
+            child: ListView.separated(
+              key: ValueKey('options-${question.id}'),
+              itemCount: localized.options.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 11),
+              itemBuilder: (context, index) {
+                final isSelected = selected == index;
+                final letter = String.fromCharCode(65 + index);
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: '$letter. ${localized.options[index]}',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(19),
+                    onTap: () => _select(index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 190),
+                      curve: Curves.easeOut,
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 17),
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? const LinearGradient(colors: [Color(0xFF3B2A5C), Color(0xFF28203C)])
+                            : null,
+                        color: isSelected ? null : mindSurface,
+                        borderRadius: BorderRadius.circular(19),
+                        border: Border.all(
+                          color: isSelected ? mindPurple : const Color(0xFF352B4A),
+                          width: isSelected ? 1.6 : 1,
+                        ),
+                        boxShadow: isSelected
+                            ? [BoxShadow(color: mindPurple.withOpacity(.12), blurRadius: 18, offset: const Offset(0, 7))]
+                            : [],
+                      ),
+                      child: Row(children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isSelected ? mindPurple : mindSurfaceRaised,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Text(letter, style: TextStyle(
+                            color: isSelected ? const Color(0xFF160F25) : mindLilac,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                          )),
+                        ),
+                        const SizedBox(width: 13),
+                        Expanded(child: Text(
+                          localized.options[index],
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                            color: isSelected ? Colors.white : const Color(0xFFD4CDDF),
+                          ),
+                        )),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 160),
+                          child: isSelected
+                              ? const Icon(Icons.check_circle_rounded, key: ValueKey('selected'), color: mindLilac, size: 21)
+                              : const Icon(Icons.circle_outlined, key: ValueKey('unselected'), color: Color(0xFF5A506B), size: 20),
+                        ),
+                      ]),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
         SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:const TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:.6)),const SizedBox(width:8),const Icon(Icons.arrow_forward_rounded,size:17)]))),
       ]))),
     );
