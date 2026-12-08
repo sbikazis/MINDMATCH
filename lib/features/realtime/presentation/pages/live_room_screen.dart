@@ -60,6 +60,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     try {
       final credentials = await LiveRoomCredentialStore.load();
       if (credentials == null || !mounted) return;
+      _credentials = credentials;
+      _snapshot = credentials.snapshot;
+      setState(() {});
       final session = await LiveRoomClient.connect(credentials);
       if (!mounted) {
         await session.dispose();
@@ -70,7 +73,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
         unawaited(LiveRoomCredentialStore.clear());
       }
-      if (mounted) setState(() => _error = AppStrings.of(context).t('liveRoomRestoreFailed'));
+      if (mounted) {
+        setState(() => _error = AppStrings.of(context).t('liveRoomRestoreFailed'));
+        _scheduleReconnect();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -282,7 +288,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   Future<void> _reconnect({bool automatic = false}) async {
     final credentials = _credentials;
-    if (credentials == null || _busy) return;
+    if (credentials == null) return;
+    if (_busy) {
+      if (automatic) _scheduleReconnect();
+      return;
+    }
     if (credentials.expiresAt.isBefore(DateTime.now().toUtc()) ||
         _snapshot?.status == 'closed') {
       await _resetClosedRoom();
