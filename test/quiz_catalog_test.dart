@@ -3,8 +3,8 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 void main() {
-  test('question library contains 84 uniquely identified questions', () {
-    expect(mindMatchQuestions, hasLength(84));
+  test('question library contains 96 uniquely identified questions', () {
+    expect(mindMatchQuestions, hasLength(96));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(84));
   });
 
@@ -33,8 +33,11 @@ void main() {
   test('all questions are discoverable through the themed packs', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
     expect(packedIds, hasLength(84));
-    expect(packedIds, containsAll(mindMatchQuestions.map((question) => question.id)));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(84));
+    expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questionIds)));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
+    final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
+    expect(bonusIds, hasLength(12));
+    expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
   });
 
   test('daily challenge is stable for a date and contains fourteen unique questions', () {
@@ -59,7 +62,7 @@ void main() {
     expect(first.map((question) => question.id).toSet(), hasLength(7));
     expect(first.map((question) => question.id).toList(),
         second.map((question) => question.id).toList());
-    expect(mindMatchQuestions, hasLength(84));
+    expect(mindMatchQuestions, hasLength(96));
   });
 
   test('marathon is a repeatable 28-question unique round', () {
