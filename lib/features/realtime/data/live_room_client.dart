@@ -189,6 +189,20 @@ class LiveRoomEvent {
   }
 }
 
+class LiveRoomReconnectPolicy {
+  static const _delays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+    Duration(seconds: 8),
+    Duration(seconds: 15),
+  ];
+
+  /// Returns null after five attempts so reconnecting never loops forever.
+  static Duration? delayForAttempt(int attempt) =>
+      attempt < 1 || attempt > _delays.length ? null : _delays[attempt - 1];
+}
+
 class LiveRoomClient {
   LiveRoomClient._();
 

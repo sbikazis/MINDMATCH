@@ -2,6 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 
 void main() {
+  test('uses bounded exponential reconnect delays', () {
+    expect(LiveRoomReconnectPolicy.delayForAttempt(1), const Duration(seconds: 1));
+    expect(LiveRoomReconnectPolicy.delayForAttempt(2), const Duration(seconds: 2));
+    expect(LiveRoomReconnectPolicy.delayForAttempt(3), const Duration(seconds: 4));
+    expect(LiveRoomReconnectPolicy.delayForAttempt(4), const Duration(seconds: 8));
+    expect(LiveRoomReconnectPolicy.delayForAttempt(5), const Duration(seconds: 15));
+    expect(LiveRoomReconnectPolicy.delayForAttempt(6), isNull);
+  });
+
   test('parses a safe room snapshot without answer data', () {
     final snapshot = LiveRoomSnapshot.fromJson({
       'roomCode': '23456789AB',

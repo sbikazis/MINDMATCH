@@ -33,6 +33,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   StreamSubscription<Map<String, dynamic>>? _subscription;
   bool _busy = false;
   bool _openingQuiz = false;
+  bool _autoReconnectRunning = false;
+  int _autoReconnectAttempt = 0;
+  Timer? _autoReconnectTimer;
   String? _error;
   String? _notice;
 
@@ -68,6 +71,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   @override
   void dispose() {
+    _autoReconnectTimer?.cancel();
     _subscription?.cancel();
     final session = _session;
     if (session != null) unawaited(session.dispose());
@@ -143,6 +147,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   void _attach(LiveRoomCredentials credentials, LiveRoomSession session) {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = null;
+    _autoReconnectAttempt = 0;
+    _autoReconnectRunning = false;
     _subscription?.cancel();
     _session = session;
     _credentials = credentials;
@@ -153,11 +161,15 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
-        if (mounted) setState(() => _error = AppStrings.of(context).t('liveRoomConnectionInterrupted'));
+        if (mounted) {
+          setState(() => _error = AppStrings.of(context).t('liveRoomConnectionInterrupted'));
+          _scheduleAutoReconnect();
+        }
       },
       onDone: () {
         if (mounted && _snapshot?.status != 'closed') {
           setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionClosed'));
+          _scheduleAutoReconnect();
         }
       },
     );
@@ -196,6 +208,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   Future<void> _resetClosedRoom() async {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = null;
+    _autoReconnectAttempt = 0;
     await LiveRoomCredentialStore.clear();
     final session = _session;
     _session = null;
@@ -242,7 +257,64 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _openingQuiz = false;
   }
 
+  void _scheduleAutoReconnect() {
+    final credentials = _credentials;
+    if (!mounted || credentials == null ||
+        _snapshot?.status == 'closed' ||
+        _snapshot?.status == 'expired' ||
+        _autoReconnectTimer != null || _autoReconnectRunning) {
+      return;
+    }
+    final delay = LiveRoomReconnectPolicy.delayForAttempt(_autoReconnectAttempt + 1);
+    if (delay == null) {
+      setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionClosed'));
+      return;
+    }
+    _autoReconnectTimer = Timer(delay, () {
+      _autoReconnectTimer = null;
+      unawaited(_attemptAutoReconnect(credentials));
+    });
+  }
+
+  Future<void> _attemptAutoReconnect(LiveRoomCredentials credentials) async {
+    if (!mounted || _autoReconnectRunning || !identical(_credentials, credentials)) return;
+    _autoReconnectRunning = true;
+    _autoReconnectAttempt++;
+    try {
+      final session = await LiveRoomClient.connect(credentials);
+      if (!mounted || !identical(_credentials, credentials) ||
+          _snapshot?.status == 'closed' || _snapshot?.status == 'expired') {
+        await session.dispose();
+        return;
+      }
+      final old = _session;
+      _attach(credentials, session);
+      if (old != null) await old.dispose();
+      if (mounted) setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionRestored'));
+    } catch (error) {
+      if (!mounted || !identical(_credentials, credentials)) return;
+      if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
+        _autoReconnectTimer?.cancel();
+        await LiveRoomCredentialStore.clear();
+        if (!mounted) return;
+        setState(() {
+          _credentials = null;
+          _snapshot = null;
+          _notice = AppStrings.of(context).t('liveRoomClosedNotice');
+        });
+        return;
+      }
+      _autoReconnectRunning = false;
+      _scheduleAutoReconnect();
+    } finally {
+      _autoReconnectRunning = false;
+    }
+  }
+
   Future<void> _reconnect() async {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = null;
+    _autoReconnectAttempt = 0;
     final credentials = _credentials;
     if (credentials == null || _busy) return;
     setState(() {
@@ -269,6 +341,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   Future<void> _leaveRoom() async {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = null;
+    _autoReconnectAttempt = 0;
     final session = _session;
     try {
       if (session?.isConnected == true) session!.leaveRoom();
