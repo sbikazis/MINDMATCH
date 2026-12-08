@@ -112,7 +112,7 @@ class AppStrings {
     'streakDays': {'en':'days in a row','ar':'أيام متتالية','fr':'jours de suite'},
     'streakStart': {'en':'Play today’s quest to start your streak.','ar':'أكمل تحدي اليوم لبدء سلسلتك.','fr':'Joue au défi du jour pour commencer ta série.'},
     'streakKeep': {'en':'Your next daily challenge is waiting.','ar':'تحدي اليوم التالي في انتظارك.','fr':'Ton prochain défi quotidien t’attend.'},
-    'libraryCount': {'en':'84 QUESTIONS · 12 THEMES','ar':'٩٦ سؤالاً · ١٢ تصنيفاً','fr':'84 QUESTIONS · 12 THÈMES'},
+    'libraryCount': {'en':'96 QUESTIONS · 12 THEMES','ar':'٩٦ سؤالاً · ١٢ تصنيفاً','fr':'96 QUESTIONS · 12 THÈMES'},
     'questionsShort': {'en':'questions','ar':'أسئلة','fr':'questions'},
     'mindLab': {'en':'MIND LAB','ar':'مختبر العقول','fr':'LABO DES ESPRITS'},
     'firstInstinct': {'en':'Go with your first instinct. There are no wrong answers.','ar':'اختر ما يخطر ببالك أولاً. لا توجد إجابة خاطئة.','fr':'Suis ton instinct. Il n’y a pas de mauvaise réponse.'},
