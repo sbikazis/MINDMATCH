@@ -14,10 +14,26 @@ class LocalizedQuestion {
 }
 
 LocalizedQuestion localizedQuestion(QuizQuestion question, String languageCode) {
-  final data = _translations[question.id]?[languageCode] ?? expandedQuestionTranslations[question.id]?[languageCode] ?? nextWaveQuestionTranslations[question.id]?[languageCode];
+  final data = _translations[question.id]?[languageCode] ?? expandedQuestionTranslations[question.id]?[languageCode] ?? nextWaveQuestionTranslations[question.id]?[languageCode] ?? bonusQuestionTranslations[question.id]?[languageCode];
   if (data == null) return LocalizedQuestion(question.category, question.prompt, question.options);
   return LocalizedQuestion(data[0], data[1], data.sublist(2));
 }
+
+
+const bonusMindMatchQuestions = <QuizQuestion>[
+  QuizQuestion(id:'friendshipcheckin',category:'FRIENDSHIP',prompt:'A friend has been unusually quiet lately. What do you do first?',options:['Check in privately and listen','Invite them to do something fun','Give them space but stay available','Ask a mutual friend if they are okay']),
+  QuizQuestion(id:'deepturningpoint',category:'DEEP',prompt:'Which moment can change a person the most?',options:['A difficult challenge','Meeting the right person','A quiet realization','A chance to start again']),
+  QuizQuestion(id:'chaosdetour',category:'CHAOS',prompt:'Your carefully planned day suddenly falls apart. Your reaction?',options:['Turn it into an adventure','Build a new plan quickly','Laugh and see what happens','Find one thing I can still control']),
+  QuizQuestion(id:'socialintro',category:'SOCIAL',prompt:'You join a conversation where everyone already knows each other. You…',options:['Ask a question and join in','Listen until a natural opening','Find one person to talk to','Make a light joke to break the ice']),
+  QuizQuestion(id:'lifestylemorning',category:'LIFESTYLE',prompt:'Your ideal slow morning starts with…',options:['A walk and fresh air','Music and a good breakfast','A little planning for the day','No schedule at all']),
+  QuizQuestion(id:'ambitionprogress',category:'AMBITION',prompt:'You are working toward a big goal. What keeps you moving?',options:['Seeing small progress','Remembering why it matters','Having someone to share the journey','Beating my previous best']),
+  QuizQuestion(id:'imaginationworld',category:'IMAGINATION',prompt:'You can design a hidden world for one day. What is its special rule?',options:['Everyone can understand every language','Time moves at the pace you choose','Ideas become visible in the sky','Every place leads to a new discovery']),
+  QuizQuestion(id:'connectionlisten',category:'CONNECTION',prompt:'When someone you care about shares a problem, what do they need most from you?',options:['A patient listener','An honest perspective','Practical help with the next step','A reminder they are not alone']),
+  QuizQuestion(id:'teamdecision',category:'TEAMWORK',prompt:'Your team has two good ideas and little time. How do you decide?',options:['Compare them against the goal','Try the simplest version of each','Ask everyone to vote','Combine the strongest parts']),
+  QuizQuestion(id:'creativityremix',category:'CREATIVITY',prompt:'You must make something new from an ordinary object. What sounds most fun?',options:['Give it a completely new purpose','Turn it into art','Build a small game around it','Tell a story about it']),
+  QuizQuestion(id:'traveldetour',category:'TRAVEL',prompt:'You discover an interesting street while exploring a new place. You…',options:['Follow it and see where it leads','Save the location for later','Ask someone local about it','Invite your travel companion to choose']),
+  QuizQuestion(id:'digitalbalance',category:'DIGITAL LIFE',prompt:'What helps you keep a healthy relationship with your phone?',options:['Keeping notifications intentional','Having screen-free moments','Following content that inspires me','Using tools that save time']),
+];
 
 const mindMatchQuestions = <QuizQuestion>[
   QuizQuestion(id:'midnight',category:'INSTINCT',prompt:'You get a free ticket to anywhere. When do you leave?',options:['Right now','Tomorrow morning','After a little planning','I need to know who is coming']),
@@ -50,6 +66,7 @@ const mindMatchQuestions = <QuizQuestion>[
   QuizQuestion(id:'secretwish',category:'DREAMS',prompt:"If nobody could judge you, what would you try?",options:["Perform on a stage","Move somewhere completely new","Build something people remember","Tell someone how I really feel"]),
   ...expandedMindMatchQuestions,
   ...nextWaveMindMatchQuestions,
+  ...bonusMindMatchQuestions,
 ];
 
 const _translations = <String, Map<String, List<String>>>{
@@ -230,4 +247,20 @@ const nextWaveQuestionTranslations = <String, Map<String, List<String>>>{
   'digitalnoise': {'ar':['الحياة الرقمية','تمتلئ صفحتك بأشياء تتنافس على انتباهك. ماذا تفعل؟','أنظم المحتوى ليصبح مفيداً','آخذ استراحة من التصفح','أتابع مصادر قليلة أثق بها','أستكشف شيئاً مختلفاً تماماً'],'fr':['VIE NUMÉRIQUE','Ton fil regorge de contenus qui réclament ton attention. Tu…','Le sélectionnes pour le rendre utile','Fais une pause de défilement','Suis quelques sources fiables','Découvres quelque chose de totalement différent']},
   'digitallearn': {'ar':['الحياة الرقمية','لديك عشرون دقيقة على الإنترنت لتتعلم شيئاً جديداً. ماذا تختار؟','مهارة عملية','معلومة علمية مدهشة','عبارة بلغة جديدة','تقنية إبداعية'],'fr':['VIE NUMÉRIQUE','Tu as vingt minutes en ligne pour apprendre. Que choisis-tu ?','Une compétence pratique','Un fait scientifique étonnant','Une phrase dans une nouvelle langue','Une technique créative']},
   'digitalfuture': {'ar':['الحياة الرقمية','أي تقنية مستقبلية تود استخدامها بمسؤولية؟','أدوات تحسن التعليم','ابتكارات الطاقة النظيفة','أدوات مساعدة تسهل الوصول','طرق أكثر أماناً لربط المجتمعات'],'fr':['VIE NUMÉRIQUE','Quelle technologie future aimerais-tu utiliser de façon responsable ?','Des outils qui améliorent l’éducation','Des innovations en énergie propre','Des outils qui facilitent l’accessibilité','Des moyens sûrs de rapprocher les communautés']},
+};
+
+
+const bonusQuestionTranslations = <String, Map<String, List<String>>>{
+  'friendshipcheckin': {'ar':['الصداقة','لاحظت أن صديقاً أصبح هادئاً على غير عادته. ماذا تفعل أولاً؟','أطمئن عليه على انفراد وأستمع إليه','أدعوه لفعل شيء ممتع','أمنحه مساحة وأبقى متاحاً','أسأل صديقاً مشتركاً إن كان بخير'],'fr':['AMITIÉ','Un ami est devenu inhabituellement silencieux. Que fais-tu d’abord ?','Je prends de ses nouvelles en privé et j’écoute','Je l’invite à faire quelque chose de sympa','Je lui laisse de l’espace tout en restant disponible','Je demande à un ami commun s’il va bien']},
+  'deepturningpoint': {'ar':['العمق','أي لحظة يمكن أن تغيّر الإنسان أكثر؟','تحدٍ صعب','لقاء الشخص المناسب','إدراك هادئ','فرصة للبدء من جديد'],'fr':['PROFONDEUR','Quel moment peut le plus changer une personne ?','Un défi difficile','Rencontrer la bonne personne','Une prise de conscience silencieuse','Une chance de recommencer']},
+  'chaosdetour': {'ar':['الفوضى','انهارت خطط يومك فجأة. كيف تتصرف؟','أحوّل الأمر إلى مغامرة','أضع خطة جديدة بسرعة','أضحك وأرى ما سيحدث','أبحث عما لا يزال بإمكاني التحكم فيه'],'fr':['CHAOS','Ta journée soigneusement planifiée tombe à l’eau. Ta réaction ?','J’en fais une aventure','Je prépare vite un nouveau plan','J’en ris et je vois ce qui arrive','Je trouve ce que je peux encore contrôler']},
+  'socialintro': {'ar':['اجتماعيات','انضممت إلى حديث يعرف فيه الجميع بعضهم. ماذا تفعل؟','أطرح سؤالاً وأشارك','أستمع حتى أجد فرصة مناسبة','أبحث عن شخص واحد للحديث معه','أطلق مزحة خفيفة لكسر الجليد'],'fr':['SOCIAL','Tu rejoins une conversation où tout le monde se connaît déjà. Tu…','Poses une question et participes','Écoutes jusqu’à trouver une ouverture','Trouves une personne à qui parler','Fais une petite blague pour briser la glace']},
+  'lifestylemorning': {'ar':['نمط الحياة','كيف يبدأ صباحك الهادئ المثالي؟','نزهة وهواء منعش','موسيقى وفطور لذيذ','قليل من التخطيط لليوم','دون أي جدول'],'fr':['STYLE DE VIE','Comment commence ta matinée tranquille idéale ?','Une promenade et de l’air frais','De la musique et un bon petit-déjeuner','Un peu d’organisation pour la journée','Aucun programme']},
+  'ambitionprogress': {'ar':['الطموح','تعمل من أجل هدف كبير. ما الذي يدفعك للاستمرار؟','رؤية تقدم صغير','تذكّر سبب أهمية الهدف','وجود شخص يشاركني الرحلة','تجاوز أفضل إنجازاتي السابقة'],'fr':['AMBITION','Tu avances vers un grand objectif. Qu’est-ce qui te motive ?','Voir de petits progrès','Me rappeler pourquoi c’est important','Partager le parcours avec quelqu’un','Dépasser mon meilleur résultat']},
+  'imaginationworld': {'ar':['الخيال','يمكنك تصميم عالم خفي ليوم واحد. ما قاعدته المميزة؟','يفهم الجميع كل اللغات','يتحرك الزمن بالسرعة التي تختارها','تظهر الأفكار في السماء','يقود كل مكان إلى اكتشاف جديد'],'fr':['IMAGINATION','Tu peux créer un monde secret pour une journée. Quelle est sa règle ?','Tout le monde comprend toutes les langues','Le temps avance à la vitesse choisie','Les idées deviennent visibles dans le ciel','Chaque lieu mène à une découverte']},
+  'connectionlisten': {'ar':['التواصل','عندما يشاركك شخص عزيز مشكلة، ما أكثر ما يحتاجه منك؟','مستمع يصغي بصبر','وجهة نظر صادقة','مساعدة عملية في الخطوة التالية','تذكير بأنه ليس وحيداً'],'fr':['LIEN','Quand un proche te confie un problème, de quoi a-t-il le plus besoin ?','D’une écoute patiente','D’un avis honnête','D’une aide concrète pour la suite','D’être rassuré qu’il n’est pas seul']},
+  'teamdecision': {'ar':['العمل الجماعي','لدى فريقك فكرتان جيدتان ووقت قليل. كيف تقررون؟','نقارن كل فكرة بالهدف','نجرب أبسط نسخة من كل واحدة','نطلب من الجميع التصويت','نجمع أفضل أجزاء الفكرتين'],'fr':['ESPRIT D’ÉQUIPE','Ton équipe a deux bonnes idées et peu de temps. Comment décider ?','Les comparer à l’objectif','Tester la version la plus simple de chacune','Demander à tous de voter','Combiner leurs meilleurs éléments']},
+  'creativityremix': {'ar':['الإبداع','عليك ابتكار شيء جديد من غرض عادي. ما الأكثر متعة؟','منحه وظيفة جديدة تماماً','تحويله إلى عمل فني','ابتكار لعبة صغيرة حوله','تأليف قصة عنه'],'fr':['CRÉATIVITÉ','Tu dois créer quelque chose avec un objet ordinaire. Qu’est-ce qui t’amuse ?','Lui donner un tout nouvel usage','Le transformer en œuvre d’art','Créer un petit jeu autour de lui','Inventer une histoire à son sujet']},
+  'traveldetour': {'ar':['السفر','اكتشفت شارعاً مثيراً أثناء استكشاف مكان جديد. ماذا تفعل؟','أسلكه وأرى إلى أين يصل','أحفظ الموقع لوقت لاحق','أسأل شخصاً من السكان عنه','أترك رفيق الرحلة يختار'],'fr':['VOYAGE','Tu découvres une rue intéressante en explorant un lieu. Tu…','La suis pour voir où elle mène','Enregistres l’endroit pour plus tard','Demandes conseil à un habitant','Laisses ton compagnon de voyage choisir']},
+  'digitalbalance': {'ar':['الحياة الرقمية','ما الذي يساعدك على الحفاظ على علاقة صحية مع هاتفك؟','اختيار الإشعارات بعناية','تخصيص أوقات بلا شاشة','متابعة محتوى يلهمني','استخدام أدوات توفر الوقت'],'fr':['VIE NUMÉRIQUE','Qu’est-ce qui t’aide à garder une relation saine avec ton téléphone ?','Choisir soigneusement les notifications','Prévoir des moments sans écran','Suivre du contenu inspirant','Utiliser des outils qui font gagner du temps']},
 };

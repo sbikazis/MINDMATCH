@@ -7,7 +7,7 @@ class AppStrings {
 
   static const _values = <String, Map<String, String>>{
     'brandTag': {'en':'THE SOCIAL MIND GAME','ar':'لعبة العقول الاجتماعية','fr':'LE JEU DES ESPRITS'},
-    'quickQs': {'en':'84 QUICK QUESTIONS','ar':'٨٤ سؤالاً سريعاً','fr':'84 QUESTIONS'},
+    'quickQs': {'en':'96 QUICK QUESTIONS','ar':'٩٦ سؤالاً سريعاً','fr':'96 QUESTIONS'},
     'eyebrow': {'en':'✦  ONE GAME. TWO MINDS.  ✦','ar':'✦  لعبة واحدة، عقلان  ✦','fr':'✦  UN JEU. DEUX ESPRITS.  ✦'},
     'heroTitle': {'en':'SAME BRAIN?\nLET’S FIND OUT.','ar':'هل نفكر بنفس الطريقة؟\nلنكتشف ذلك!','fr':'LE MÊME CERVEAU ?\nVÉRIFIONS !'},
     'heroBody': {'en':'Your choices say more than you think. Answer unexpected questions, challenge your people, and see where your minds meet.','ar':'اختياراتك تكشف أكثر مما تتوقع. أجب عن أسئلة ممتعة، وتحدَّ أصدقاءك واكتشف مدى تشابه عقولكم.','fr':'Tes choix en disent long. Réponds à des questions surprenantes, défie tes proches et découvre vos points communs.'},
@@ -112,7 +112,7 @@ class AppStrings {
     'streakDays': {'en':'days in a row','ar':'أيام متتالية','fr':'jours de suite'},
     'streakStart': {'en':'Play today’s quest to start your streak.','ar':'أكمل تحدي اليوم لبدء سلسلتك.','fr':'Joue au défi du jour pour commencer ta série.'},
     'streakKeep': {'en':'Your next daily challenge is waiting.','ar':'تحدي اليوم التالي في انتظارك.','fr':'Ton prochain défi quotidien t’attend.'},
-    'libraryCount': {'en':'84 QUESTIONS · 12 THEMES','ar':'٨٤ سؤالاً · ١٢ تصنيفاً','fr':'84 QUESTIONS · 12 THÈMES'},
+    'libraryCount': {'en':'96 QUESTIONS · 12 THEMES','ar':'٩٦ سؤالاً · ١٢ تصنيفاً','fr':'96 QUESTIONS · 12 THÈMES'},
     'questionsShort': {'en':'questions','ar':'أسئلة','fr':'questions'},
     'mindLab': {'en':'MIND LAB','ar':'مختبر العقول','fr':'LABO DES ESPRITS'},
     'firstInstinct': {'en':'Go with your first instinct. There are no wrong answers.','ar':'اختر ما يخطر ببالك أولاً. لا توجد إجابة خاطئة.','fr':'Suis ton instinct. Il n’y a pas de mauvaise réponse.'},
@@ -156,7 +156,7 @@ class AppStrings {
     'discoverMixTitle': {'en':'Surprise me','ar':'فاجئني','fr':'Surprends-moi'},
     'discoverMixBody': {'en':'Jump into the full question journey with a mixed selection.','ar':'ابدأ رحلة أسئلة متنوعة ومليئة بالمفاجآت.','fr':'Lance-toi dans un parcours de questions variées.'},
     'quickMixTitle': {'en':'Quick spark · 7 questions','ar':'شرارة سريعة · ٧ أسئلة','fr':'Étincelle rapide · 7 questions'},
-    'quickMixBody': {'en':'A fresh random mix from all 84 questions. Every round feels different.','ar':'مزيج عشوائي جديد من بين ٨٤ سؤالاً. كل جولة مختلفة.','fr':'Un mélange aléatoire parmi 84 questions. Chaque partie est différente.'},
+    'quickMixBody': {'en':'A fresh random mix from all 96 questions. Every round feels different.','ar':'مزيج عشوائي جديد من بين ٩٦ سؤالاً. كل جولة مختلفة.','fr':'Un mélange aléatoire parmi 96 questions. Chaque partie est différente.'},
     'quickMixStart': {'en':'START QUICK ROUND','ar':'ابدأ الجولة السريعة','fr':'LANCER LA PARTIE RAPIDE'},
     'marathonTitle': {'en':'Mind Marathon · 28 questions','ar':'ماراثون العقول · ٢٨ سؤالاً','fr':'Marathon mental · 28 questions'},
     'marathonBody': {'en':'A longer solo run across every theme. Your progress stays on this device.','ar':'جولة فردية أطول عبر جميع التصنيفات. تقدمك يبقى على جهازك.','fr':'Une longue session solo à travers tous les thèmes. Ta progression reste sur cet appareil.'},
