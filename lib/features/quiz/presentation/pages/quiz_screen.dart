@@ -3,16 +3,19 @@ import 'package:flutter/services.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.onLiveAnswersSubmitted});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
+  final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
   @override
   State<QuizScreen> createState()=>_QuizScreenState();
@@ -55,6 +58,16 @@ class _QuizScreenState extends State<QuizScreen>{
       await MindMatchRetention.instance.recordDailyCompletion(DateTime.now());
       if (!mounted) return;
     }
+    if (widget.assessmentId != null) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => PersonalityResultScreen(
+          assessmentId: widget.assessmentId!,
+          answers: List<int>.unmodifiable(_answers),
+          questions: _questions,
+        ),
+      ));
+      return;
+    }
     Navigator.of(context).pushReplacement(PageRouteBuilder<void>(
       pageBuilder:(_,animation,secondaryAnimation)=>ResultScreen(answers:List<int>.unmodifiable(_answers),quizQuestions:_questions,incomingChallenge:widget.incomingChallenge),
       transitionsBuilder:(_,animation,secondaryAnimation,child)=>FadeTransition(opacity:CurvedAnimation(parent:animation,curve:Curves.easeOut),child:child),
@@ -64,7 +77,7 @@ class _QuizScreenState extends State<QuizScreen>{
   Widget build(BuildContext context){
     final s=AppStrings.of(context);
     final question=_questions[_current];
-    final localized=localizedQuestion(question,s.languageCode);
+    final localized=widget.assessmentId != null ? localizedPersonalityLabQuestion(question,s.languageCode) : localizedQuestion(question,s.languageCode);
     final selected=_answers.length>_current?_answers[_current]:-1;
     final progress=(_current+1)/_questions.length;
     return Scaffold(
