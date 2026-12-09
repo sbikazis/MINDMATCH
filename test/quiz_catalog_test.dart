@@ -24,7 +24,7 @@ void main() {
     expect(labPacks.map((pack) => pack.questions.length), equals([8, 7, 7]));
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(3));
     for (final pack in labPacks) {
-      expect(pack.questions.map((question) => question.id).toSet(), hasLength(7));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 8 : 7));
       expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
     }
   });
