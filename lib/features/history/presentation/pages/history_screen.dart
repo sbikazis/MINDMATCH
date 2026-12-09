@@ -111,6 +111,7 @@ class HistoryScreen extends StatelessWidget {
                           assessmentId: assessmentId,
                           answers: entry.answers,
                           questions: labQuestions,
+                          saveToHistory: false,
                         ),
                       ));
                       return;
