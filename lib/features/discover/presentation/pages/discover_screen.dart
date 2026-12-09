@@ -15,6 +15,8 @@ class DiscoverScreen extends StatelessWidget {
     'personality' => Icons.person_search_rounded,
     'thinking' => Icons.psychology_alt_rounded,
     'emotional' => Icons.favorite_border_rounded,
+    'logic' => Icons.functions_rounded,
+    'creative' => Icons.lightbulb_outline_rounded,
     'friendship' => Icons.handshake_rounded,
     'deep' => Icons.nights_stay_rounded,
     'chaos' => Icons.bolt_rounded,
