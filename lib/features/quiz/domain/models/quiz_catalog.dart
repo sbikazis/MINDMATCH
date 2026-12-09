@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 
 class QuizPack {
   const QuizPack({required this.id, required this.titleKey, required this.descriptionKey, required this.icon, required this.questionIds});
@@ -10,13 +11,13 @@ class QuizPack {
   final String icon;
   final List<String> questionIds;
 
-  List<QuizQuestion> get questions => questionIds.map((id) => mindMatchQuestions.firstWhere((q) => q.id == id)).toList(growable: false);
+  List<QuizQuestion> get questions => questionIds.map((id) {\n    final core = mindMatchQuestions.where((q) => q.id == id);\n    return core.isNotEmpty ? core.first : personalityLabQuestions.firstWhere((q) => q.id == id);\n  }).toList(growable: false);
 }
 
 const quizPacks = <QuizPack>[
-  QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:['socialbattery','lead','firstmove','weekend','time','jealousy','teamrole']),
-  QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['detective','truth','teamidea','challenge','learning','risk','future']),
-  QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['conflictrepair','supportstyle','trustbuild','boundaries','appreciation','forgiveness','secret']),
+  QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:['p_social1','p_social2','p_focus1','p_focus2','p_decide1','p_decide2','p_plan1','p_plan2']),
+  QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
+  QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
   QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['betrayal','firstmove','secret','loyalty','romance','island','choice']),
   QuizPack(id:'deep',titleKey:'packDeep',descriptionKey:'packDeepDesc',icon:'🌙',questionIds:['mirror','rewind','memory2','future','fear','truth','secretwish']),
   QuizPack(id:'chaos',titleKey:'packChaos',descriptionKey:'packChaosDesc',icon:'⚡',questionIds:['mystery','plot','thoughts','midnight','power','risk','risk2']),
