@@ -17,12 +17,12 @@ void main() {
     }
   });
 
-  test('Personality Lab exposes three focused seven-question assessments', () {
+  test('Personality Lab exposes five focused assessments', () {
     final labPacks = quizPacks.where((pack) =>
       const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
     expect(labPacks, hasLength(5));
     expect(labPacks.map((pack) => pack.questions.length), equals([8, 7, 7, 7, 7]));
-    expect(labPacks.map((pack) => pack.id).toSet(), hasLength(3));
+    expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
       expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 8 : 7));
       expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
