@@ -31,6 +31,16 @@ void main() {
     expect(assessPersonalityLab('personality', List.filled(8, 3)).typeCode, 'INFP');
   });
 
+  test('personality assessment can return all sixteen four-letter combinations', () {
+    final codes = <String>{};
+    for (var mask = 0; mask < 16; mask++) {
+      final answers = List<int>.generate(8, (index) =>
+        ((mask >> (index ~/ 2)) & 1) == 0 ? 0 : 3);
+      codes.add(assessPersonalityLab('personality', answers).typeCode!);
+    }
+    expect(codes, hasLength(16));
+  });
+
   test('thinking assessment maps answer patterns to distinct reflection profiles', () {
     expect(assessPersonalityLab('thinking', List.filled(7, 0)).titleKey, 'labThinkingAnalyst');
     expect(assessPersonalityLab('thinking', List.filled(7, 2)).titleKey, 'labThinkingExplorer');
