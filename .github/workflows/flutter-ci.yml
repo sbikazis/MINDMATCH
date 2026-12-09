@@ -15,7 +15,6 @@ on:
       - "backend/mindmatch-rooms/**"
       - "docs/**"
       - ".github/workflows/mindmatch-rooms.yml"
-      - ".github/workflows/flutter-ci.yml"
       - ".github/workflows/build-test-apk.yml"
       - ".github/workflows/pages.yml"
 
