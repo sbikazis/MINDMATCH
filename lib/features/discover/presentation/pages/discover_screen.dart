@@ -254,7 +254,7 @@ class DiscoverScreen extends StatelessWidget {
                     ),
                   );
                 }, childCount: quizPacks.length),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
                 ),
               ),
