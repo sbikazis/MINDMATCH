@@ -23,6 +23,21 @@ const personalityLabQuestions = <QuizQuestion>[
   QuizQuestion(id:'e_feedback',category:'EMOTIONAL · EMPATHY',prompt:'You receive criticism that feels unfair. You…',['Defend myself straight away','Take time before responding','Ask for a specific example','Listen for a useful point and explain calmly how it landed']),
   QuizQuestion(id:'e_support',category:'EMOTIONAL · SUPPORT',prompt:'A friend shares a difficult experience. You…',['Jump straight into giving advice','Ask what would help right now','Listen without rushing to fix it','Listen and offer practical support if they want it']),
   QuizQuestion(id:'e_apology',category:'EMOTIONAL · REPAIR',prompt:'You realize your words hurt someone. You…',['Explain why I said it','Wait for the moment to pass','Acknowledge it and apologize directly','Ask about the impact and make a concrete effort to repair it']),
+
+  QuizQuestion(id:'l_sequence',category:'LOGIC · PATTERNS',prompt:'What number comes next: 3, 6, 12, 24, …?',['36','42','48','54']),
+  QuizQuestion(id:'l_deduction',category:'LOGIC · DEDUCTION',prompt:'All Zips are Lums. No Lum is blue. What must be true?',['Some Zips are blue','No Zips are blue','All blue things are Zips','There is not enough information']),
+  QuizQuestion(id:'l_math',category:'LOGIC · NUMBERS',prompt:'Five identical notebooks cost 20 coins. How much do eight cost?',['28','30','32','36']),
+  QuizQuestion(id:'l_order',category:'LOGIC · DEDUCTION',prompt:'Ana is older than Ben. Ben is older than Cara. Who is youngest?',['Ana','Ben','Cara','It cannot be determined']),
+  QuizQuestion(id:'l_letters',category:'LOGIC · PATTERNS',prompt:'What letter comes next: A, C, F, J, O, …?',['T','U','V','W']),
+  QuizQuestion(id:'l_probability',category:'LOGIC · PROBABILITY',prompt:'A bag has 3 red and 2 blue tokens. What is the chance of drawing blue once?',['1/5','2/5','3/5','1/2']),
+  QuizQuestion(id:'l_machines',category:'LOGIC · NUMBERS',prompt:'Three machines make three parts in three minutes. How long do six identical machines take to make six parts?',['3 minutes','6 minutes','9 minutes','18 minutes']),
+  QuizQuestion(id:'c_blank',category:'CREATIVE · IDEAS',prompt:'You have a blank page and ten minutes. How do you begin?',['Sketch a simple structure','Collect colors and visual references','Write a surprising opening line','Experiment without a fixed plan']),
+  QuizQuestion(id:'c_constraint',category:'CREATIVE · EXPERIMENT',prompt:'You must create something using only paper. What excites you?',['A useful paper prototype','A striking visual design','A short story or puzzle','An unexpected paper sculpture']),
+  QuizQuestion(id:'c_block',category:'CREATIVE · CURIOSITY',prompt:'Your idea is not working. What do you try next?',['Return to the goal and simplify','Look for inspiration in other fields','Change the story or perspective','Break the rules and test a wild version']),
+  QuizQuestion(id:'c_collab',category:'CREATIVE · COLLABORATION',prompt:'A teammate brings a very different idea. You…',['Find a practical part to build on','Combine visual strengths','Explore the story behind it','Prototype a surprising hybrid']),
+  QuizQuestion(id:'c_object',category:'CREATIVE · REMIX',prompt:'An ordinary object becomes your creative prompt. You…',['Improve how it works','Change how it looks','Invent a world around it','Give it a completely unexpected use']),
+  QuizQuestion(id:'c_inspire',category:'CREATIVE · INSPIRATION',prompt:'Where do your best ideas often begin?',['A real problem to solve','A visual detail or design','A conversation, book or story','An experiment or happy accident']),
+  QuizQuestion(id:'c_finish',category:'CREATIVE · PROCESS',prompt:'When finishing a creative project, what matters most?',['A clear, useful result','A polished visual experience','A meaningful message','A bold idea people remember']),
 ];
 
 const _labTranslations = <String, Map<String, List<String>>>{
@@ -47,6 +62,21 @@ const _labTranslations = <String, Map<String, List<String>>>{
 'e_boundary': {'ar':['العاطفة · الحدود','طلب منك شخص أكثر مما تستطيع تقديمه. أنت…','توافق رغم أنك لا تستطيع الالتزام','تتجنب الطلب دون توضيح','تشرح حدودك بوضوح','تقدم ما تستطيع فعله وترفض بلطف عند الحاجة'],'fr':['ÉMOTION · LIMITES','Quelqu’un te demande plus que tu ne peux donner. Tu…','Acceptes même si tu ne peux pas assurer','Évites la demande sans expliquer','Expliques clairement ta limite','Proposes ce que tu peux et refuses gentiment si nécessaire']},
 'e_feedback': {'ar':['العاطفة · التعاطف','تلقيت نقداً تشعر أنه غير منصف. أنت…','تدافع عن نفسك فوراً','تأخذ وقتاً قبل الرد','تطلب مثالاً محدداً','تبحث عن نقطة مفيدة وتشرح بهدوء أثر الكلام عليك'],'fr':['ÉMOTION · EMPATHIE','Tu reçois une critique qui te semble injuste. Tu…','Te défends immédiatement','Prends du temps avant de répondre','Demandes un exemple précis','Cherches un point utile et expliques calmement son effet']},
 'e_support': {'ar':['العاطفة · الدعم','يشاركك صديق تجربة صعبة. أنت…','تبدأ بإعطاء النصائح مباشرة','تسأل عما قد يساعده الآن','تستمع دون التسرع في الحلول','تستمع وتعرض مساعدة عملية إن أراد'],'fr':['ÉMOTION · SOUTIEN','Un ami te confie une expérience difficile. Tu…','Donnes tout de suite des conseils','Demandes ce qui l’aiderait maintenant','Écoutes sans chercher tout de suite à résoudre','Écoutes et proposes une aide concrète s’il le souhaite']},
+
+'l_sequence': {'ar':['المنطق · الأنماط','ما العدد التالي: 3، 6، 12، 24، …؟','36','42','48','54'],'fr':['LOGIQUE · MOTIFS','Quel nombre vient ensuite : 3, 6, 12, 24, … ?','36','42','48','54']},
+'l_deduction': {'ar':['المنطق · الاستنتاج','كل زيب هو ليم. ولا يوجد ليم أزرق. ما العبارة الصحيحة بالضرورة؟','بعض الزيب أزرق','لا يوجد زيب أزرق','كل ما هو أزرق زيب','المعلومات غير كافية'],'fr':['LOGIQUE · DÉDUCTION','Tous les Zips sont des Lums. Aucun Lum n’est bleu. Que peut-on affirmer ?','Certains Zips sont bleus','Aucun Zip n’est bleu','Toutes les choses bleues sont des Zips','Les informations ne suffisent pas']},
+'l_math': {'ar':['المنطق · الأرقام','ثمن خمسة دفاتر متطابقة هو 20 قطعة نقدية. كم ثمن ثمانية؟','28','30','32','36'],'fr':['LOGIQUE · NOMBRES','Cinq cahiers identiques coûtent 20 pièces. Combien coûtent huit cahiers ?','28','30','32','36']},
+'l_order': {'ar':['المنطق · الاستنتاج','آنا أكبر من بن، وبن أكبر من كارا. من الأصغر؟','آنا','بن','كارا','لا يمكن تحديد ذلك'],'fr':['LOGIQUE · DÉDUCTION','Ana est plus âgée que Ben, et Ben que Cara. Qui est la plus jeune ?','Ana','Ben','Cara','Impossible à déterminer']},
+'l_letters': {'ar':['المنطق · الأنماط','ما الحرف التالي: A، C، F، J، O، …؟','T','U','V','W'],'fr':['LOGIQUE · MOTIFS','Quelle lettre vient ensuite : A, C, F, J, O, … ?','T','U','V','W']},
+'l_probability': {'ar':['المنطق · الاحتمالات','كيس فيه 3 قطع حمراء وقطعتان زرقاوان. ما احتمال سحب قطعة زرقاء واحدة؟','1/5','2/5','3/5','1/2'],'fr':['LOGIQUE · PROBABILITÉ','Un sac contient 3 jetons rouges et 2 bleus. Quelle est la probabilité de tirer un bleu ?','1/5','2/5','3/5','1/2']},
+'l_machines': {'ar':['المنطق · الأرقام','ثلاث آلات تصنع ثلاث قطع في ثلاث دقائق. كم تحتاج ست آلات لصنع ست قطع؟','3 دقائق','6 دقائق','9 دقائق','18 دقيقة'],'fr':['LOGIQUE · NOMBRES','Trois machines fabriquent trois pièces en trois minutes. Combien de temps pour six pièces avec six machines identiques ?','3 minutes','6 minutes','9 minutes','18 minutes']},
+'c_blank': {'ar':['الإبداع · الأفكار','لديك صفحة فارغة وعشر دقائق. كيف تبدأ؟','أرسم هيكلاً بسيطاً','أجمع ألواناً ومراجع بصرية','أكتب بداية قصة مفاجئة','أجرب دون خطة ثابتة'],'fr':['CRÉATIVITÉ · IDÉES','Tu as une page blanche et dix minutes. Comment commencer ?','Esquisser une structure simple','Réunir des couleurs et références visuelles','Écrire un début surprenant','Expérimenter sans plan fixe']},
+'c_constraint': {'ar':['الإبداع · التجربة','عليك ابتكار شيء باستخدام الورق فقط. ما الذي يحمسك؟','نموذج ورقي عملي','تصميم بصري لافت','قصة قصيرة أو لغز','منحوتة ورقية غير متوقعة'],'fr':['CRÉATIVITÉ · EXPÉRIMENTATION','Tu dois créer quelque chose uniquement avec du papier. Qu’est-ce qui t’inspire ?','Un prototype pratique','Un design visuel marquant','Une courte histoire ou énigme','Une sculpture en papier inattendue']},
+'c_block': {'ar':['الإبداع · الفضول','فكرتك لا تنجح. ماذا تجرب بعد ذلك؟','أعود إلى الهدف وأبسط الفكرة','أبحث عن إلهام في مجالات أخرى','أغير القصة أو زاوية النظر','أكسر القواعد وأجرب نسخة جريئة'],'fr':['CRÉATIVITÉ · CURIOSITÉ','Ton idée ne fonctionne pas. Que fais-tu ensuite ?','Revenir au but et simplifier','Chercher l’inspiration ailleurs','Changer l’histoire ou la perspective','Briser les règles et tester une version audacieuse']},
+'c_collab': {'ar':['الإبداع · التعاون','قدم زميلك فكرة مختلفة تماماً. أنت…','تبحث عن جزء عملي يمكن تطويره','تدمج نقاط القوة البصرية','تستكشف القصة وراء الفكرة','تصنع نموذجاً يجمعهما بطريقة مفاجئة'],'fr':['CRÉATIVITÉ · COLLABORATION','Un collègue propose une idée très différente. Tu…','Trouves un aspect concret à développer','Mélanges les forces visuelles','Explores l’histoire derrière l’idée','Prototypes un mélange surprenant']},
+'c_object': {'ar':['الإبداع · إعادة الابتكار','أصبح غرض عادي مصدر إلهامك. ماذا تفعل؟','تحسن طريقة عمله','تغير شكله ومظهره','تبتكر عالماً حوله','تمنحه استخداماً غير متوقع تماماً'],'fr':['CRÉATIVITÉ · DÉTOURNEMENT','Un objet ordinaire devient ton point de départ. Tu…','Améliores son fonctionnement','Changes son apparence','Inventes un univers autour de lui','Lui donnes un usage totalement inattendu']},
+'c_inspire': {'ar':['الإبداع · الإلهام','من أين تبدأ أفضل أفكارك غالباً؟','مشكلة واقعية تحتاج إلى حل','تفصيل بصري أو تصميم','محادثة أو كتاب أو قصة','تجربة أو مصادفة سعيدة'],'fr':['CRÉATIVITÉ · INSPIRATION','D’où viennent souvent tes meilleures idées ?','Un vrai problème à résoudre','Un détail visuel ou un design','Une conversation, un livre ou une histoire','Une expérience ou un heureux hasard']},
+'c_finish': {'ar':['الإبداع · الإنجاز','عند إنهاء مشروع إبداعي، ما الأهم بالنسبة لك؟','نتيجة واضحة ومفيدة','تجربة بصرية متقنة','رسالة ذات معنى','فكرة جريئة يتذكرها الناس'],'fr':['CRÉATIVITÉ · PROCESSUS','Pour terminer un projet créatif, qu’est-ce qui compte le plus ?','Un résultat clair et utile','Une expérience visuelle soignée','Un message qui a du sens','Une idée audacieuse dont on se souvient']},
 'e_apology': {'ar':['العاطفة · الإصلاح','أدركت أن كلامك جرح شخصاً. أنت…','تشرح سبب قولك ذلك','تنتظر حتى يمر الموقف','تعترف بذلك وتعتذر مباشرة','تسأل عن الأثر وتبذل جهداً عملياً للإصلاح'],'fr':['ÉMOTION · RÉPARATION','Tu réalises que tes paroles ont blessé quelqu’un. Tu…','Expliques pourquoi tu as dit cela','Attends que le moment passe','Le reconnais et présentes tes excuses','Demandes quel impact cela a eu et fais un effort pour réparer']}
 };
 
@@ -97,6 +127,22 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       : score < 15
         ? const PersonalityAssessmentOutcome(titleKey:'labEmotionalAware',descriptionKey:'labEmotionalAwareDesc')
         : const PersonalityAssessmentOutcome(titleKey:'labEmotionalAttuned',descriptionKey:'labEmotionalAttunedDesc');
+  }
+  if (assessmentId == 'logic') {
+    final correct = const [2, 1, 2, 2, 1, 1, 0];
+    final total = List<int>.generate(7,(index)=>answers[index]==correct[index]?1:0).fold<int>(0,(a,b)=>a+b);
+    return total < 3
+      ? const PersonalityAssessmentOutcome(titleKey:'labLogicWarmup',descriptionKey:'labLogicWarmupDesc')
+      : total < 6
+        ? const PersonalityAssessmentOutcome(titleKey:'labLogicSolver',descriptionKey:'labLogicSolverDesc')
+        : const PersonalityAssessmentOutcome(titleKey:'labLogicSharp',descriptionKey:'labLogicSharpDesc');
+  }
+  if (assessmentId == 'creative') {
+    return score < 8
+      ? const PersonalityAssessmentOutcome(titleKey:'labCreativePlanner',descriptionKey:'labCreativePlannerDesc')
+      : score < 15
+        ? const PersonalityAssessmentOutcome(titleKey:'labCreativeExplorer',descriptionKey:'labCreativeExplorerDesc')
+        : const PersonalityAssessmentOutcome(titleKey:'labCreativeExperimenter',descriptionKey:'labCreativeExperimenterDesc');
   }
   throw ArgumentError.value(assessmentId,'assessmentId','Unknown Personality Lab assessment');
 }
