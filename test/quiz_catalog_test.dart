@@ -9,10 +9,22 @@ void main() {
   });
 
   test('each themed pack resolves to seven valid questions', () {
-    expect(quizPacks, hasLength(12));
+    expect(quizPacks, hasLength(15));
     for (final pack in quizPacks) {
       expect(pack.questions, hasLength(7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question)), isTrue);
+    }
+  });
+
+  test('Personality Lab exposes three focused seven-question assessments', () {
+    final labPacks = quizPacks.where((pack) =>
+      const {'personality', 'thinking', 'emotional'}.contains(pack.id)).toList();
+    expect(labPacks, hasLength(3));
+    expect(labPacks.map((pack) => pack.questions.length), everyElement(7));
+    expect(labPacks.map((pack) => pack.id).toSet(), hasLength(3));
+    for (final pack in labPacks) {
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(7));
+      expect(pack.questions.every(mindMatchQuestions.contains), isTrue);
     }
   });
 
