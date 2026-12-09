@@ -86,29 +86,62 @@ LocalizedQuestion localizedPersonalityLabQuestion(QuizQuestion question, String 
   return LocalizedQuestion(data[0],data[1],data.sublist(2));
 }
 
+class PersonalityDimensionOutcome {
+  const PersonalityDimensionOutcome({
+    required this.key,
+    required this.preferredCode,
+    required this.preferredPercent,
+  });
+
+  final String key;
+  final String preferredCode;
+  final int preferredPercent;
+}
+
 class PersonalityAssessmentOutcome {
-  const PersonalityAssessmentOutcome({required this.titleKey,required this.descriptionKey,this.typeCode});
+  const PersonalityAssessmentOutcome({
+    required this.titleKey,
+    required this.descriptionKey,
+    this.typeCode,
+    this.dimensions = const [],
+  });
   final String titleKey;
   final String descriptionKey;
   final String? typeCode;
+  final List<PersonalityDimensionOutcome> dimensions;
 }
 
 PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int> answers) {
   if (assessmentId == 'personality') {
-    if (answers.length != 8) throw ArgumentError('Personality assessment requires eight answers.');
-    final dimensions = <String>[];
-    for (var pair = 0; pair < 4; pair++) {
-      final left = answers[pair * 2] < 2 ? 1 : 0;
-      final right = answers[pair * 2 + 1] < 2 ? 1 : 0;
-      final leftTotal = left + right;
-      dimensions.add(switch (pair) {
-        0 => leftTotal >= 1 ? 'E' : 'I',
-        1 => leftTotal >= 1 ? 'S' : 'N',
-        2 => leftTotal >= 1 ? 'T' : 'F',
-        _ => leftTotal >= 1 ? 'J' : 'P',
-      });
+    if (answers.length != 8 || answers.any((answer) => answer < 0 || answer > 3)) {
+      throw ArgumentError('Personality assessment requires eight valid answers.');
     }
-    return PersonalityAssessmentOutcome(titleKey:'labPersonalityResult',descriptionKey:'labPersonalityDescription',typeCode:dimensions.join());
+    const pairs = <(String, String, String)>[
+      ('energy', 'E', 'I'),
+      ('information', 'S', 'N'),
+      ('decisions', 'T', 'F'),
+      ('structure', 'J', 'P'),
+    ];
+    final dimensions = <PersonalityDimensionOutcome>[];
+    for (var pair = 0; pair < pairs.length; pair++) {
+      final firstAnswer = answers[pair * 2];
+      final secondAnswer = answers[pair * 2 + 1];
+      // Each answer contributes a graduated preference, rather than letting
+      // one answer decide the entire dimension.
+      final firstPercent = (((3 - firstAnswer) + (3 - secondAnswer)) / 6 * 100).round();
+      final firstWins = firstPercent >= 50;
+      dimensions.add(PersonalityDimensionOutcome(
+        key: pairs[pair].$1,
+        preferredCode: firstWins ? pairs[pair].$2 : pairs[pair].$3,
+        preferredPercent: firstWins ? firstPercent : 100 - firstPercent,
+      ));
+    }
+    return PersonalityAssessmentOutcome(
+      titleKey: 'labPersonalityResult',
+      descriptionKey: 'labPersonalityDescription',
+      typeCode: dimensions.map((dimension) => dimension.preferredCode).join(),
+      dimensions: List.unmodifiable(dimensions),
+    );
   }
   if (answers.length != 7 || answers.any((answer) => answer < 0 || answer > 3)) {
     throw ArgumentError('This assessment requires seven valid answers.');
