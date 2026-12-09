@@ -35,12 +35,14 @@ class DiscoverScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final gridColumns = screenWidth >= 720 ? 3 : screenWidth < 360 ? 1 : 2;
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
+              padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 22, screenWidth < 360 ? 16 : 22, 12),
               sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.t('discoverEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
@@ -206,7 +208,7 @@ class DiscoverScreen extends StatelessWidget {
               ])),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(22, 0, 22, 110),
+              padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 0, screenWidth < 360 ? 16 : 22, 110),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final pack = quizPacks[index];
@@ -253,7 +255,7 @@ class DiscoverScreen extends StatelessWidget {
                   );
                 }, childCount: quizPacks.length),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, mainAxisExtent: 174,
+                  crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
                 ),
               ),
             ),
