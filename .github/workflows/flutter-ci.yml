@@ -121,7 +121,21 @@ jobs:
             java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle=build/app/outputs/bundle/release/app-release.aab --output="$RUNNER_TEMP/mindmatch-universal.apks" --mode=universal --ks="$ANDROID_KEYSTORE_PATH" --ks-pass="pass:$ANDROID_KEYSTORE_PASSWORD" --ks-key-alias="$ANDROID_KEY_ALIAS" --key-pass="pass:$ANDROID_KEYSTORE_PASSWORD"
             unzip -o "$RUNNER_TEMP/mindmatch-universal.apks" universal.apk -d "$RUNNER_TEMP/mindmatch-universal"
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -c
-            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" install -r "$RUNNER_TEMP/mindmatch-universal/universal.apk"
+            # Avoid adb's streamed-install pipe, which caused the emulator package service
+            # to drop the connection during the signed universal APK installation.
+            for attempt in 1 2 3; do
+              if /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" install --no-streaming -r "$RUNNER_TEMP/mindmatch-universal/universal.apk"; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -d -v threadtime > diagnostics/signed-aab-install-failure-logcat.txt || true
+                /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell dumpsys package > diagnostics/package-service-diagnostics.txt 2>&1 || true
+                exit 1
+              fi
+              /usr/local/lib/android/sdk/platform-tools/adb reconnect device || true
+              sleep 10
+              /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" wait-for-device
+            done
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am force-stop com.sbikazis.mindmatch
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
