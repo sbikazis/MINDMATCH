@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 
 void main() {
-  test('Personality Lab contains three distinct original assessments', () {
+  test('Personality Lab contains five distinct original assessments', () {
     expect(personalityLabQuestions, hasLength(36));
-    expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(22));
+    expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(36));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(8));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('t_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('e_')), hasLength(7));
