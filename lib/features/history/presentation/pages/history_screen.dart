@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
@@ -98,6 +100,21 @@ class HistoryScreen extends StatelessWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: () {
+                    final isPersonalityLab = entry.questionIds.isNotEmpty &&
+                        entry.questionIds.every((id) => personalityLabQuestions.any((question) => question.id == id));
+                    if (isPersonalityLab) {
+                      final firstId = entry.questionIds.first;
+                      final assessmentId = firstId.startsWith('p_') ? 'personality' : firstId.startsWith('t_') ? 'thinking' : 'emotional';
+                      final labQuestions = entry.questionIds.map((id) => personalityLabQuestions.firstWhere((question) => question.id == id)).toList(growable: false);
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => PersonalityResultScreen(
+                          assessmentId: assessmentId,
+                          answers: entry.answers,
+                          questions: labQuestions,
+                        ),
+                      ));
+                      return;
+                    }
                     final questions = <QuizQuestion>[];
                     for (final id in entry.questionIds) {
                       final matches = mindMatchQuestions.where((question) => question.id == id);
