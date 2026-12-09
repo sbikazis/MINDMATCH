@@ -11,6 +11,24 @@ class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
 
   static const _colors = [Color(0xFFB99AFF), Color(0xFFFFC58A), Color(0xFF85D8CE), Color(0xFFFF91B5), Color(0xFF9BB8FF), Color(0xFFFFD58A), Color(0xFFB4A0F2), Color(0xFF82C6A9)];
+  static IconData _packIcon(String id) => switch (id) {
+    'personality' => Icons.person_search_rounded,
+    'thinking' => Icons.psychology_alt_rounded,
+    'emotional' => Icons.favorite_border_rounded,
+    'friendship' => Icons.handshake_rounded,
+    'deep' => Icons.nights_stay_rounded,
+    'chaos' => Icons.bolt_rounded,
+    'social' => Icons.groups_rounded,
+    'lifestyle' => Icons.headphones_rounded,
+    'ambition' => Icons.rocket_launch_rounded,
+    'imagination' => Icons.auto_awesome_rounded,
+    'connection' => Icons.diversity_3_rounded,
+    'teamwork' => Icons.hub_rounded,
+    'creativity' => Icons.palette_outlined,
+    'travel' => Icons.explore_rounded,
+    'digital' => Icons.devices_rounded,
+    _ => Icons.category_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +202,7 @@ class DiscoverScreen extends StatelessWidget {
                           Row(children: [
                             Container(width: 42, height: 42, alignment: Alignment.center,
                               decoration: BoxDecoration(color: color.withOpacity(.13), borderRadius: BorderRadius.circular(14)),
-                              child: Text(pack.icon, style: const TextStyle(fontSize: 22))),
+                              child: Icon(_packIcon(pack.id), color: color, size: 23)),
                             const Spacer(),
                             const Icon(Icons.north_east_rounded, color: mindMuted, size: 16),
                           ]),
