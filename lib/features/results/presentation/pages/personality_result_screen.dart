@@ -184,6 +184,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     final s = AppStrings.of(context);
     final language = s.languageCode;
     final code = outcome.typeCode ?? '';
+    const firstCodes = ['E', 'S', 'T', 'J'];
 
     return Scaffold(
       appBar: AppBar(
@@ -267,7 +268,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
             ...outcome.dimensions.asMap().entries.map((entry) {
               final dimension = entry.value;
               final detail = _dimension(dimension, language);
-              final isFirst = dimension.preferredCode == const ['E', 'S', 'T', 'J'][entry.key];
+              final isFirst = dimension.preferredCode == firstCodes[entry.key];
               final preferredLabel = isFirst ? detail['first']! : detail['second']!;
               return Container(
                 margin: const EdgeInsets.only(bottom: 11),
