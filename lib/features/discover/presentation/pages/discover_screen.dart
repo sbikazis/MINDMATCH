@@ -210,30 +210,42 @@ class DiscoverScreen extends StatelessWidget {
                   final pack = quizPacks[index];
                   final color = _colors[index % _colors.length];
                   return Material(
-                    color: mindSurface,
-                    borderRadius: BorderRadius.circular(21),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(21),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional'}.contains(pack.id) ? pack.id : null))),
-                      child: Padding(
-                        padding: const EdgeInsets.all(15),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            Container(width: 42, height: 42, alignment: Alignment.center,
-                              decoration: BoxDecoration(color: color.withOpacity(.13), borderRadius: BorderRadius.circular(14)),
-                              child: Icon(_packIcon(pack.id), color: color, size: 23)),
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(22),
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF211A35), Color(0xFF151120)]),
+                        border: Border.all(color: color.withOpacity(.24)),
+                        boxShadow: [BoxShadow(color: color.withOpacity(.055), blurRadius: 20, offset: const Offset(0, 8))],
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional'}.contains(pack.id) ? pack.id : null))),
+                        child: Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Container(width: 44, height: 44, alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.24), color.withOpacity(.07)]),
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(color: color.withOpacity(.25)),
+                                ),
+                                child: Icon(_packIcon(pack.id), color: color, size: 23)),
+                              const Spacer(),
+                              Icon(Icons.north_east_rounded, color: color.withOpacity(.72), size: 16),
+                            ]),
                             const Spacer(),
-                            const Icon(Icons.north_east_rounded, color: mindMuted, size: 16),
+                            Text(s.t(pack.titleKey), maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                            const SizedBox(height: 5),
+                            Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                            const SizedBox(height: 9),
+                            Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
                           ]),
-                          const Spacer(),
-                          Text(s.t(pack.titleKey), maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
-                          const SizedBox(height: 5),
-                          Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
-                          const SizedBox(height: 9),
-                          Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
-                        ]),
+                        ),
                       ),
                     ),
                   );
