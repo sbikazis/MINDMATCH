@@ -181,6 +181,25 @@ class DiscoverScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF302448), Color(0xFF191525)]),
+                    border: Border.all(color: const Color(0xFF725A9B).withOpacity(.75)),
+                  ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.psychology_alt_rounded, color: mindLilac, size: 22),
+                    const SizedBox(width: 11),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(s.t('personalityLabTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                      const SizedBox(height: 5),
+                      Text(s.t('personalityLabNote'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45)),
+                    ])),
+                  ]),
+                ),
+                const SizedBox(height: 18),
                 Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               ])),
             ),
