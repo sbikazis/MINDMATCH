@@ -184,7 +184,6 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     final s = AppStrings.of(context);
     final language = s.languageCode;
     final code = outcome.typeCode ?? '';
-    final isArabic = language == 'ar';
 
     return Scaffold(
       appBar: AppBar(
@@ -242,8 +241,8 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: code.split('').map((letter) => Container(
-                        width:  fifty,
-                        height:  sixty,
+                        width: 50,
+                        height: 60,
                         margin: const EdgeInsets.symmetric(horizontal: 4),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
@@ -351,7 +350,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
             SizedBox(height: 54, child: FilledButton.icon(
               onPressed: _share,
               icon: const Icon(Icons.ios_share_rounded),
-              label: Text(_t('SHARE MY PROFILE', 'شارك ملفي', 'PARTAGER MON PROFIL')),
+              label: Text(_t('SHARE MY PROFILE', 'شارك ملفي', 'PARTAGER MON PROFIL', language)),
             )),
             const SizedBox(height: 10),
             SizedBox(height: 50, child: OutlinedButton.icon(
