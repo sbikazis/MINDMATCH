@@ -11,6 +11,26 @@ class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
 
   static const _colors = [Color(0xFFB99AFF), Color(0xFFFFC58A), Color(0xFF85D8CE), Color(0xFFFF91B5), Color(0xFF9BB8FF), Color(0xFFFFD58A), Color(0xFFB4A0F2), Color(0xFF82C6A9)];
+  static IconData _packIcon(String id) => switch (id) {
+    'personality' => Icons.person_search_rounded,
+    'thinking' => Icons.psychology_alt_rounded,
+    'emotional' => Icons.favorite_border_rounded,
+    'logic' => Icons.functions_rounded,
+    'creative' => Icons.lightbulb_outline_rounded,
+    'friendship' => Icons.handshake_rounded,
+    'deep' => Icons.nights_stay_rounded,
+    'chaos' => Icons.bolt_rounded,
+    'social' => Icons.groups_rounded,
+    'lifestyle' => Icons.headphones_rounded,
+    'ambition' => Icons.rocket_launch_rounded,
+    'imagination' => Icons.auto_awesome_rounded,
+    'connection' => Icons.diversity_3_rounded,
+    'teamwork' => Icons.hub_rounded,
+    'creativity' => Icons.palette_outlined,
+    'travel' => Icons.explore_rounded,
+    'digital' => Icons.devices_rounded,
+    _ => Icons.category_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +183,25 @@ class DiscoverScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF302448), Color(0xFF191525)]),
+                    border: Border.all(color: const Color(0xFF725A9B).withOpacity(.75)),
+                  ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.psychology_alt_rounded, color: mindLilac, size: 22),
+                    const SizedBox(width: 11),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(s.t('personalityLabTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                      const SizedBox(height: 5),
+                      Text(s.t('personalityLabNote'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45)),
+                    ])),
+                  ]),
+                ),
+                const SizedBox(height: 18),
                 Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
               ])),
             ),
@@ -173,30 +212,42 @@ class DiscoverScreen extends StatelessWidget {
                   final pack = quizPacks[index];
                   final color = _colors[index % _colors.length];
                   return Material(
-                    color: mindSurface,
-                    borderRadius: BorderRadius.circular(21),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(21),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions))),
-                      child: Padding(
-                        padding: const EdgeInsets.all(15),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            Container(width: 42, height: 42, alignment: Alignment.center,
-                              decoration: BoxDecoration(color: color.withOpacity(.13), borderRadius: BorderRadius.circular(14)),
-                              child: Text(pack.icon, style: const TextStyle(fontSize: 22))),
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(22),
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF211A35), Color(0xFF151120)]),
+                        border: Border.all(color: color.withOpacity(.24)),
+                        boxShadow: [BoxShadow(color: color.withOpacity(.055), blurRadius: 20, offset: const Offset(0, 8))],
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional'}.contains(pack.id) ? pack.id : null))),
+                        child: Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Row(children: [
+                              Container(width: 44, height: 44, alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.24), color.withOpacity(.07)]),
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(color: color.withOpacity(.25)),
+                                ),
+                                child: Icon(_packIcon(pack.id), color: color, size: 23)),
+                              const Spacer(),
+                              Icon(Icons.north_east_rounded, color: color.withOpacity(.72), size: 16),
+                            ]),
                             const Spacer(),
-                            const Icon(Icons.north_east_rounded, color: mindMuted, size: 16),
+                            Text(s.t(pack.titleKey), maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                            const SizedBox(height: 5),
+                            Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                            const SizedBox(height: 9),
+                            Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
                           ]),
-                          const Spacer(),
-                          Text(s.t(pack.titleKey), maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
-                          const SizedBox(height: 5),
-                          Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
-                          const SizedBox(height: 9),
-                          Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
-                        ]),
+                        ),
                       ),
                     ),
                   );

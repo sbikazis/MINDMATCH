@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 
 void main() {
   test('question library contains 96 uniquely identified questions', () {
@@ -9,10 +10,22 @@ void main() {
   });
 
   test('each themed pack resolves to seven valid questions', () {
-    expect(quizPacks, hasLength(12));
+    expect(quizPacks, hasLength(17));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(7));
-      expect(pack.questions.every((question) => mindMatchQuestions.contains(question)), isTrue);
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 8 : 7));
+      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
+    }
+  });
+
+  test('Personality Lab exposes five focused assessments', () {
+    final labPacks = quizPacks.where((pack) =>
+      const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
+    expect(labPacks, hasLength(5));
+    expect(labPacks.map((pack) => pack.questions.length), equals([8, 7, 7, 7, 7]));
+    expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
+    for (final pack in labPacks) {
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 8 : 7));
+      expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
     }
   });
 
@@ -32,7 +45,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(84));
+    expect(packedIds, hasLength(120));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
