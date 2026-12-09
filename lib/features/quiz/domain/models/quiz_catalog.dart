@@ -14,6 +14,9 @@ class QuizPack {
 }
 
 const quizPacks = <QuizPack>[
+  QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:['socialbattery','lead','firstmove','weekend','time','jealousy','teamrole']),
+  QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['detective','truth','teamidea','challenge','learning','risk','future']),
+  QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['conflictrepair','supportstyle','trustbuild','boundaries','appreciation','forgiveness','secret']),
   QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['betrayal','firstmove','secret','loyalty','romance','island','choice']),
   QuizPack(id:'deep',titleKey:'packDeep',descriptionKey:'packDeepDesc',icon:'🌙',questionIds:['mirror','rewind','memory2','future','fear','truth','secretwish']),
   QuizPack(id:'chaos',titleKey:'packChaos',descriptionKey:'packChaosDesc',icon:'⚡',questionIds:['mystery','plot','thoughts','midnight','power','risk','risk2']),
