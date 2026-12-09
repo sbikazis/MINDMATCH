@@ -8,10 +8,11 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class PersonalityResultScreen extends StatefulWidget {
-  const PersonalityResultScreen({super.key,required this.assessmentId,required this.answers,required this.questions});
+  const PersonalityResultScreen({super.key,required this.assessmentId,required this.answers,required this.questions,this.saveToHistory=true});
   final String assessmentId;
   final List<int> answers;
   final List<QuizQuestion> questions;
+  final bool saveToHistory;
 
   @override
   State<PersonalityResultScreen> createState()=>_PersonalityResultScreenState();
@@ -24,10 +25,12 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen> {
   void initState() {
     super.initState();
     outcome=assessPersonalityLab(widget.assessmentId,widget.answers);
-    unawaited(MindMatchHistory.instance.record(
-      answers:widget.answers,
-      questionIds:widget.questions.map((question)=>question.id).toList(growable:false),
-    ));
+    if(widget.saveToHistory) {
+      unawaited(MindMatchHistory.instance.record(
+        answers:widget.answers,
+        questionIds:widget.questions.map((question)=>question.id).toList(growable:false),
+      ));
+    }
   }
 
   Future<void> _share() async {
