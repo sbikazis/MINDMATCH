@@ -3,11 +3,13 @@ import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.da
 
 void main() {
   test('Personality Lab contains three distinct original assessments', () {
-    expect(personalityLabQuestions, hasLength(22));
+    expect(personalityLabQuestions, hasLength(36));
     expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(22));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(8));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('t_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('e_')), hasLength(7));
+    expect(personalityLabQuestions.where((question) => question.id.startsWith('l_')), hasLength(7));
+    expect(personalityLabQuestions.where((question) => question.id.startsWith('c_')), hasLength(7));
     for (final question in personalityLabQuestions) {
       expect(question.options, hasLength(4), reason: question.id);
     }
@@ -39,6 +41,13 @@ void main() {
     expect(assessPersonalityLab('emotional', List.filled(7, 0)).titleKey, 'labEmotionalBuilder');
     expect(assessPersonalityLab('emotional', List.filled(7, 2)).titleKey, 'labEmotionalAware');
     expect(assessPersonalityLab('emotional', List.filled(7, 3)).titleKey, 'labEmotionalAttuned');
+  });
+
+  test('logic and creative assessments produce separate result profiles', () {
+    expect(assessPersonalityLab('logic', [2,1,2,2,1,1,0]).titleKey, 'labLogicSharp');
+    expect(assessPersonalityLab('logic', List.filled(7, 0)).titleKey, 'labLogicWarmup');
+    expect(assessPersonalityLab('creative', List.filled(7, 0)).titleKey, 'labCreativePlanner');
+    expect(assessPersonalityLab('creative', List.filled(7, 3)).titleKey, 'labCreativeExperimenter');
   });
 
   test('assessment scoring rejects incomplete and unknown assessment requests', () {
