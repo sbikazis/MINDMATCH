@@ -11,7 +11,10 @@ class QuizPack {
   final String icon;
   final List<String> questionIds;
 
-  List<QuizQuestion> get questions => questionIds.map((id) {\n    final core = mindMatchQuestions.where((q) => q.id == id);\n    return core.isNotEmpty ? core.first : personalityLabQuestions.firstWhere((q) => q.id == id);\n  }).toList(growable: false);
+  List<QuizQuestion> get questions => questionIds.map((id) {
+    final core = mindMatchQuestions.where((q) => q.id == id);
+    return core.isNotEmpty ? core.first : personalityLabQuestions.firstWhere((q) => q.id == id);
+  }).toList(growable: false);
 }
 
 const quizPacks = <QuizPack>[
