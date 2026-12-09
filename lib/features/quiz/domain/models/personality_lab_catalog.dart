@@ -80,10 +80,10 @@ const _labTranslations = <String, Map<String, List<String>>>{
 'e_apology': {'ar':['العاطفة · الإصلاح','أدركت أن كلامك جرح شخصاً. أنت…','تشرح سبب قولك ذلك','تنتظر حتى يمر الموقف','تعترف بذلك وتعتذر مباشرة','تسأل عن الأثر وتبذل جهداً عملياً للإصلاح'],'fr':['ÉMOTION · RÉPARATION','Tu réalises que tes paroles ont blessé quelqu’un. Tu…','Expliques pourquoi tu as dit cela','Attends que le moment passe','Le reconnais et présentes tes excuses','Demandes quel impact cela a eu et fais un effort pour réparer']}
 };
 
-QuizQuestion localizedPersonalityLabQuestion(QuizQuestion question, String languageCode) {
+LocalizedQuestion localizedPersonalityLabQuestion(QuizQuestion question, String languageCode) {
   final data = _labTranslations[question.id]?[languageCode];
-  if (data == null) return question;
-  return QuizQuestion(id:question.id,category:data[0],prompt:data[1],options:data.sublist(2));
+  if (data == null) return LocalizedQuestion(question.category,question.prompt,question.options);
+  return LocalizedQuestion(data[0],data[1],data.sublist(2));
 }
 
 class PersonalityAssessmentOutcome {
@@ -129,7 +129,7 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
         : const PersonalityAssessmentOutcome(titleKey:'labEmotionalAttuned',descriptionKey:'labEmotionalAttunedDesc');
   }
   if (assessmentId == 'logic') {
-    final correct = const [2, 1, 2, 2, 1, 1, 0];
+    const correct = [2, 1, 2, 2, 1, 1, 0];
     final total = List<int>.generate(7,(index)=>answers[index]==correct[index]?1:0).fold<int>(0,(a,b)=>a+b);
     return total < 3
       ? const PersonalityAssessmentOutcome(titleKey:'labLogicWarmup',descriptionKey:'labLogicWarmupDesc')
