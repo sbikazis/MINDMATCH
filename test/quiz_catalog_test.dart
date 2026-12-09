@@ -9,10 +9,10 @@ void main() {
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
   });
 
-  test('each themed pack resolves to seven valid questions', () {
+  test('each themed pack resolves to valid questions', () {
     expect(quizPacks, hasLength(17));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 8 : 7));
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
   });
@@ -21,10 +21,10 @@ void main() {
     final labPacks = quizPacks.where((pack) =>
       const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
     expect(labPacks, hasLength(5));
-    expect(labPacks.map((pack) => pack.questions.length), equals([8, 7, 7, 7, 7]));
+    expect(labPacks.map((pack) => pack.questions.length), equals([16, 7, 7, 7, 7]));
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
-      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 8 : 7));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 16 : 7));
       expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
     }
   });
@@ -45,7 +45,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(120));
+    expect(packedIds, hasLength(128));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();

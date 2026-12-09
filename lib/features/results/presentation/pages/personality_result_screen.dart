@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
@@ -8,70 +9,389 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class PersonalityResultScreen extends StatefulWidget {
-  const PersonalityResultScreen({super.key,required this.assessmentId,required this.answers,required this.questions,this.saveToHistory=true});
+  const PersonalityResultScreen({
+    super.key,
+    required this.assessmentId,
+    required this.answers,
+    required this.questions,
+    this.saveToHistory = true,
+  });
+
   final String assessmentId;
   final List<int> answers;
   final List<QuizQuestion> questions;
   final bool saveToHistory;
 
   @override
-  State<PersonalityResultScreen> createState()=>_PersonalityResultScreenState();
+  State<PersonalityResultScreen> createState() => _PersonalityResultScreenState();
 }
 
-class _PersonalityResultScreenState extends State<PersonalityResultScreen> {
+class _PersonalityResultScreenState extends State<PersonalityResultScreen>
+    with SingleTickerProviderStateMixin {
   late final PersonalityAssessmentOutcome outcome;
+  late final AnimationController _entrance;
 
   @override
   void initState() {
     super.initState();
-    outcome=assessPersonalityLab(widget.assessmentId,widget.answers);
-    if(widget.saveToHistory) {
+    outcome = assessPersonalityLab(widget.assessmentId, widget.answers);
+    _entrance = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    )..forward();
+    if (widget.saveToHistory) {
       unawaited(MindMatchHistory.instance.record(
-        answers:widget.answers,
-        questionIds:widget.questions.map((question)=>question.id).toList(growable:false),
+        answers: widget.answers,
+        questionIds: widget.questions.map((question) => question.id).toList(growable: false),
       ));
     }
   }
 
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
+
+  String _t(String en, String ar, String fr, String language) =>
+      language == 'ar' ? ar : language == 'fr' ? fr : en;
+
+  Map<String, String> _dimension(PersonalityDimensionOutcome dimension, String language) {
+    switch (dimension.key) {
+      case 'energy':
+        return {
+          'title': _t('Social energy', 'الطاقة الاجتماعية', 'Énergie sociale', language),
+          'first': _t('Extraversion', 'الانبساط', 'Extraversion', language),
+          'second': _t('Introversion', 'الانطواء', 'Introversion', language),
+          'detail': dimension.preferredCode == 'E'
+              ? _t('You often gain momentum by exchanging ideas and experiences with people.', 'تستمد حماسك غالباً من تبادل الأفكار والتجارب مع الآخرين.', 'Les échanges et les expériences partagées te donnent souvent de l’élan.', language)
+              : _t('You often think best with space to reflect and choose meaningful conversations.', 'تفكر بأفضل صورة عندما تملك مساحة للتأمل وتفضّل الحوارات ذات المعنى.', 'Tu réfléchis souvent mieux avec du recul et des conversations choisies.', language),
+        };
+      case 'information':
+        return {
+          'title': _t('How you notice the world', 'كيف تلاحظ العالم', 'Ta façon de percevoir', language),
+          'first': _t('Concrete details', 'التفاصيل الواقعية', 'Détails concrets', language),
+          'second': _t('Patterns & possibilities', 'الأنماط والاحتمالات', 'Motifs et possibilités', language),
+          'detail': dimension.preferredCode == 'S'
+              ? _t('You tend to trust what you can observe, verify and put into practice.', 'تميل إلى الثقة بما يمكنك ملاحظته والتحقق منه وتطبيقه.', 'Tu fais volontiers confiance à ce que tu peux observer, vérifier et appliquer.', language)
+              : _t('You tend to connect ideas, spot patterns and imagine what could come next.', 'تميل إلى ربط الأفكار وملاحظة الأنماط وتخيّل ما يمكن أن يحدث لاحقاً.', 'Tu relies les idées, repères des motifs et imagines ce qui pourrait suivre.', language),
+        };
+      case 'decisions':
+        return {
+          'title': _t('How you make decisions', 'كيف تتخذ قراراتك', 'Ta façon de décider', language),
+          'first': _t('Principles & logic', 'المبادئ والمنطق', 'Logique et principes', language),
+          'second': _t('Values & impact', 'القيم والأثر', 'Valeurs et impact', language),
+          'detail': dimension.preferredCode == 'T'
+              ? _t('You often look for consistency, clear reasons and fair criteria.', 'تبحث غالباً عن الاتساق والأسباب الواضحة والمعايير العادلة.', 'Tu recherches souvent la cohérence, des raisons claires et des critères équitables.', language)
+              : _t('You often weigh people’s needs, personal values and the human impact of a choice.', 'تراعي غالباً احتياجات الناس والقيم الشخصية والأثر الإنساني للقرار.', 'Tu prends souvent en compte les besoins, les valeurs et l’impact humain d’un choix.', language),
+        };
+      default:
+        return {
+          'title': _t('Your approach to plans', 'أسلوبك مع الخطط', 'Ton rapport aux plans', language),
+          'first': _t('Structure', 'التنظيم', 'Structure', language),
+          'second': _t('Flexibility', 'المرونة', 'Flexibilité', language),
+          'detail': dimension.preferredCode == 'J'
+              ? _t('You often feel comfortable when priorities and next steps are clear.', 'تشعر غالباً بالراحة عندما تكون الأولويات والخطوات التالية واضحة.', 'Tu te sens souvent à l’aise lorsque les priorités et les étapes sont claires.', language)
+              : _t('You often prefer room to adapt, explore and respond as things unfold.', 'تفضّل غالباً ترك مساحة للتكيف والاستكشاف والتفاعل مع المستجدات.', 'Tu préfères souvent garder de la marge pour t’adapter et explorer.', language),
+        };
+    }
+  }
+
+  String _trait(String letter, String language) {
+    const en = {
+      'E': 'You bring energy through connection and shared momentum.',
+      'I': 'You bring depth through reflection and focused attention.',
+      'S': 'You make ideas tangible through observation and practical detail.',
+      'N': 'You open new directions by connecting patterns and possibilities.',
+      'T': 'You help clarify choices with consistency and reason.',
+      'F': 'You notice the human side of choices and what matters to people.',
+      'J': 'You create momentum by turning intentions into clear next steps.',
+      'P': 'You stay responsive and make room for unexpected opportunities.',
+    };
+    const ar = {
+      'E': 'تضيف طاقة للمواقف من خلال التواصل والعمل المشترك.',
+      'I': 'تضيف عمقاً من خلال التأمل والتركيز والانتباه للتفاصيل.',
+      'S': 'تحوّل الأفكار إلى خطوات واقعية عبر الملاحظة والتفاصيل العملية.',
+      'N': 'تفتح مسارات جديدة عبر ربط الأنماط والاحتمالات.',
+      'T': 'تساعد على توضيح الخيارات بالمنطق والاتساق.',
+      'F': 'تلاحظ الجانب الإنساني للقرارات وما يهم الناس.',
+      'J': 'تحوّل النوايا إلى خطوات واضحة وتساعد على التقدم.',
+      'P': 'تتفاعل بمرونة وتترك مجالاً للفرص غير المتوقعة.',
+    };
+    const fr = {
+      'E': 'Tu apportes de l’énergie grâce aux échanges et à l’élan collectif.',
+      'I': 'Tu apportes de la profondeur par la réflexion et l’attention.',
+      'S': 'Tu rends les idées concrètes grâce à l’observation et aux détails.',
+      'N': 'Tu ouvres de nouvelles pistes en reliant motifs et possibilités.',
+      'T': 'Tu clarifies les choix grâce à la cohérence et au raisonnement.',
+      'F': 'Tu remarques la dimension humaine des choix et ce qui compte pour chacun.',
+      'J': 'Tu transformes les intentions en étapes claires.',
+      'P': 'Tu restes réactif et laisses de la place aux possibilités inattendues.',
+    };
+    return (language == 'ar' ? ar : language == 'fr' ? fr : en)[letter]!;
+  }
+
+  String _growth(String letter, String language) {
+    const en = {
+      'E': 'Make a little quiet space before committing to every new idea.',
+      'I': 'Let people hear your thinking before you have perfected it.',
+      'S': 'Leave room for possibilities that are not obvious yet.',
+      'N': 'Turn promising ideas into one small, testable next step.',
+      'T': 'Check how a technically sound choice may affect the people involved.',
+      'F': 'Give your own needs the same consideration you give others.',
+      'J': 'Keep a little flexibility when new information appears.',
+      'P': 'Use a simple priority to keep exciting options from becoming overload.',
+    };
+    const ar = {
+      'E': 'اترك لنفسك وقتاً هادئاً قبل الالتزام بكل فكرة جديدة.',
+      'I': 'شارك الآخرين طريقة تفكيرك حتى قبل أن تصبح الفكرة مثالية.',
+      'S': 'اترك مساحة لاحتمالات لم تتضح بعد.',
+      'N': 'حوّل الأفكار الواعدة إلى خطوة صغيرة قابلة للتجربة.',
+      'T': 'فكّر في أثر القرار المنطقي على الأشخاص المعنيين أيضاً.',
+      'F': 'امنح احتياجاتك الاهتمام نفسه الذي تمنحه للآخرين.',
+      'J': 'اترك هامشاً للمرونة عندما تظهر معلومات جديدة.',
+      'P': 'اختر أولوية بسيطة حتى لا تتحول الخيارات الممتعة إلى تشتت.',
+    };
+    const fr = {
+      'E': 'Garde un moment de calme avant de dire oui à chaque nouvelle idée.',
+      'I': 'Partage ta réflexion avant même de l’avoir parfaitement formulée.',
+      'S': 'Laisse une place aux possibilités qui ne sont pas encore évidentes.',
+      'N': 'Transforme une idée prometteuse en petite étape à tester.',
+      'T': 'Pense aussi à l’effet humain d’une décision pourtant logique.',
+      'F': 'Accorde à tes propres besoins autant d’attention qu’à ceux des autres.',
+      'J': 'Garde une marge de souplesse lorsque de nouvelles informations arrivent.',
+      'P': 'Choisis une priorité simple pour éviter de te disperser.',
+    };
+    return (language == 'ar' ? ar : language == 'fr' ? fr : en)[letter]!;
+  }
+
+  String _reportText(String language) {
+    final code = outcome.typeCode ?? '';
+    final lines = outcome.dimensions.map((dimension) {
+      final detail = _dimension(dimension, language);
+      return '${detail['title']}: ${dimension.preferredCode} — ${dimension.preferredPercent}%';
+    }).join('\n');
+    return 'MINDMATCH — ${_t('My pattern', 'نمط اختياراتي', 'Mon profil', language)}\n$code\n\n$lines\n\n${_t('For self-reflection and entertainment only; not a validated psychological assessment.', 'للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
+  }
+
   Future<void> _share() async {
-    final s=AppStrings.of(context);
-    final code=outcome.typeCode==null?'': ' — ${outcome.typeCode}';
-    await Share.share('${s.t(outcome.titleKey)}$code\n\n${s.t(outcome.descriptionKey)}\n\n${s.t('labDisclaimer')}\n\nMINDMATCH');
+    final language = AppStrings.of(context).languageCode;
+    await Share.share(_reportText(language), subject: 'MINDMATCH — personal pattern');
   }
 
   @override
   Widget build(BuildContext context) {
-    final s=AppStrings.of(context);
-    final code=outcome.typeCode;
+    final s = AppStrings.of(context);
+    final language = s.languageCode;
+    final code = outcome.typeCode ?? '';
+    const firstCodes = ['E', 'S', 'T', 'J'];
+
     return Scaffold(
-      appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.t('personalityLabTitle'),style:const TextStyle(fontSize:11,letterSpacing:1.5,fontWeight:FontWeight.w900)),actions:[IconButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),icon:const Icon(Icons.close_rounded))]),
-      body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(22,28,22,30),children:[
-        Container(
-          padding:const EdgeInsets.fromLTRB(22,28,22,25),
-          decoration:BoxDecoration(borderRadius:BorderRadius.circular(28),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF49316F),Color(0xFF211832),Color(0xFF15121F)]),border:Border.all(color:const Color(0xFF8065B4).withOpacity(.8)),boxShadow:[BoxShadow(color:mindPurple.withOpacity(.12),blurRadius:30,offset:const Offset(0,12))]),
-          child:Column(children:[
-            const Icon(Icons.psychology_alt_rounded,color:mindGold,size:31),
-            const SizedBox(height:18),
-            Text(s.t(outcome.titleKey),textAlign:TextAlign.center,style:const TextStyle(color:mindLilac,fontSize:11,fontWeight:FontWeight.w900,letterSpacing:1.2)),
-            if(code!=null)...[
-              const SizedBox(height:13),
-              Text(code,textAlign:TextAlign.center,style:const TextStyle(fontSize:48,fontWeight:FontWeight.w900,letterSpacing:2.5)),
-            ],
-            const SizedBox(height:15),
-            Text(s.t(outcome.descriptionKey),textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFE0D7EB),fontSize:14,height:1.6)),
-          ]),
+      appBar: AppBar(
+        title: Text(_t('YOUR MIND PROFILE', 'ملف نمطك', 'TON PROFIL MENTAL', language),
+            style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+        actions: [
+          IconButton(
+            tooltip: _t('Close', 'إغلاق', 'Fermer', language),
+            onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 36),
+          children: [
+            AnimatedBuilder(
+              animation: _entrance,
+              builder: (context, child) => Opacity(
+                opacity: _entrance.value,
+                child: Transform.translate(
+                  offset: Offset(0, 18 * (1 - _entrance.value)),
+                  child: child,
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 25, 20, 22),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF58407D), Color(0xFF272039), Color(0xFF171421)],
+                  ),
+                  border: Border.all(color: const Color(0xFF9276C2).withOpacity(.75)),
+                  boxShadow: [BoxShadow(color: mindPurple.withOpacity(.2), blurRadius: 32, offset: const Offset(0, 14))],
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: mindGold.withOpacity(.12),
+                        border: Border.all(color: mindGold.withOpacity(.45)),
+                      ),
+                      child: const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 28),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(_t('YOUR PERSONALITY PATTERN', 'نمط شخصيتك', 'TON PROFIL DE PERSONNALITÉ', language),
+                        style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 13),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: code.split('').map((letter) => Container(
+                        width: 50,
+                        height: 60,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(.075),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: mindLilac.withOpacity(.3)),
+                        ),
+                        child: Text(letter, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
+                      )).toList(),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(_t('A snapshot of your preferences — not a box you have to fit into.', 'هذه لمحة عن تفضيلاتك، وليست قالباً يجب أن تنحصر فيه.', 'Un aperçu de tes préférences, pas une case dans laquelle te ranger.', language),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Color(0xFFE1D9EC), fontSize: 12, height: 1.55)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 25),
+            _sectionTitle(_t('FOUR SIGNALS BEHIND YOUR RESULT', 'أربع إشارات وراء نتيجتك', 'LES QUATRE DIMENSIONS DE TON PROFIL', language)),
+            const SizedBox(height: 12),
+            ...outcome.dimensions.asMap().entries.map((entry) {
+              final dimension = entry.value;
+              final detail = _dimension(dimension, language);
+              final isFirst = dimension.preferredCode == firstCodes[entry.key];
+              final preferredLabel = isFirst ? detail['first']! : detail['second']!;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 11),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: mindSurface,
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(color: mindBorder),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(detail['title']!, style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900))),
+                    Text('${dimension.preferredPercent}%', style: const TextStyle(color: mindGold, fontSize: 12, fontWeight: FontWeight.w900)),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: Text(preferredLabel, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(color: mindPurple.withOpacity(.18), borderRadius: BorderRadius.circular(20)),
+                      child: Text(dimension.preferredCode, style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
+                    ),
+                  ]),
+                  const SizedBox(height: 9),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: dimension.preferredPercent / 100),
+                      duration: Duration(milliseconds: 650 + entry.key * 110),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => LinearProgressIndicator(
+                        value: value,
+                        minHeight: 8,
+                        backgroundColor: mindSurfaceRaised,
+                        color: mindLilac,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(detail['detail']!, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+                ]),
+              );
+            }),
+            const SizedBox(height: 13),
+            _sectionTitle(_t('WHAT YOU BRING', 'ما الذي تضيفه', 'CE QUE TU APPORTES', language)),
+            const SizedBox(height: 11),
+            ...code.split('').map((letter) => _insightTile(
+              icon: Icons.stars_rounded,
+              title: _t('A natural strength', 'نقطة قوة طبيعية', 'Une force naturelle', language),
+              body: _trait(letter, language),
+            )),
+            const SizedBox(height: 13),
+            _sectionTitle(_t('A USEFUL NEXT STEP', 'خطوة مفيدة للتطور', 'UNE PISTE POUR PROGRESSER', language)),
+            const SizedBox(height: 11),
+            ...code.split('').map((letter) => _insightTile(
+              icon: Icons.trending_up_rounded,
+              title: _t('Try balancing this tendency', 'جرّب موازنة هذا الميل', 'Pour équilibrer cette tendance', language),
+              body: _growth(letter, language),
+            )),
+            const SizedBox(height: 15),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: mindSurface,
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(color: const Color(0xFF8065B4).withOpacity(.5)),
+              ),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.info_outline_rounded, color: mindGold, size: 19),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_t(
+                  'This is a lightweight reflection based on eight answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
+                  'هذه قراءة خفيفة مبنية على ثماني إجابات فقط. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
+                  'Cette lecture légère repose sur huit réponses. Ce n’est ni un diagnostic, ni un test validé, ni une description complète de toi. Tes préférences peuvent évoluer selon le contexte.',
+                  language,
+                ), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.55))),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(height: 54, child: FilledButton.icon(
+              onPressed: _share,
+              icon: const Icon(Icons.ios_share_rounded),
+              label: Text(_t('SHARE MY PROFILE', 'شارك ملفي', 'PARTAGER MON PROFIL', language)),
+            )),
+            const SizedBox(height: 10),
+            SizedBox(height: 50, child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+              icon: const Icon(Icons.explore_rounded),
+              label: Text(_t('EXPLORE ANOTHER TEST', 'اكتشف اختباراً آخر', 'DÉCOUVRIR UN AUTRE TEST', language)),
+            )),
+          ],
         ),
-        const SizedBox(height:18),
-        Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:mindSurface,borderRadius:BorderRadius.circular(18),border:Border.all(color:const Color(0xFF493B60))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Icon(Icons.info_outline_rounded,color:mindGold,size:19),
-          const SizedBox(width:11),
-          Expanded(child:Text(s.t('labDisclaimer'),style:const TextStyle(color:mindMuted,fontSize:11,height:1.5))),
-        ])),
-        const SizedBox(height:24),
-        SizedBox(height:54,child:FilledButton.icon(onPressed:_share,icon:const Icon(Icons.share_rounded),label:Text(s.t('labShareResult')))),
-        const SizedBox(height:10),
-        SizedBox(height:50,child:OutlinedButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),child:Text(s.t('labBackDiscover')))),
-      ])),
+      ),
     );
   }
+
+  Widget _sectionTitle(String title) => Text(
+    title,
+    style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 1.25, fontWeight: FontWeight.w900),
+  );
+
+  Widget _insightTile({required IconData icon, required String title, required String body}) =>
+      Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: mindSurface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: mindBorder),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: mindPurple.withOpacity(.16), borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, color: mindGold, size: 18),
+          ),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(body, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
+          ])),
+        ]),
+      );
 }

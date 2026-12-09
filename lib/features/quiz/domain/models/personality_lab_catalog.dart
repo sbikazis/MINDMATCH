@@ -9,6 +9,14 @@ const personalityLabQuestions = <QuizQuestion>[
   QuizQuestion(id:'p_decide2',category:'PERSONALITY · DECISIONS',prompt:'A friend asks for honest feedback. You focus on…',options:['What is accurate, even if direct','A practical way to improve','How to be honest and considerate','Encouraging them while being truthful']),
   QuizQuestion(id:'p_plan1',category:'PERSONALITY · STRUCTURE',prompt:'Your ideal approach to a project is…',options:['Set milestones and follow a plan','Organize the steps before starting','Explore first, then decide','Keep options open as ideas evolve']),
   QuizQuestion(id:'p_plan2',category:'PERSONALITY · STRUCTURE',prompt:'When plans suddenly change, you…',options:['Prefer to quickly restore a clear plan','Reorganize and set new priorities','Adapt as new options appear','Enjoy the freedom to improvise']),
+  QuizQuestion(id:'p_social3',category:'PERSONALITY · ENERGY',prompt:'When you have an exciting idea, your first instinct is to…',options:['Talk it through with someone','Bring a few people together','Think it through privately','Write it down and develop it alone']),
+  QuizQuestion(id:'p_social4',category:'PERSONALITY · ENERGY',prompt:'Which setting helps you feel most switched on?',options:['A lively group exchange','A focused conversation','A quiet place to concentrate','Time alone to recharge']),
+  QuizQuestion(id:'p_focus3',category:'PERSONALITY · INFORMATION',prompt:'When someone explains a new idea, you first want…',options:['A real example of how it works','The practical steps involved','The wider meaning behind it','The possibilities it could unlock']),
+  QuizQuestion(id:'p_focus4',category:'PERSONALITY · INFORMATION',prompt:'Which task feels more natural?',options:['Improve something that already works','Notice what needs fixing today','Imagine a different way things could work','Connect ideas that seem unrelated']),
+  QuizQuestion(id:'p_decide3',category:'PERSONALITY · DECISIONS',prompt:'Two people disagree. What helps you judge the situation?',options:['Separate facts from assumptions','Apply the same standard to both','Understand what each person values','Consider how each person is affected']),
+  QuizQuestion(id:'p_decide4',category:'PERSONALITY · DECISIONS',prompt:'A difficult choice has a clear practical answer, but someone may feel hurt. You…',options:['Choose the consistent option and explain why','Focus on the fairest outcome','Look for a solution that respects feelings','Talk with those affected before deciding']),
+  QuizQuestion(id:'p_plan3',category:'PERSONALITY · STRUCTURE',prompt:'How do you prefer to approach a free weekend?',options:['Decide the plan early','Keep a short list of priorities','Choose as the weekend unfolds','Leave it open for spontaneous ideas']),
+  QuizQuestion(id:'p_plan4',category:'PERSONALITY · STRUCTURE',prompt:'A project has several possible directions. You prefer to…',options:['Choose a direction and set deadlines','Break the work into clear stages','Explore a few options before committing','Keep experimenting until one feels right']),
   QuizQuestion(id:'t_problem',category:'THINKING · STRATEGY',prompt:'A problem has no obvious answer. Your first move?',options:['Break it into smaller parts','Look for reliable examples','Try an unusual angle','Ask someone to challenge my assumptions']),
   QuizQuestion(id:'t_evidence',category:'THINKING · STRATEGY',prompt:'Which clue do you trust most?',options:['A result I can reproduce','Several sources agreeing','A pattern across different cases','A fresh possibility worth testing']),
   QuizQuestion(id:'t_pattern',category:'THINKING · STRATEGY',prompt:'You have to learn a complex topic. You…',options:['Build a step-by-step model','Study a worked example','Connect it to ideas I already know','Experiment until it makes sense']),
@@ -49,6 +57,14 @@ const _labTranslations = <String, Map<String, List<String>>>{
 'p_decide2': {'ar':['الشخصية · القرارات','يطلب منك صديق رأياً صريحاً. تركز على…','الدقة حتى لو كان الكلام مباشراً','طريقة عملية للتحسن','الصراحة مع مراعاة المشاعر','تشجيعه مع قول الحقيقة'],'fr':['PERSONNALITÉ · DÉCISIONS','Un ami te demande un avis honnête. Tu privilégies…','La précision, même directe','Une piste concrète pour progresser','L’honnêteté avec tact','L’encouragement sans cacher la vérité']},
 'p_plan1': {'ar':['الشخصية · التنظيم','أسلوبك المثالي في مشروع هو…','تحديد مراحل واتباع خطة','تنظيم الخطوات قبل البدء','الاستكشاف أولاً ثم اتخاذ القرار','ترك الخيارات مفتوحة مع تطور الأفكار'],'fr':['PERSONNALITÉ · ORGANISATION','Ton approche idéale d’un projet…','Fixer des étapes et suivre un plan','Organiser les étapes avant de commencer','Explorer puis décider','Garder les options ouvertes']},
 'p_plan2': {'ar':['الشخصية · التنظيم','عندما تتغير الخطط فجأة، أنت…','أفضل إعادة وضع خطة واضحة بسرعة','أعيد تنظيم الأولويات','أتكيف مع الخيارات الجديدة','أستمتع بحرية الارتجال'],'fr':['PERSONNALITÉ · ORGANISATION','Quand les plans changent soudainement, tu…','Rétablis vite un plan clair','Réorganises les priorités','T’adaptes aux nouvelles options','Apprécies la liberté d’improviser']},
+'p_social3': {'ar':['الشخصية · الطاقة','عندما تخطر لك فكرة مثيرة، ما أول ما تفعله؟','أتحدث عنها مع شخص','أجمع بعض الأشخاص لمناقشتها','أفكر فيها بمفردي','أدوّنها وأطورها وحدي'],'fr':['PERSONNALITÉ · ÉNERGIE','Quand une idée enthousiasmante te vient, tu…','En parles à quelqu’un','Réunis quelques personnes','Y réfléchis seul','La notes et la développes seul']},
+'p_social4': {'ar':['الشخصية · الطاقة','أي أجواء تجعلك أكثر نشاطاً؟','نقاش حيوي مع مجموعة','حوار مركز مع شخص','مكان هادئ للتركيز','وقت خاص لاستعادة طاقتك'],'fr':['PERSONNALITÉ · ÉNERGIE','Quel cadre te donne le plus d’énergie ?','Un échange animé en groupe','Une conversation approfondie','Un endroit calme pour te concentrer','Du temps seul pour récupérer']},
+'p_focus3': {'ar':['الشخصية · المعلومات','عندما يشرح لك أحد فكرة جديدة، ما الذي تريده أولاً؟','مثال واقعي يوضح عملها','الخطوات العملية لتطبيقها','المعنى الأوسع وراءها','الاحتمالات التي قد تفتحها'],'fr':['PERSONNALITÉ · INFORMATION','Quand on t’explique une nouvelle idée, tu veux d’abord…','Un exemple concret','Les étapes pratiques','Le sens général','Les possibilités qu’elle ouvre']},
+'p_focus4': {'ar':['الشخصية · المعلومات','أي مهمة تبدو أقرب إلى أسلوبك؟','تحسين شيء يعمل بالفعل','ملاحظة ما يحتاج إلى إصلاح اليوم','تخيل طريقة مختلفة للعمل','ربط أفكار تبدو غير مرتبطة'],'fr':['PERSONNALITÉ · INFORMATION','Quelle tâche te semble la plus naturelle ?','Améliorer quelque chose qui fonctionne','Repérer ce qu’il faut corriger','Imaginer une autre façon de faire','Relier des idées apparemment éloignées']},
+'p_decide3': {'ar':['الشخصية · القرارات','اختلف شخصان. ما الذي يساعدك على تقييم الموقف؟','فصل الحقائق عن الافتراضات','تطبيق المعيار نفسه على الطرفين','فهم ما يقدّره كل شخص','مراعاة أثر الموقف على كل شخص'],'fr':['PERSONNALITÉ · DÉCISIONS','Deux personnes sont en désaccord. Pour juger la situation, tu…','Sépares faits et suppositions','Appliques le même critère aux deux','Comprends les valeurs de chacun','Considères l’impact sur chacun']},
+'p_decide4': {'ar':['الشخصية · القرارات','هناك خيار عملي واضح لكنه قد يجرح شخصاً. ماذا تفعل؟','أختار الحل المتسق وأشرح السبب','أبحث عن النتيجة الأكثر إنصافاً','أبحث عن حل يراعي المشاعر','أتحدث مع المتأثرين قبل القرار'],'fr':['PERSONNALITÉ · DÉCISIONS','Une solution pratique est claire, mais quelqu’un risque d’être blessé. Tu…','Choisis la cohérence et expliques pourquoi','Cherches le résultat le plus juste','Cherches une solution respectueuse','Échanges avec les personnes concernées']},
+'p_plan3': {'ar':['الشخصية · التنظيم','كيف تفضل قضاء عطلة نهاية أسبوع حرة؟','أحدد الخطة مبكراً','أضع قائمة قصيرة بالأولويات','أقرر حسب سير الأيام','أتركها مفتوحة للأفكار العفوية'],'fr':['PERSONNALITÉ · ORGANISATION','Comment préfères-tu aborder un week-end libre ?','Décider du programme tôt','Garder une courte liste de priorités','Décider au fil du week-end','Laisser place à l’improvisation']},
+'p_plan4': {'ar':['الشخصية · التنظيم','لدى مشروعك عدة اتجاهات ممكنة. ماذا تفضل؟','اختيار اتجاه وتحديد مواعيد','تقسيم العمل إلى مراحل واضحة','استكشاف خيارات قبل الالتزام','التجربة حتى يظهر الخيار المناسب'],'fr':['PERSONNALITÉ · ORGANISATION','Un projet offre plusieurs directions. Tu préfères…','Choisir une direction et fixer des délais','Découper le travail en étapes','Explorer avant de t’engager','Expérimenter jusqu’à trouver la bonne piste']},
 't_problem': {'ar':['التفكير · الاستراتيجية','مشكلة بلا إجابة واضحة. ما أول خطوة؟','تقسيمها إلى أجزاء أصغر','البحث عن أمثلة موثوقة','تجربة زاوية غير مألوفة','طلب رأي يتحدى افتراضاتي'],'fr':['PENSÉE · STRATÉGIE','Un problème n’a pas de réponse évidente. Tu commences par…','Le diviser en petites parties','Chercher des exemples fiables','Essayer un angle inhabituel','Demander à quelqu’un de challenger mes idées']},
 't_evidence': {'ar':['التفكير · الاستراتيجية','أي دليل تثق به أكثر؟','نتيجة يمكنني إعادة اختبارها','توافق عدة مصادر','نمط يظهر في حالات مختلفة','احتمال جديد يستحق التجربة'],'fr':['PENSÉE · STRATÉGIE','Quel indice te semble le plus fiable ?','Un résultat reproductible','Plusieurs sources concordantes','Un motif dans différents cas','Une nouvelle piste à tester']},
 't_pattern': {'ar':['التفكير · الاستراتيجية','عليك تعلم موضوع معقد. ماذا تفعل؟','بناء نموذج خطوة بخطوة','دراسة مثال محلول','ربطه بأفكار أعرفها','التجربة حتى أفهمه'],'fr':['PENSÉE · STRATÉGIE','Tu dois apprendre un sujet complexe. Tu…','Construis un modèle étape par étape','Étudies un exemple résolu','Le relies à des idées connues','Expérimentes jusqu’à comprendre']},
@@ -86,29 +102,61 @@ LocalizedQuestion localizedPersonalityLabQuestion(QuizQuestion question, String 
   return LocalizedQuestion(data[0],data[1],data.sublist(2));
 }
 
+class PersonalityDimensionOutcome {
+  const PersonalityDimensionOutcome({
+    required this.key,
+    required this.preferredCode,
+    required this.preferredPercent,
+  });
+
+  final String key;
+  final String preferredCode;
+  final int preferredPercent;
+}
+
 class PersonalityAssessmentOutcome {
-  const PersonalityAssessmentOutcome({required this.titleKey,required this.descriptionKey,this.typeCode});
+  const PersonalityAssessmentOutcome({
+    required this.titleKey,
+    required this.descriptionKey,
+    this.typeCode,
+    this.dimensions = const [],
+  });
   final String titleKey;
   final String descriptionKey;
   final String? typeCode;
+  final List<PersonalityDimensionOutcome> dimensions;
 }
 
 PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int> answers) {
   if (assessmentId == 'personality') {
-    if (answers.length != 8) throw ArgumentError('Personality assessment requires eight answers.');
-    final dimensions = <String>[];
-    for (var pair = 0; pair < 4; pair++) {
-      final left = answers[pair * 2] < 2 ? 1 : 0;
-      final right = answers[pair * 2 + 1] < 2 ? 1 : 0;
-      final leftTotal = left + right;
-      dimensions.add(switch (pair) {
-        0 => leftTotal >= 1 ? 'E' : 'I',
-        1 => leftTotal >= 1 ? 'S' : 'N',
-        2 => leftTotal >= 1 ? 'T' : 'F',
-        _ => leftTotal >= 1 ? 'J' : 'P',
-      });
+    if (answers.length != 16 || answers.any((answer) => answer < 0 || answer > 3)) {
+      throw ArgumentError('Personality assessment requires sixteen valid answers.');
     }
-    return PersonalityAssessmentOutcome(titleKey:'labPersonalityResult',descriptionKey:'labPersonalityDescription',typeCode:dimensions.join());
+    const pairs = <(String, String, String)>[
+      ('energy', 'E', 'I'),
+      ('information', 'S', 'N'),
+      ('decisions', 'T', 'F'),
+      ('structure', 'J', 'P'),
+    ];
+    final dimensions = <PersonalityDimensionOutcome>[];
+    for (var pair = 0; pair < pairs.length; pair++) {
+      final dimensionAnswers = answers.skip(pair * 4).take(4);
+      // Four answers contribute to each dimension, reducing the influence
+      // of any single instinctive choice.
+      final firstPercent = ((dimensionAnswers.fold<int>(0, (sum, answer) => sum + 3 - answer)) / 12 * 100).round();
+      final firstWins = firstPercent >= 50;
+      dimensions.add(PersonalityDimensionOutcome(
+        key: pairs[pair].$1,
+        preferredCode: firstWins ? pairs[pair].$2 : pairs[pair].$3,
+        preferredPercent: firstWins ? firstPercent : 100 - firstPercent,
+      ));
+    }
+    return PersonalityAssessmentOutcome(
+      titleKey: 'labPersonalityResult',
+      descriptionKey: 'labPersonalityDescription',
+      typeCode: dimensions.map((dimension) => dimension.preferredCode).join(),
+      dimensions: List.unmodifiable(dimensions),
+    );
   }
   if (answers.length != 7 || answers.any((answer) => answer < 0 || answer > 3)) {
     throw ArgumentError('This assessment requires seven valid answers.');

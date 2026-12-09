@@ -3,9 +3,9 @@ import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.da
 
 void main() {
   test('Personality Lab contains five distinct original assessments', () {
-    expect(personalityLabQuestions, hasLength(36));
-    expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(36));
-    expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(8));
+    expect(personalityLabQuestions, hasLength(44));
+    expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(44));
+    expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(16));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('t_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('e_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('l_')), hasLength(7));
@@ -27,15 +27,15 @@ void main() {
   });
 
   test('personality pattern scoring returns the expected four-letter preferences', () {
-    expect(assessPersonalityLab('personality', List.filled(8, 0)).typeCode, 'ESTJ');
-    expect(assessPersonalityLab('personality', List.filled(8, 3)).typeCode, 'INFP');
+    expect(assessPersonalityLab('personality', List.filled(16, 0)).typeCode, 'ESTJ');
+    expect(assessPersonalityLab('personality', List.filled(16, 3)).typeCode, 'INFP');
   });
 
   test('personality assessment can return all sixteen four-letter combinations', () {
     final codes = <String>{};
     for (var mask = 0; mask < 16; mask++) {
-      final answers = List<int>.generate(8, (index) =>
-        ((mask >> (index ~/ 2)) & 1) == 0 ? 0 : 3);
+      final answers = List<int>.generate(16, (index) =>
+        ((mask >> (index ~/ 4)) & 1) == 0 ? 0 : 3);
       codes.add(assessPersonalityLab('personality', answers).typeCode!);
     }
     expect(codes, hasLength(16));
