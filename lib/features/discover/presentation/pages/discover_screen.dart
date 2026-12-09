@@ -214,7 +214,7 @@ class DiscoverScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(21),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(21),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions))),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional'}.contains(pack.id) ? pack.id : null))),
                       child: Padding(
                         padding: const EdgeInsets.all(15),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
