@@ -37,11 +37,11 @@ class _MindMatchShellState extends State<MindMatchShell> {
           SafeArea(
         minimum: const EdgeInsets.fromLTRB(14, 0, 14, 8),
         child: Container(
-          height: 66,
+          height: 72,
           decoration: BoxDecoration(
             color: const Color(0xF21A1528),
             borderRadius: BorderRadius.circular(23),
-            border: Border.all(color: const Color(0xFF51416D)),
+            border: Border.all(color: mindBorder),
             boxShadow: [BoxShadow(color: Colors.black.withOpacity(.28), blurRadius: 24, offset: const Offset(0, 8))],
           ),
           child: Row(
@@ -56,19 +56,24 @@ class _MindMatchShellState extends State<MindMatchShell> {
                     borderRadius: BorderRadius.circular(18),
                     onTap: () => setState(() => _index = index),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
+                      duration: const Duration(milliseconds: 220),
                       margin: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: selected ? mindPurple.withOpacity(.18) : Colors.transparent,
                         borderRadius: BorderRadius.circular(17),
+                        border: selected ? Border.all(color: mindLilac.withOpacity(.18)) : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icons[index], size: 21, color: selected ? mindLilac : mindMuted),
-                          const SizedBox(height: 4),
+                          AnimatedScale(
+                            scale: selected ? 1.08 : 1,
+                            duration: const Duration(milliseconds: 220),
+                            child: Icon(icons[index], size: 22, color: selected ? mindLilac : mindMuted),
+                          ),
+                          const SizedBox(height: 5),
                           Text(labels[index], maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 9, fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                            style: TextStyle(fontSize: 10, fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
                               color: selected ? Colors.white : mindMuted)),
                         ],
                       ),
