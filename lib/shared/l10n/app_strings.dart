@@ -26,6 +26,8 @@ class AppStrings {
     'playDaily': {'en':'PLAY TODAY’S CHALLENGE','ar':'ابدأ تحدي اليوم','fr':'JOUER AU DÉFI DU JOUR'},
     'packsTitle': {'en':'PICK YOUR VIBE','ar':'اختر نوع التحدي','fr':'CHOISIS TON AMBIANCE'},
     'packsDesc': {'en':'Short themed quizzes made for friend challenges.','ar':'اختبارات قصيرة بمواضيع مختلفة لتحدي أصدقائك.','fr':'Des quiz thématiques courts pour défier tes amis.'},
+    'personalityLabTitle': {'en':'PERSONALITY LAB','ar':'مختبر الشخصية','fr':'LABORATOIRE DE PERSONNALITÉ'},
+    'personalityLabNote': {'en':'Quick self-reflection for fun — not a clinical, IQ or scientifically validated assessment.','ar':'اختبارات خفيفة للتأمل والمتعة، وليست تشخيصاً نفسياً أو قياساً للذكاء أو تقييماً علمياً معتمداً.','fr':'Des tests ludiques pour réfléchir à soi, sans valeur clinique ni mesure scientifique du QI.'},
     'packPersonality': {'en':'Personality Patterns','ar':'أنماط الشخصية','fr':'Profils de personnalité'},
     'packPersonalityDesc': {'en':'Explore how you connect, decide and show up with others.','ar':'اكتشف كيف تتواصل وتتخذ قراراتك وتتعامل مع الآخرين.','fr':'Explore ta façon de créer des liens et de prendre des décisions.'},
     'packThinking': {'en':'Thinking & Strategy','ar':'التفكير والاستراتيجية','fr':'Pensée et stratégie'},
