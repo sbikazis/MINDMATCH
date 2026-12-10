@@ -28,7 +28,7 @@ void main() {
       expect(profile.displayName, isEmpty);
       expect(profile.bio, isEmpty);
       expect(profile.region, isEmpty);
-      expect(profile.localeCode, 'en');
+      expect(profile.localeCode, 'ar');
     });
 
     test('limits profile fields without splitting Unicode code points', () {
