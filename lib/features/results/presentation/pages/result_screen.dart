@@ -49,14 +49,14 @@ class _ResultScreenState extends State<ResultScreen>{
             : 'My MINDMATCH personal report';
     final answers = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
-      return '${entry.key + 1}. ${localized.category}\\n${localized.prompt}\\n→ ${localized.options[widget.answers[entry.key]]}';
-    }).join('\\n\\n');
+      return '${entry.key + 1}. ${localized.category}\n${localized.prompt}\n→ ${localized.options[widget.answers[entry.key]]}';
+    }).join('\n\n');
     final disclaimer = language == 'ar'
         ? 'MINDMATCH — هذا ملخص لاختياراتك في هذه الجولة، وليس تشخيصاً نفسياً.'
         : language == 'fr'
             ? 'MINDMATCH — un résumé de tes choix pendant cette partie, pas un diagnostic psychologique.'
             : 'MINDMATCH — a reflection of this round’s choices, not a psychological diagnosis.';
-    return '$title\\n\\n$answers\\n\\n$disclaimer';
+    return '$title\n\n$answers\n\n$disclaimer';
   }
 
   Future<void> _sharePersonalReport() async {
@@ -146,21 +146,21 @@ class _ResultScreenState extends State<ResultScreen>{
       {'code': _challengeCode},
     );
     final invitation = language == 'ar'
-        ? '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
-            'MINDMATCH — ${s.t('heroBody')}\\n\\n'
-            '${s.t('invite')}:\\n$_challengeCode\\n\\n'
-            'افتح الدعوة: $inviteUrl\\n'
+        ? '${s.t('heroTitle').replaceAll('\n', ' ')}\n'
+            'MINDMATCH — ${s.t('heroBody')}\n\n'
+            '${s.t('invite')}:\n$_challengeCode\n\n'
+            'افتح الدعوة: $inviteUrl\n'
             'هل أنت جديد؟ افتح MINDMATCH، واختر «انضم إلى صديق»، ثم أدخل الرمز.'
         : language == 'fr'
-            ? '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
-                'MINDMATCH — ${s.t('heroBody')}\\n\\n'
-                '${s.t('invite')}:\\n$_challengeCode\\n\\n'
-                'Ouvre l’invitation : $inviteUrl\\n'
+            ? '${s.t('heroTitle').replaceAll('\n', ' ')}\n'
+                'MINDMATCH — ${s.t('heroBody')}\n\n'
+                '${s.t('invite')}:\n$_challengeCode\n\n'
+                'Ouvre l’invitation : $inviteUrl\n'
                 'Nouveau sur MINDMATCH ? Choisis « Rejoindre un ami » et colle le code.'
-            : '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
-                'MINDMATCH — ${s.t('heroBody')}\\n\\n'
-                '${s.t('invite')}:\\n$_challengeCode\\n\\n'
-                'Open the invitation: $inviteUrl\\n'
+            : '${s.t('heroTitle').replaceAll('\n', ' ')}\n'
+                'MINDMATCH — ${s.t('heroBody')}\n\n'
+                '${s.t('invite')}:\n$_challengeCode\n\n'
+                'Open the invitation: $inviteUrl\n'
                 'New here? Open MINDMATCH, choose “Join a friend”, and paste the code.';
     await Share.share(
       invitation,
@@ -178,12 +178,12 @@ class _ResultScreenState extends State<ResultScreen>{
     final detail = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
       final index = entry.key;
-      return '${index + 1}. ${localized.category}: ${localized.prompt}\\n'
-          '${s.t('you')}: ${localized.options[widget.answers[index]]}\\n'
+      return '${index + 1}. ${localized.category}: ${localized.prompt}\n'
+          '${s.t('you')}: ${localized.options[widget.answers[index]]}\n'
           '${s.t('friend')}: ${localized.options[widget.incomingChallenge!.answers[index]]}';
-    }).join('\\n\\n');
-    final message = '${s.scoreShare(score)}\\nMINDMATCH — ${s.verdict(score)}\\n'
-        '${s.t('where')}: $score%\\n\\n$detail';
+    }).join('\n\n');
+    final message = '${s.scoreShare(score)}\nMINDMATCH — ${s.verdict(score)}\n'
+        '${s.t('where')}: $score%\n\n$detail';
     final subject = language == 'ar'
         ? 'نتيجتي في MINDMATCH'
         : language == 'fr'
