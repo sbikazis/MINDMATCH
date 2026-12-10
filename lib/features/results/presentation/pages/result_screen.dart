@@ -47,12 +47,12 @@ class _ResultScreenState extends State<ResultScreen>{
       final localized = localizedQuestion(entry.value, language);
       return '${entry.key + 1}. ${localized.category}\n${localized.prompt}\n→ ${localized.options[widget.answers[entry.key]]}';
     }).join('\n\n');
-    return '$title\n\n$answers\n\nMINDMATCH — this is a reflection of this round’s choices, not a psychological diagnosis.';
+    final disclaimer = language == 'ar'\n        ? 'MINDMATCH — هذا ملخص لاختياراتك في هذه الجولة، وليس تشخيصاً نفسياً.'\n        : language == 'fr'\n            ? 'MINDMATCH — un résumé de tes choix pendant cette partie, pas un diagnostic psychologique.'\n            : 'MINDMATCH — a reflection of this round’s choices, not a psychological diagnosis.';\n    return '$title\\n\\n$answers\\n\\n$disclaimer';
   }
 
   Future<void> _sharePersonalReport() async {
     final language = Localizations.localeOf(context).languageCode;
-    await Share.share(_personalReportText(), subject: 'MINDMATCH — personal report');
+    await Share.share(\n      _personalReportText(),\n      subject: language == 'ar' ? 'تقريري الشخصي في MINDMATCH' : language == 'fr' ? 'Mon rapport personnel MINDMATCH' : 'MINDMATCH — personal report',\n    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(language == 'ar' ? 'تمت مشاركة تقريرك' : language == 'fr' ? 'Rapport partagé' : 'Report shared')));
   }
@@ -115,20 +115,38 @@ class _ResultScreenState extends State<ResultScreen>{
     ));
   }
 
-  Future<void> _shareChallenge()async{
-    final s=AppStrings.of(context);
+  Future<void> _shareChallenge() async {
+    final s = AppStrings.of(context);
+    final language = s.languageCode;
     final inviteUrl = Uri.https(
       'sbikazis.github.io',
       '/MINDMATCH/challenge.html',
       {'code': _challengeCode},
     );
+    final invitation = language == 'ar'
+        ? '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
+            'MINDMATCH — ${s.t('heroBody')}\\n\\n'
+            '${s.t('invite')}:\\n$_challengeCode\\n\\n'
+            'افتح الدعوة: $inviteUrl\\n'
+            'هل أنت جديد؟ افتح MINDMATCH، واختر «انضم إلى صديق»، ثم أدخل الرمز.'
+        : language == 'fr'
+            ? '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
+                'MINDMATCH — ${s.t('heroBody')}\\n\\n'
+                '${s.t('invite')}:\\n$_challengeCode\\n\\n'
+                'Ouvre l’invitation : $inviteUrl\\n'
+                'Nouveau sur MINDMATCH ? Choisis « Rejoindre un ami » et colle le code.'
+            : '${s.t('heroTitle').replaceAll('\\n', ' ')}\\n'
+                'MINDMATCH — ${s.t('heroBody')}\\n\\n'
+                '${s.t('invite')}:\\n$_challengeCode\\n\\n'
+                'Open the invitation: $inviteUrl\\n'
+                'New here? Open MINDMATCH, choose “Join a friend”, and paste the code.';
     await Share.share(
-      '${s.t('heroTitle').replaceAll('\n', ' ')}\n'
-      'MINDMATCH — ${s.t('heroBody')}\n\n'
-      '${s.t('invite')}:\n$_challengeCode\n\n'
-      'Open the invitation: $inviteUrl\n'
-      'New here? Install MINDMATCH, choose “Join a friend”, and paste the code.',
-      subject: 'MINDMATCH — a friend challenged you',
+      invitation,
+      subject: language == 'ar'
+          ? 'تحدٍ جديد من MINDMATCH'
+          : language == 'fr'
+              ? 'Un défi MINDMATCH pour toi'
+              : 'MINDMATCH — a friend challenged you',
     );
   }
   Future<void> _shareResult(int score) async {
@@ -147,7 +165,7 @@ class _ResultScreenState extends State<ResultScreen>{
       await WidgetsBinding.instance.endOfFrame;
       final renderObject = _resultCardKey.currentContext?.findRenderObject();
       if (renderObject is! RenderRepaintBoundary) {
-        await Share.share(message, subject: 'My MINDMATCH result');
+        await Share.share(message, subject: s.languageCode == 'ar' ? 'نتيجتي في MINDMATCH' : s.languageCode == 'fr' ? 'Mon résultat MINDMATCH' : 'My MINDMATCH result');
         return;
       }
       final ui.Image image = await renderObject.toImage(pixelRatio: 3);
