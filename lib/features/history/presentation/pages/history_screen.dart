@@ -59,7 +59,7 @@ class HistoryScreen extends StatelessWidget {
         ],
         title: Text(
           strings.t('historyTitle'),
-          style: const TextStyle(fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 15, letterSpacing: .6, fontWeight: FontWeight.w900),
         ),
       ),
       body: ValueListenableBuilder<List<QuizHistoryEntry>>(
@@ -75,17 +75,17 @@ class HistoryScreen extends StatelessWidget {
                     const Icon(Icons.auto_stories_rounded, color: mindLilac, size: 42),
                     const SizedBox(height: 16),
                     Text(strings.t('historyEmpty'), textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
                     const SizedBox(height: 8),
                     Text(strings.t('historySubtitle'), textAlign: TextAlign.center,
-                        style: const TextStyle(color: mindMuted, height: 1.5, fontSize: 11)),
+                        style: const TextStyle(color: mindMuted, height: 1.5, fontSize: 12)),
                   ],
                 ),
               ),
             );
           }
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             itemCount: entries.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
@@ -158,18 +158,18 @@ class HistoryScreen extends StatelessWidget {
                             children: [
                               Text(
                                 score == null ? strings.t('historySolo') : strings.t('historyMatched'),
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
                               ),
                               const SizedBox(height: 5),
                               Text(
                                 '${entry.answers.length} ${strings.t('questionsShort')}  ·  $dateLabel  ·  $timeLabel',
-                                style: const TextStyle(color: mindMuted, fontSize: 9),
+                                style: const TextStyle(color: mindMuted, fontSize: 10),
                               ),
                             ],
                           ),
                         ),
                         if (score != null)
-                          Text('$score%', style: const TextStyle(color: mindGold, fontSize: 18, fontWeight: FontWeight.w900))
+                          Text('$score%', style: const TextStyle(color: mindGold, fontSize: 20, fontWeight: FontWeight.w900))
                         else
                           const Icon(Icons.chevron_right_rounded, color: mindMuted),
                       ],
