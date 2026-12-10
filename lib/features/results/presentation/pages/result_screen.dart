@@ -222,18 +222,19 @@ class _ResultScreenState extends State<ResultScreen>{
   @override
   Widget build(BuildContext context){
     final s=AppStrings.of(context);
+    final isArabic = s.languageCode == 'ar';
     final other=widget.incomingChallenge;
     final score=other==null?null:calculateMatchPercent(widget.answers,other.answers);
     final matches=other==null?0:List<int>.generate(widget.answers.length,(i)=>i).where((i)=>widget.answers[i]==other.answers[i]).length;
     return Scaffold(
       bottomNavigationBar: const MindMatchBannerAd(),
-      appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.t('report'),style:const TextStyle(fontSize:11,letterSpacing:1.5,fontWeight:FontWeight.w900)),actions:[IconButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),icon:const Icon(Icons.close_rounded))]),
+      appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.t('report'),style:TextStyle(fontSize:12,letterSpacing:isArabic?0:1,fontWeight:FontWeight.w900)),actions:[IconButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),icon:const Icon(Icons.close_rounded))]),
       body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(22,14,22,30),children:[
         RepaintBoundary(key: _resultCardKey, child: Container(padding:const EdgeInsets.fromLTRB(20,27,20,25),decoration:BoxDecoration(borderRadius:BorderRadius.circular(29),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF49316F),Color(0xFF211832),Color(0xFF15121F)]),border:Border.all(color:const Color(0xFF8065B4).withOpacity(.8)),boxShadow:[BoxShadow(color:mindPurple.withOpacity(.12),blurRadius:30,offset:const Offset(0,12))]),child:Column(children:[
           const Icon(Icons.auto_awesome_rounded,color:mindGold,size:27),const SizedBox(height:13),
           Text(score==null?s.t('yourMind'):'$score%',textAlign:TextAlign.center,style:TextStyle(fontSize:score==null?40:58,height:1.05,fontWeight:FontWeight.w900,letterSpacing:-1.5)),
           const SizedBox(height:10),
-          Text(score==null?s.t('firstHalf'):s.verdict(score),style:const TextStyle(color:mindLilac,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2)),
+          Text(score==null?s.t('firstHalf'):s.verdict(score),style:TextStyle(color:mindLilac,fontSize:11,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.8)),
           const SizedBox(height:18),Container(height:1,width:70,color:const Color(0xFF8B73B4).withOpacity(.5)),const SizedBox(height:16),
           Text(score==null?s.t('firstDescription'):'$matches / ${widget.answers.length}  ·  ${score==100?s.t('sameDescription'):s.t('diffDescription')}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD2C8E2),height:1.55,fontSize:13)),
         ]))),
@@ -246,7 +247,7 @@ class _ResultScreenState extends State<ResultScreen>{
               Row(children: [
                 const Icon(Icons.psychology_alt_rounded, color: mindGold, size: 20),
                 const SizedBox(width: 8),
-                Expanded(child: Text(s.languageCode == 'ar' ? 'ملف اختياراتك في هذه الجولة' : s.languageCode == 'fr' ? 'TON PROFIL DE CETTE PARTIE' : 'YOUR CHOICES THIS ROUND', style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8))),
+                Expanded(child: Text(s.languageCode == 'ar' ? 'ملف اختياراتك في هذه الجولة' : s.languageCode == 'fr' ? 'TON PROFIL DE CETTE PARTIE' : 'YOUR CHOICES THIS ROUND', style: TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .6))),
               ]),
               const SizedBox(height: 8),
               Text(s.languageCode == 'ar'
@@ -254,28 +255,28 @@ class _ResultScreenState extends State<ResultScreen>{
                 : s.languageCode == 'fr'
                   ? 'Un résumé de tes choix réels, pas un diagnostic psychologique ni une étiquette définitive.'
                   : 'A transparent summary of the choices you made — not a psychological diagnosis or a fixed personality label.',
-                style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
+                style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.55)),
               const SizedBox(height: 13),
               ..._categoryCounts.entries.map((entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(children: [
-                  Expanded(child: Text(entry.key, style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w800))),
-                  Text('${entry.value} ${s.languageCode == 'ar' ? 'إجابات' : s.languageCode == 'fr' ? 'réponses' : 'answers'}', style: const TextStyle(fontSize: 9, color: mindLilac, fontWeight: FontWeight.w800)),
+                  Expanded(child: Text(entry.key, style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w800))),
+                  Text('${entry.value} ${s.languageCode == 'ar' ? 'إجابات' : s.languageCode == 'fr' ? 'réponses' : 'answers'}', style: const TextStyle(fontSize: 10, color: mindLilac, fontWeight: FontWeight.w800)),
                 ]),
               )),
               const Divider(color: Color(0xFF493B60), height: 17),
-              Text(s.languageCode == 'ar' ? 'إجاباتك بالتفصيل' : s.languageCode == 'fr' ? 'TES RÉPONSES EN DÉTAIL' : 'YOUR ANSWERS, IN DETAIL', style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: .7)),
+              Text(s.languageCode == 'ar' ? 'إجاباتك بالتفصيل' : s.languageCode == 'fr' ? 'TES RÉPONSES EN DÉTAIL' : 'YOUR ANSWERS, IN DETAIL', style: TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .5)),
               const SizedBox(height: 10),
               ...List.generate(widget.answers.length, (index) {
                 final localized = localizedQuestion(widget.quizQuestions[index], s.languageCode);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${index + 1}. ${localized.category}', style: const TextStyle(color: mindGold, fontSize: 9, fontWeight: FontWeight.w900)),
+                    Text('${index + 1}. ${localized.category}', style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 4),
-                    Text(localized.prompt, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.4, fontWeight: FontWeight.w700)),
+                    Text(localized.prompt, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.5, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text('✦ ${localized.options[widget.answers[index]]}', style: const TextStyle(color: Color(0xFFB9E8D4), fontSize: 10, height: 1.4)),
+                    Text('✦ ${localized.options[widget.answers[index]]}', style: const TextStyle(color: Color(0xFFB9E8D4), fontSize: 11, height: 1.45)),
                   ]),
                 );
               }),
@@ -289,7 +290,7 @@ class _ResultScreenState extends State<ResultScreen>{
           ),
         ],
         if(score==null)...[
-          Text(s.t('invite'),style:const TextStyle(fontSize:10,letterSpacing:1.4,color:mindLilac,fontWeight:FontWeight.w900)),
+          Text(s.t('invite'),style:TextStyle(fontSize:11,letterSpacing:isArabic?0:1,color:mindLilac,fontWeight:FontWeight.w900)),
           const SizedBox(height:10),
           Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:18),decoration:BoxDecoration(color:mindSurface,borderRadius:BorderRadius.circular(17),border:Border.all(color:const Color(0xFF493B60))),child:SelectableText(_challengeCode,textAlign:TextAlign.center,style:const TextStyle(fontSize:16,fontWeight:FontWeight.w900,letterSpacing:1.3,color:Colors.white))),
           const SizedBox(height:12),
@@ -342,7 +343,7 @@ class _ResultScreenState extends State<ResultScreen>{
             ),
           ),
         ]else...[
-          Text(s.t('where'),style:const TextStyle(fontSize:10,letterSpacing:1.4,color:mindLilac,fontWeight:FontWeight.w900)),
+          Text(s.t('where'),style:TextStyle(fontSize:11,letterSpacing:isArabic?0:1,color:mindLilac,fontWeight:FontWeight.w900)),
           const SizedBox(height:12),
           ...List.generate(widget.answers.length,(index){
             final matched=widget.answers[index]==other!.answers[index];
@@ -362,25 +363,25 @@ class _ResultScreenState extends State<ResultScreen>{
                 Row(children:[
                   Container(width:29,height:29,alignment:Alignment.center,decoration:BoxDecoration(color:matched?const Color(0xFF24463D):mindSurfaceRaised,borderRadius:BorderRadius.circular(9)),child:Text('${index+1}',style:TextStyle(color:matched?const Color(0xFF9CE2C8):mindLilac,fontWeight:FontWeight.w900,fontSize:10))),
                   const SizedBox(width:9),
-                  Expanded(child:Text(localized.category,style:const TextStyle(color:mindLilac,fontWeight:FontWeight.w900,fontSize:9,letterSpacing:.8))),
+                  Expanded(child:Text(localized.category,style:TextStyle(color:mindLilac,fontWeight:FontWeight.w900,fontSize:10,letterSpacing:isArabic?0:.5))),
                   Icon(matched?Icons.check_circle_rounded:Icons.bolt_rounded,color:statusColor,size:17),
                   const SizedBox(width:5),
-                  Text(matched?s.t('match'):s.t('different'),style:TextStyle(color:statusColor,fontSize:8,fontWeight:FontWeight.w900,letterSpacing:.4)),
+                  Text(matched?s.t('match'):s.t('different'),style:TextStyle(color:statusColor,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.3)),
                 ]),
                 const SizedBox(height:10),
                 Text(localized.prompt,style:const TextStyle(color:Colors.white,fontSize:12,height:1.4,fontWeight:FontWeight.w700)),
                 const SizedBox(height:10),
                 if(matched)
                   Container(width:double.infinity,padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:const Color(0xFF1E3B34),borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    Text(s.t('youBoth'),style:const TextStyle(color:Color(0xFF9CE2C8),fontSize:8,fontWeight:FontWeight.w900,letterSpacing:.7)),
+                    Text(s.t('youBoth'),style:const TextStyle(color:Color(0xFF9CE2C8),fontSize:9,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.4)),
                     const SizedBox(height:4),
                     Text(myAnswer,style:const TextStyle(color:Colors.white,fontSize:11,height:1.35,fontWeight:FontWeight.w700)),
                   ]))
                 else
                   Container(width:double.infinity,padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:mindSurfaceRaised,borderRadius:BorderRadius.circular(12)),child:Column(children:[
                     Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                      SizedBox(width:88,child:Text(s.t('you'),style:const TextStyle(color:mindLilac,fontSize:8,fontWeight:FontWeight.w900))),
-                      Expanded(child:Text(myAnswer,style:const TextStyle(color:Colors.white,fontSize:10,height:1.35))),
+                      SizedBox(width:88,child:Text(s.t('you'),style:const TextStyle(color:mindLilac,fontSize:9,fontWeight:FontWeight.w900))),
+                      Expanded(child:Text(myAnswer,style:const TextStyle(color:Colors.white,fontSize:11,height:1.45))),
                     ]),
                     const Padding(padding:EdgeInsets.symmetric(vertical:8),child:Divider(height:1,color:Color(0xFF493B60))),
                     Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
