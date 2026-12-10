@@ -440,8 +440,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const MindMatchNativeAd(),
-                      const SizedBox(height: 18),
                       Center(
                         child: Text(
                           strings.t('privacy'),
