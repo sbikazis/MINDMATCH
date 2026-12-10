@@ -29,7 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _startQuiz({ChallengeData? challenge, List<dynamic>? unused}) {
+  void _startQuiz({ChallengeData? challenge}) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuizScreen(
