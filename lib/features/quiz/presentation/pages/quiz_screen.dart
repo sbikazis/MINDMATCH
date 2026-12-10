@@ -101,7 +101,7 @@ class _QuizScreenState extends State<QuizScreen>{
             key: ValueKey('question-${question.id}'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:const TextStyle(color:mindLilac,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.8))),
+              Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:TextStyle(color:mindLilac,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.8))),
               const SizedBox(height:17),
               Text(localized.prompt,style:TextStyle(fontSize:27,height:1.3,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:-.5)),
               const SizedBox(height:9),
