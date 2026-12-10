@@ -42,20 +42,42 @@ class _ResultScreenState extends State<ResultScreen>{
 
   String _personalReportText() {
     final language = Localizations.localeOf(context).languageCode;
-    final title = language == 'ar' ? 'تقريري الشخصي في MINDMATCH' : language == 'fr' ? 'Mon rapport personnel MINDMATCH' : 'My MINDMATCH personal report';
+    final title = language == 'ar'
+        ? 'تقريري الشخصي في MINDMATCH'
+        : language == 'fr'
+            ? 'Mon rapport personnel MINDMATCH'
+            : 'My MINDMATCH personal report';
     final answers = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
-      return '${entry.key + 1}. ${localized.category}\n${localized.prompt}\n→ ${localized.options[widget.answers[entry.key]]}';
-    }).join('\n\n');
-    final disclaimer = language == 'ar'\n        ? 'MINDMATCH — هذا ملخص لاختياراتك في هذه الجولة، وليس تشخيصاً نفسياً.'\n        : language == 'fr'\n            ? 'MINDMATCH — un résumé de tes choix pendant cette partie, pas un diagnostic psychologique.'\n            : 'MINDMATCH — a reflection of this round’s choices, not a psychological diagnosis.';\n    return '$title\\n\\n$answers\\n\\n$disclaimer';
+      return '${entry.key + 1}. ${localized.category}\\n${localized.prompt}\\n→ ${localized.options[widget.answers[entry.key]]}';
+    }).join('\\n\\n');
+    final disclaimer = language == 'ar'
+        ? 'MINDMATCH — هذا ملخص لاختياراتك في هذه الجولة، وليس تشخيصاً نفسياً.'
+        : language == 'fr'
+            ? 'MINDMATCH — un résumé de tes choix pendant cette partie, pas un diagnostic psychologique.'
+            : 'MINDMATCH — a reflection of this round’s choices, not a psychological diagnosis.';
+    return '$title\\n\\n$answers\\n\\n$disclaimer';
   }
 
   Future<void> _sharePersonalReport() async {
     final language = Localizations.localeOf(context).languageCode;
-    await Share.share(\n      _personalReportText(),\n      subject: language == 'ar' ? 'تقريري الشخصي في MINDMATCH' : language == 'fr' ? 'Mon rapport personnel MINDMATCH' : 'MINDMATCH — personal report',\n    );
+    await Share.share(
+      _personalReportText(),
+      subject: language == 'ar'
+          ? 'تقريري الشخصي في MINDMATCH'
+          : language == 'fr'
+              ? 'Mon rapport personnel MINDMATCH'
+              : 'MINDMATCH — personal report',
+    );
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(language == 'ar' ? 'تمت مشاركة تقريرك' : language == 'fr' ? 'Rapport partagé' : 'Report shared')));
+    final message = language == 'ar'
+        ? 'تمت مشاركة تقريرك'
+        : language == 'fr'
+            ? 'Rapport partagé'
+            : 'Report shared';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
+
   @override
   void initState(){
     super.initState();
@@ -149,23 +171,29 @@ class _ResultScreenState extends State<ResultScreen>{
               : 'MINDMATCH — a friend challenged you',
     );
   }
+
   Future<void> _shareResult(int score) async {
     final s = AppStrings.of(context);
     final language = s.languageCode;
     final detail = widget.quizQuestions.asMap().entries.map((entry) {
       final localized = localizedQuestion(entry.value, language);
       final index = entry.key;
-      return '${index + 1}. ${localized.category}: ${localized.prompt}\n'
-          '${s.t('you')}: ${localized.options[widget.answers[index]]}\n'
+      return '${index + 1}. ${localized.category}: ${localized.prompt}\\n'
+          '${s.t('you')}: ${localized.options[widget.answers[index]]}\\n'
           '${s.t('friend')}: ${localized.options[widget.incomingChallenge!.answers[index]]}';
-    }).join('\n\n');
-    final message = '${s.scoreShare(score)}\nMINDMATCH — ${s.verdict(score)}\n'
-        '${s.t('where')}: $score%\n\n$detail';
+    }).join('\\n\\n');
+    final message = '${s.scoreShare(score)}\\nMINDMATCH — ${s.verdict(score)}\\n'
+        '${s.t('where')}: $score%\\n\\n$detail';
+    final subject = language == 'ar'
+        ? 'نتيجتي في MINDMATCH'
+        : language == 'fr'
+            ? 'Mon résultat MINDMATCH'
+            : 'My MINDMATCH result';
     try {
       await WidgetsBinding.instance.endOfFrame;
       final renderObject = _resultCardKey.currentContext?.findRenderObject();
       if (renderObject is! RenderRepaintBoundary) {
-        await Share.share(message, subject: s.languageCode == 'ar' ? 'نتيجتي في MINDMATCH' : s.languageCode == 'fr' ? 'Mon résultat MINDMATCH' : 'My MINDMATCH result');
+        await Share.share(message, subject: subject);
         return;
       }
       final ui.Image image = await renderObject.toImage(pixelRatio: 3);
@@ -175,14 +203,22 @@ class _ResultScreenState extends State<ResultScreen>{
       final directory = await getTemporaryDirectory();
       final file = File('${directory.path}/mindmatch-result.png');
       await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
-      await Share.shareXFiles([XFile(file.path, mimeType: 'image/png')], text: message, subject: 'My MINDMATCH result');
+      await Share.shareXFiles(
+        [XFile(file.path, mimeType: 'image/png')],
+        text: message,
+        subject: subject,
+      );
     } catch (_) {
-      await Share.share(message, subject: 'My MINDMATCH result');
+      await Share.share(message, subject: subject);
     }
     if (!mounted) return;
     HapticFeedback.lightImpact();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.t('sharedToast'))));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(s.t('sharedToast'))),
+    );
   }
+
+
   @override
   Widget build(BuildContext context){
     final s=AppStrings.of(context);
