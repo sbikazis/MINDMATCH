@@ -86,9 +86,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 116),
           children: [
-            Text(s.t('profileEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: language == 'ar' ? 0 : 1.5, fontWeight: FontWeight.w900)),
+            Text(s.t('profileEyebrow'), style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: language == 'ar' ? 0 : 1.5, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(s.t('profileTitle'), style: const TextStyle(fontSize: 29, height: 1.15, fontWeight: FontWeight.w900, letterSpacing: language == 'ar' ? 0 : -.6)),
+            Text(s.t('profileTitle'), style: TextStyle(fontSize: 29, height: 1.15, fontWeight: FontWeight.w900, letterSpacing: language == 'ar' ? 0 : -.6)),
             const SizedBox(height: 22),
             ValueListenableBuilder<MindMatchProfileSnapshot>(
               valueListenable: MindMatchProfile.instance.snapshot,
@@ -118,11 +118,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(profile.displayName.isEmpty ? s.t('guestMode') : profile.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                   if (profile.region.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 11)),
+                    Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 12)),
                   ],
                   if (profile.bio.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(profile.bio, textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+                    Text(profile.bio, textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.55)),
                   ],
                   const SizedBox(height: 8),
                   Text(s.t('guestModeBody'), textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
@@ -136,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(s.t('profileEditTitle'), style: const TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
+            Text(s.t('profileEditTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
             _ProfileField(controller: _nameController, label: s.t('profileName'), hint: s.t('profileNameHint'), maxLength: 28),
             const SizedBox(height: 10),
@@ -151,12 +151,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.save_rounded, size: 17),
-                label: Text(s.t('profileSave'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: .5)),
+                label: Text(s.t('profileSave'), style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: language == 'ar' ? 0 : .4)),
                 style: FilledButton.styleFrom(backgroundColor: mindPurple, foregroundColor: const Color(0xFF160F25), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               ),
             ),
             const SizedBox(height: 25),
-            Text(s.t('settingsTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+            Text(s.t('settingsTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(19), border: Border.all(color: const Color(0xFF352B4A))),
@@ -227,7 +227,7 @@ class _ProfileField extends StatelessWidget {
       maxLength: maxLength,
       maxLines: maxLines,
       textCapitalization: TextCapitalization.sentences,
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
