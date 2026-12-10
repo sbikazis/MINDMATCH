@@ -373,7 +373,7 @@ class _ResultScreenState extends State<ResultScreen>{
                 const SizedBox(height:10),
                 if(matched)
                   Container(width:double.infinity,padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:const Color(0xFF1E3B34),borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    Text(s.t('youBoth'),style:const TextStyle(color:Color(0xFF9CE2C8),fontSize:9,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.4)),
+                    Text(s.t('youBoth'),style:TextStyle(color:const Color(0xFF9CE2C8),fontSize:9,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.4)),
                     const SizedBox(height:4),
                     Text(myAnswer,style:const TextStyle(color:Colors.white,fontSize:11,height:1.35,fontWeight:FontWeight.w700)),
                   ]))
