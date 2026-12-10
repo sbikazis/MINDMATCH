@@ -8,6 +8,7 @@ import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -51,6 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void _joinChallenge() {
     try {
       final challenge = ChallengeCodec.decode(_codeController.text);
+      if (challenge.questionIds.isNotEmpty &&
+          challenge.questionIds.any((id) => !mindMatchQuestions.any((question) => question.id == id))) {
+        throw const FormatException('This challenge uses an unknown question set.');
+      }
       setState(() => _codeError = null);
       _startQuiz(challenge: challenge);
     } on FormatException catch (error) {
@@ -434,7 +439,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
+                      const MindMatchNativeAd(),
+                      const SizedBox(height: 18),
                       Center(
                         child: Text(
                           strings.t('privacy'),
