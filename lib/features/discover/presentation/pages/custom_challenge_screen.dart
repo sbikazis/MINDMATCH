@@ -54,7 +54,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
       appBar: AppBar(
         title: Text(
           s.t('customChallengeTitle'),
-          style: const TextStyle(fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900),
         ),
       ),
       body: SafeArea(
