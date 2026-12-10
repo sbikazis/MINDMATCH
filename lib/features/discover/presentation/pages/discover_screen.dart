@@ -36,6 +36,7 @@ class DiscoverScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final isArabic = s.languageCode == 'ar';
     final screenWidth = MediaQuery.sizeOf(context).width;
     final gridColumns = screenWidth >= 720 ? 3 : screenWidth < 360 ? 1 : 2;
     return Scaffold(
@@ -45,11 +46,11 @@ class DiscoverScreen extends StatelessWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 22, screenWidth < 360 ? 16 : 22, 12),
               sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.t('discoverEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                Text(s.t('discoverEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1.5, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                Text(s.t('discoverTitle'), style: const TextStyle(fontSize: 31, height: 1.1, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+                Text(s.t('discoverTitle'), style: const TextStyle(fontSize: 29, height: 1.2, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : -.6)),
                 const SizedBox(height: 8),
-                Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+                Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.55)),
                 const SizedBox(height: 20),
                 if (LiveRoomClient.isConfigured) ...[
                   const SizedBox(height: 12),
@@ -64,14 +65,14 @@ class DiscoverScreen extends StatelessWidget {
                       const Icon(Icons.wifi_tethering_rounded, color: mindGold, size: 27),
                       const SizedBox(width: 12),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(s.t('liveRoomTitle'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                        Text(s.t('liveRoomTitle'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
                         const SizedBox(height: 3),
-                        Text(s.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                        Text(s.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
                       ])),
                       IconButton(
                         tooltip: s.t('liveRoomJoin'),
                         onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LiveRoomScreen())),
-                        icon: const Icon(Icons.arrow_forward_rounded, color: mindGold),
+                        icon: const Icon(isArabic ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded, color: mindGold),
                       ),
                     ]),
                   ),
@@ -99,7 +100,7 @@ class DiscoverScreen extends StatelessWidget {
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(s.t('quickMixTitle'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 3),
-                      Text(s.t('quickMixBody'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                      Text(s.t('quickMixBody'), style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
                     ])),
                     IconButton(
                       tooltip: s.t('quickMixStart'),
@@ -133,7 +134,7 @@ class DiscoverScreen extends StatelessWidget {
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(s.t('marathonTitle'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 3),
-                      Text(s.t('marathonBody'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+                      Text(s.t('marathonBody'), style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
                     ])),
                     IconButton(
                       tooltip: s.t('marathonStart'),
@@ -174,14 +175,14 @@ class DiscoverScreen extends StatelessWidget {
                     const Icon(Icons.psychology_alt_rounded, color: mindLilac, size: 22),
                     const SizedBox(width: 11),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.t('personalityLabTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                      Text(s.t('personalityLabTitle'), style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
                       const SizedBox(height: 5),
                       Text(s.t('personalityLabNote'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45)),
                     ])),
                   ]),
                 ),
                 const SizedBox(height: 18),
-                Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+                Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
               ])),
             ),
             SliverPadding(
@@ -224,7 +225,7 @@ class DiscoverScreen extends StatelessWidget {
                             Text(s.t(pack.descriptionKey), maxLines: 2, overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
                             const SizedBox(height: 9),
-                            Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900)),
+                            Text('${pack.questions.length} ${s.t('questionsShort')}', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w900)),
                           ]),
                         ),
                       ),
