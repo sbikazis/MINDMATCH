@@ -33,7 +33,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await File(picked.path).copy(destination.path);
       await MindMatchProfile.instance.updateAvatar(destination.path);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save this photo. Please choose another image.')));
+      if (mounted) {
+        final language = AppStrings.of(context).languageCode;
+        final message = language == 'ar'
+            ? 'تعذر حفظ الصورة. جرّب اختيار صورة أخرى.'
+            : language == 'fr'
+                ? 'Impossible d’enregistrer cette photo. Essaie une autre image.'
+                : 'Could not save this photo. Please choose another image.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      }
     } finally {
       if (mounted) setState(() => _photoBusy = false);
     }
