@@ -50,30 +50,6 @@ class DiscoverScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
                 const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3C2B60), Color(0xFF1B1729)]),
-                    border: Border.all(color: const Color(0xFF725A9B)),
-                  ),
-                  child: Row(children: [
-                    const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 29),
-                    const SizedBox(width: 13),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.t('discoverMixTitle'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-                      const SizedBox(height: 4),
-                      Text(s.t('discoverMixBody'), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.4)),
-                    ])),
-                    IconButton(
-                      tooltip: s.t('discoverMixTitle'),
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => QuizScreen(questions: marathonQuestions()),
-                      )),
-                      icon: const Icon(Icons.arrow_forward_rounded, color: mindLilac),
-                    ),
-                  ]),
-                ),
                 if (LiveRoomClient.isConfigured) ...[
                   const SizedBox(height: 12),
                   Container(
