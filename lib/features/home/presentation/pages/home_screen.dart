@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _pasteChallenge() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final pasted = data?.text?.trim();
-    if (pasted == null || pasted.isEmpty) return;
+    if (!mounted || pasted == null || pasted.isEmpty) return;
     _codeController.text = pasted;
     if (mounted) _joinChallenge();
   }
