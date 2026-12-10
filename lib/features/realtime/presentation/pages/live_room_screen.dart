@@ -446,7 +446,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     ),
                   ],
                   const SizedBox(height: 20),
-                  Text(strings.t('liveRoomJoin'), style: const TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
+                  Text(strings.t('liveRoomJoin'), style: TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _codeController,
@@ -478,7 +478,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(isHost ? strings.t('liveRoomHostLabel') : strings.t('liveRoomFriendLabel'),
-                      style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
+                      style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 10),
                   Center(child: SelectableText(
                     credentials.roomCode,
@@ -499,7 +499,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Expanded(child: Text(strings.t('liveRoomParticipants'), style: const TextStyle(color: mindLilac, fontSize: 11, letterSpacing: isArabic ? 0 : .8, fontWeight: FontWeight.w900))),
+                    Expanded(child: Text(strings.t('liveRoomParticipants'), style: TextStyle(color: mindLilac, fontSize: 11, letterSpacing: isArabic ? 0 : .8, fontWeight: FontWeight.w900))),
                     Text('${snapshot?.participants.length ?? 0}', style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900)),
                   ]),
                   const SizedBox(height: 12),
