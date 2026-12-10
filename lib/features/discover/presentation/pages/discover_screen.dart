@@ -46,9 +46,9 @@ class DiscoverScreen extends StatelessWidget {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 22, screenWidth < 360 ? 16 : 22, 12),
               sliver: SliverToBoxAdapter(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.t('discoverEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1.5, fontWeight: FontWeight.w900)),
+                Text(s.t('discoverEyebrow'), style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1.5, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                Text(s.t('discoverTitle'), style: const TextStyle(fontSize: 29, height: 1.2, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : -.6)),
+                Text(s.t('discoverTitle'), style: TextStyle(fontSize: 29, height: 1.2, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : -.6)),
                 const SizedBox(height: 8),
                 Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.55)),
                 const SizedBox(height: 20),
@@ -72,7 +72,7 @@ class DiscoverScreen extends StatelessWidget {
                       IconButton(
                         tooltip: s.t('liveRoomJoin'),
                         onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LiveRoomScreen())),
-                        icon: const Icon(isArabic ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded, color: mindGold),
+                        icon: Icon(isArabic ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded, color: mindGold),
                       ),
                     ]),
                   ),
@@ -175,14 +175,14 @@ class DiscoverScreen extends StatelessWidget {
                     const Icon(Icons.psychology_alt_rounded, color: mindLilac, size: 22),
                     const SizedBox(width: 11),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.t('personalityLabTitle'), style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
+                      Text(s.t('personalityLabTitle'), style: TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
                       const SizedBox(height: 5),
                       Text(s.t('personalityLabNote'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45)),
                     ])),
                   ]),
                 ),
                 const SizedBox(height: 18),
-                Text(s.t('discoverPacks'), style: const TextStyle(color: mindLilac, fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
+                Text(s.t('discoverPacks'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
               ])),
             ),
             SliverPadding(
