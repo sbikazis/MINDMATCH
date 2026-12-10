@@ -111,7 +111,7 @@ class _ResultScreenState extends State<ResultScreen>{
     await Share.share(
       '${s.t('groupResponseCode')}:\n$_challengeCode\n'
       '${s.t('groupResponseShareBody')}',
-      subject: 'MINDMATCH — my challenge answers',
+      subject: s.languageCode == 'ar' ? 'إجاباتي في تحدي MINDMATCH' : s.languageCode == 'fr' ? 'Mes réponses au défi MINDMATCH' : 'MINDMATCH — my challenge answers',
     );
   }
 
