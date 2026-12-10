@@ -84,11 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 110),
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 116),
           children: [
-            Text(s.t('profileEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 2, fontWeight: FontWeight.w900)),
+            Text(s.t('profileEyebrow'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: language == 'ar' ? 0 : 1.5, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(s.t('profileTitle'), style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: -.8)),
+            Text(s.t('profileTitle'), style: const TextStyle(fontSize: 29, height: 1.15, fontWeight: FontWeight.w900, letterSpacing: language == 'ar' ? 0 : -.6)),
             const SizedBox(height: 22),
             ValueListenableBuilder<MindMatchProfileSnapshot>(
               valueListenable: MindMatchProfile.instance.snapshot,
@@ -136,7 +136,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(s.t('profileEditTitle'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+            Text(s.t('profileEditTitle'), style: const TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
             _ProfileField(controller: _nameController, label: s.t('profileName'), hint: s.t('profileNameHint'), maxLength: 28),
             const SizedBox(height: 10),
@@ -163,8 +163,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(children: [
                 ListTile(
                   leading: const Icon(Icons.language_rounded, color: mindLilac),
-                  title: Text(s.t('languageSetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                  subtitle: Text(s.t('languageSettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  title: Text(s.t('languageSetting'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                  subtitle: Text(s.t('languageSettingBody'), style: const TextStyle(color: mindMuted, fontSize: 11)),
                   trailing: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: language,
@@ -235,7 +235,7 @@ class _ProfileField extends StatelessWidget {
         filled: true,
         fillColor: mindSurface,
         labelStyle: const TextStyle(color: mindLilac, fontSize: 11),
-        hintStyle: const TextStyle(color: mindMuted, fontSize: 11),
+        hintStyle: const TextStyle(color: mindMuted, fontSize: 12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF352B4A))),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF352B4A))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: mindPurple, width: 1.5)),
