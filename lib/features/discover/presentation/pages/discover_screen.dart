@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
@@ -233,6 +234,12 @@ class DiscoverScreen extends StatelessWidget {
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
                 ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 112),
+                child: const MindMatchNativeAd(),
               ),
             ),
           ],
