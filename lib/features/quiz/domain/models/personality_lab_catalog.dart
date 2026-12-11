@@ -158,8 +158,9 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       dimensions: List.unmodifiable(dimensions),
     );
   }
-  if (answers.length != 7 || answers.any((answer) => answer < 0 || answer > 3)) {
-    throw ArgumentError('This assessment requires seven valid answers.');
+  final expectedAnswers = const {'hobbies', 'reading'}.contains(assessmentId) ? 14 : 7;
+  if (answers.length != expectedAnswers || answers.any((answer) => answer < 0 || answer > 3)) {
+    throw ArgumentError('This assessment requires $expectedAnswers valid answers.');
   }
   final score = answers.fold<int>(0,(sum,answer)=>sum+answer);
   if (assessmentId == 'thinking') {
