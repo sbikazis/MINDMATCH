@@ -84,6 +84,72 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
     await Share.share(message, subject: 'MINDMATCH · Deep Friendship');
   }
 
+  Widget _profileSummaryPanel({
+    required String heading,
+    required List<int> answers,
+    required String language,
+  }) {
+    String answerFor(String id) {
+      final index = widget.questions.indexWhere((question) => question.id == id);
+      if (index < 0 || index >= answers.length) return '';
+      final localized = localizedQuestion(widget.questions[index], language);
+      return localized.options[answers[index]];
+    }
+
+    final sections = <(String, String)>[
+      (
+        _t('Meaning & values', 'المعنى والقيم', 'Sens et valeurs', language),
+        _t('Your starting point: {a}. Your view of personal growth: {b}.', 'نقطة انطلاقك: {a}. ونظرتك إلى تطور الإنسان: {b}.', 'Ton point de départ : {a}. Ta vision de l’évolution personnelle : {b}.', language)
+            .replaceAll('{a}', answerFor('df_meaning'))
+            .replaceAll('{b}', answerFor('df_identity')),
+      ),
+      (
+        _t('Honesty & trust', 'الصدق والثقة', 'Honnêteté et confiance', language),
+        _t('You approach honesty with: {a}. Your privacy boundary is: {b}. Loyalty means: {c}.', 'تتعامل مع الصراحة عبر: {a}. وحدود الخصوصية لديك: {b}. والوفاء يعني: {c}.', 'Ta façon d’être honnête : {a}. Ta limite de confidentialité : {b}. Pour toi, la loyauté signifie : {c}.', language)
+            .replaceAll('{a}', answerFor('df_truth'))
+            .replaceAll('{b}', answerFor('df_privacy'))
+            .replaceAll('{c}', answerFor('df_loyalty')),
+      ),
+      (
+        _t('Conflict & repair', 'الخلاف والإصلاح', 'Désaccord et réparation', language),
+        _t('When tension appears, you prefer: {a}. A meaningful apology includes: {b}.', 'عند حدوث خلاف، تفضّل: {a}. والاعتذار ذو المعنى بالنسبة إليك يتضمن: {b}.', 'Quand un désaccord survient, tu préfères : {a}. Des excuses sincères incluent : {b}.', language)
+            .replaceAll('{a}', answerFor('df_conflict'))
+            .replaceAll('{b}', answerFor('df_apology')),
+      ),
+      (
+        _t('Care & boundaries', 'الرعاية والحدود', 'Attention et limites', language),
+        _t('You would handle expectations by: {a}. When someone struggles, your first response is: {b}.', 'تتعامل مع التوقعات عبر: {a}. وعندما يمر شخص بصعوبة، تكون استجابتك الأولى: {b}.', 'Tu gérerais les attentes ainsi : {a}. Face à une difficulté, ton premier réflexe est : {b}.', language)
+            .replaceAll('{a}', answerFor('df_boundary'))
+            .replaceAll('{b}', answerFor('df_support')),
+      ),
+      (
+        _t('Principles & future', 'المبادئ والمستقبل', 'Principes et avenir', language),
+        _t('In a moral dilemma, you consider: {a}. You hope friendship will: {b}.', 'في المعضلات الأخلاقية، تراعي: {a}. وتأمل أن تحقق الصداقة: {b}.', 'Face à un dilemme, tu considères : {a}. Tu espères que l’amitié permettra de : {b}.', language)
+            .replaceAll('{a}', answerFor('df_moral'))
+            .replaceAll('{b}', answerFor('df_future')),
+      ),
+    ];
+
+    return _panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(heading, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 12),
+        ...sections.map((section) => Padding(
+          padding: const EdgeInsets.only(bottom: 13),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(section.$1, style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 5),
+            Text(section.$2, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.55)),
+          ]),
+        )),
+        Text(
+          _t('This profile reflects the choices made in this round; it is not a fixed label.', 'يعكس هذا الملف اختيارات هذه الجولة، وليس تصنيفاً ثابتاً للشخص.', 'Ce profil reflète les choix de cette partie, pas une étiquette définitive.'),
+          style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45),
+        ),
+      ]),
+    );
+  }
+
   Widget _sectionTitle(String title) => Padding(
         padding: const EdgeInsets.only(bottom: 11),
         child: Text(title, style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .5)),
@@ -157,6 +223,16 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
               ),
             ),
             _sectionTitle(_t('YOUR INDIVIDUAL REFLECTION', 'قراءتك الشخصية', 'TA RÉFLEXION PERSONNELLE')),
+            _profileSummaryPanel(
+              heading: _t('Your friendship profile', 'ملفك في الصداقة', 'Ton profil en amitié', language),
+              answers: widget.answers,
+              language: language,
+            ),
+            if (other != null) _profileSummaryPanel(
+              heading: _t('Your friend’s profile', 'ملف صديقك في الصداقة', 'Le profil de ton ami', language),
+              answers: other.answers,
+              language: language,
+            ),
             _panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
