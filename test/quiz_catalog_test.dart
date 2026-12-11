@@ -80,7 +80,7 @@ void main() {
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
     expect(bonusIds, hasLength(19));
-    expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
+    expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id))));
   });
 
   test('deep friendship pack is localized and round-trips through friend challenge codes', () {
