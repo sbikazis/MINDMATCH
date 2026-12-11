@@ -250,7 +250,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       builder: (_) => QuizScreen(
         questions: questions,
         onLiveAnswersSubmitted: (answers) async {
-          _session?.submitAnswers(answers);
+          await _session?.submitAnswers(answers);
         },
       ),
     ));
@@ -277,22 +277,35 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   Future<void> _attemptAutoReconnect(LiveRoomCredentials credentials) async {
-    if (!mounted || _autoReconnectRunning || !identical(_credentials, credentials)) return;
+    if (!mounted ||
+        _autoReconnectRunning ||
+        _credentials?.token != credentials.token ||
+        _credentials?.roomCode != credentials.roomCode) {
+      return;
+    }
     _autoReconnectRunning = true;
     _autoReconnectAttempt++;
     try {
-      final session = await LiveRoomClient.connect(credentials);
-      if (!mounted || !identical(_credentials, credentials) ||
-          _snapshot?.status == 'closed' || _snapshot?.status == 'expired') {
+      final currentCredentials = _credentials!;
+      final session = await LiveRoomClient.connect(currentCredentials);
+      if (!mounted ||
+          _credentials?.token != credentials.token ||
+          _credentials?.roomCode != credentials.roomCode ||
+          _snapshot?.status == 'closed' ||
+          _snapshot?.status == 'expired') {
         await session.dispose();
         return;
       }
       final old = _session;
-      _attach(credentials, session);
+      _attach(_credentials ?? currentCredentials, session);
       if (old != null) await old.dispose();
       if (mounted) setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionRestored'));
     } catch (error) {
-      if (!mounted || !identical(_credentials, credentials)) return;
+      if (!mounted ||
+          _credentials?.token != credentials.token ||
+          _credentials?.roomCode != credentials.roomCode) {
+        return;
+      }
       if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
         _autoReconnectTimer?.cancel();
         await LiveRoomCredentialStore.clear();
