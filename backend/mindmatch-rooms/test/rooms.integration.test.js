@@ -128,6 +128,38 @@ describe("MINDMATCH realtime room integration", () => {
     hostSocket.close();
   });
 
+  it("keeps accepting answer submissions from older app versions without request IDs", async () => {
+    const created = await createRoom();
+    const joinedResponse = await exports.default.fetch(
+      `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Legacy Friend" }),
+      },
+    );
+    expect(joinedResponse.status).toBe(201);
+    const joined = await joinedResponse.json();
+    const hostSocket = await openSocket(created.roomCode, created.hostToken);
+    const friendSocket = await openSocket(created.roomCode, joined.participantToken);
+    const started = nextMessage(friendSocket, "room_started");
+    hostSocket.send(JSON.stringify({ type: "start_room" }));
+    expect((await started).snapshot.status).toBe("active");
+
+    const results = nextMessage(friendSocket, "results_updated");
+    friendSocket.send(JSON.stringify({
+      type: "submit_answers",
+      questionIds,
+      answers: friendAnswers,
+    }));
+    const snapshot = (await results).snapshot;
+    const friend = snapshot.participants.find((person) => person.id === joined.participantId);
+    expect(friend.hasSubmitted).toBe(true);
+    expect(friend.score).toBe(86);
+    friendSocket.close();
+    hostSocket.close();
+  });
+
   it("enforces durable fixed-window limits independently of Worker isolates", async () => {
     const limiter = env.RATE_LIMITER.getByName("integration-rate-limit");
     expect(await limiter.limit("create", 2, 60_000)).toBe(true);
