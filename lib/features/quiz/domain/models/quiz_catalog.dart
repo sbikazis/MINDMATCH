@@ -23,7 +23,7 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
   QuizPack(id:'logic',titleKey:'packLogic',descriptionKey:'packLogicDesc',icon:'∑',questionIds:['l_sequence','l_deduction','l_math','l_order','l_letters','l_probability','l_machines']),
   QuizPack(id:'creative',titleKey:'packCreative',descriptionKey:'packCreativeDesc',icon:'✧',questionIds:['c_blank','c_constraint','c_block','c_collab','c_object','c_inspire','c_finish']),
-  QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['betrayal','firstmove','secret','loyalty','romance','island','choice']),
+  QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['df_meaning','df_identity','df_truth','df_privacy','df_loyalty','df_conflict','df_apology','df_boundary','df_support','df_moral','df_success','df_difference','df_future','df_legacy']),
   QuizPack(id:'deep',titleKey:'packDeep',descriptionKey:'packDeepDesc',icon:'🌙',questionIds:['mirror','rewind','memory2','future','fear','truth','secretwish']),
   QuizPack(id:'chaos',titleKey:'packChaos',descriptionKey:'packChaosDesc',icon:'⚡',questionIds:['mystery','plot','thoughts','midnight','power','risk','risk2']),
   QuizPack(id:'social',titleKey:'packSocial',descriptionKey:'packSocialDesc',icon:'🎭',questionIds:['socialbattery','jealousy','lead','argument','creative','weekend','time']),
@@ -41,21 +41,22 @@ const quizPacks = <QuizPack>[
 /// A short, varied solo round drawn from the full catalogue.
 /// Supplying [seed] makes the selection repeatable for tests and previews.
 List<QuizQuestion> quickMixQuestions({int? seed}) {
-  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
-    ..shuffle(Random(seed));
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
   return shuffled.take(7).toList(growable: false);
 }
 
 /// A longer solo session with 28 distinct questions from the whole library.
 /// A seed can be supplied to make a round reproducible in tests.
 List<QuizQuestion> marathonQuestions({int? seed}) {
-  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
-    ..shuffle(Random(seed));
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
   return shuffled.take(28).toList(growable: false);
 }
 
 List<QuizQuestion> dailyQuestions(DateTime date) {
   final dayNumber = DateTime.utc(date.year, date.month, date.day).difference(DateTime.utc(2024, 1, 1)).inDays;
-  final start = (dayNumber * 11) % mindMatchQuestions.length;
-  return List<QuizQuestion>.generate(14, (index) => mindMatchQuestions[(start + index) % mindMatchQuestions.length], growable:false);
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final start = (dayNumber * 11) % available.length;
+  return List<QuizQuestion>.generate(14, (index) => available[(start + index) % available.length], growable: false);
 }

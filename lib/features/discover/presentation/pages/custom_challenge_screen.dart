@@ -25,8 +25,13 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
     setState(() {
       if (_selected.contains(id)) {
         _selected.remove(id);
-      } else if (_selected.length < 4) {
-        _selected.add(id);
+      } else if (id == 'friendship') {
+        _selected
+          ..clear()
+          ..add(id);
+      } else {
+        _selected.remove('friendship');
+        if (_selected.length < 4) _selected.add(id);
       }
     });
   }

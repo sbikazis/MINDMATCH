@@ -2,17 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
 void main() {
-  test('question library contains 96 uniquely identified questions', () {
-    expect(mindMatchQuestions, hasLength(96));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
+  test('question library contains 110 uniquely identified questions', () {
+    expect(mindMatchQuestions, hasLength(110));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
   });
 
   test('each themed pack resolves to valid questions', () {
     expect(quizPacks, hasLength(17));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : 7));
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' ? 14 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
   });
@@ -45,12 +46,39 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(128));
+    expect(packedIds, hasLength(135));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
-    expect(bonusIds, hasLength(12));
+    expect(bonusIds, hasLength(19));
     expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
+  });
+
+  test('deep friendship pack is localized and round-trips through friend challenge codes', () {
+    final pack = quizPacks.firstWhere((item) => item.id == 'friendship');
+    expect(pack.questions, hasLength(14));
+    expect(pack.questions.every((question) => question.id.startsWith('df_')), isTrue);
+    expect(pack.questions.map((question) => question.id).toSet(), hasLength(14));
+    for (final question in pack.questions) {
+      expect(localizedQuestion(question, 'ar').prompt, isNot(question.prompt));
+      expect(localizedQuestion(question, 'fr').prompt, isNot(question.prompt));
+    }
+
+    final answers = List<int>.generate(pack.questions.length, (index) => index % 4);
+    final code = ChallengeCodec.encode(
+      answers,
+      questionIds: pack.questions.map((question) => question.id).toList(),
+    );
+    final decoded = ChallengeCodec.decode(code, expectedQuestions: 14);
+    expect(decoded.answers, answers);
+    expect(decoded.questionIds, pack.questions.map((question) => question.id).toList());
+  });
+
+
+  test('deep friendship questions stay exclusive to the dedicated assessment', () {
+    expect(quickMixQuestions(seed: 7).every((question) => !question.id.startsWith('df_')), isTrue);
+    expect(marathonQuestions(seed: 9).every((question) => !question.id.startsWith('df_')), isTrue);
+    expect(dailyQuestions(DateTime(2026, 12, 11)).every((question) => !question.id.startsWith('df_')), isTrue);
   });
 
   test('daily challenge is stable for a date and contains fourteen unique questions', () {
@@ -75,7 +103,7 @@ void main() {
     expect(first.map((question) => question.id).toSet(), hasLength(7));
     expect(first.map((question) => question.id).toList(),
         second.map((question) => question.id).toList());
-    expect(mindMatchQuestions, hasLength(96));
+    expect(mindMatchQuestions, hasLength(110));
   });
 
   test('marathon is a repeatable 28-question unique round', () {
