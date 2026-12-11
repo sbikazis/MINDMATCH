@@ -13,7 +13,7 @@ void main() {
   test('each themed pack resolves to valid questions', () {
     expect(quizPacks, hasLength(19));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' ? 14 : 7));
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
   });
@@ -31,7 +31,7 @@ void main() {
   });
 
 
-  test('hobby and reading discovery packs resolve to seven unique questions', () {
+  test('hobby and reading discovery packs resolve to fourteen unique questions', () {
     for (final id in ['hobbies', 'reading']) {
       final pack = quizPacks.firstWhere((item) => item.id == id);
       expect(pack.questions, hasLength(14));
@@ -77,7 +77,7 @@ void main() {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
     expect(packedIds, hasLength(149));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
     expect(bonusIds, hasLength(19));
     expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
