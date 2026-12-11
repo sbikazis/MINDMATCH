@@ -89,7 +89,7 @@ class _QuizScreenState extends State<QuizScreen>{
     final s=AppStrings.of(context);
     final isArabic = s.languageCode == 'ar';
     final question=_questions[_current];
-    final isPersonalityLab = const {'personality', 'thinking', 'emotional'}.contains(widget.assessmentId);
+    final isPersonalityLab = const {'personality', 'thinking', 'emotional', 'reading'}.contains(widget.assessmentId);
     final localized = isPersonalityLab
         ? localizedPersonalityLabQuestion(question, s.languageCode)
         : localizedQuestion(question, s.languageCode);
