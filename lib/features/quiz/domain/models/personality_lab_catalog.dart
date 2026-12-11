@@ -192,5 +192,15 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
         ? const PersonalityAssessmentOutcome(titleKey:'labCreativeExplorer',descriptionKey:'labCreativeExplorerDesc')
         : const PersonalityAssessmentOutcome(titleKey:'labCreativeExperimenter',descriptionKey:'labCreativeExperimenterDesc');
   }
+  if (assessmentId == 'hobbies') {
+    return score < 8
+      ? const PersonalityAssessmentOutcome(titleKey:'labHobbyTitle',descriptionKey:'labHobbyDesc')
+      : const PersonalityAssessmentOutcome(titleKey:'labHobbyTitle',descriptionKey:'labHobbyDesc');
+  }
+  if (assessmentId == 'reading') {
+    return score < 8
+      ? const PersonalityAssessmentOutcome(titleKey:'labReadingTitle',descriptionKey:'labReadingDesc')
+      : const PersonalityAssessmentOutcome(titleKey:'labReadingTitle',descriptionKey:'labReadingDesc');
+  }
   throw ArgumentError.value(assessmentId,'assessmentId','Unknown Personality Lab assessment');
 }
