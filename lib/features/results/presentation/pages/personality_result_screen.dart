@@ -186,6 +186,10 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
           [_t('A useful reflection', 'تأمل مفيد', 'Une réflexion utile', language),
             _t('Think of one recent conversation: what helped you feel heard, and what could you communicate more clearly next time?', 'تذكر حواراً حديثاً: ما الذي جعلك تشعر بأنك مسموع؟ وما الذي يمكنك التعبير عنه بوضوح أكبر في المرة القادمة؟', 'Pense à une conversation récente : qu’est-ce qui t’a aidé à te sentir écouté ?', language)],
         ];
+      case 'hobbies':
+        return _discoveryInsights(language, reading: false);
+      case 'reading':
+        return _discoveryInsights(language, reading: true);
       case 'logic':
         items = [
           [_t('Your puzzle-solving approach', 'أسلوبك في حل الألغاز', 'Ta façon de résoudre les énigmes', language),
@@ -210,6 +214,73 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       title: item[0],
       body: item[1],
     )).toList(growable: false);
+  }
+
+  List<Widget> _discoveryInsights(String language, {required bool reading}) {
+    final indices = reading ? const [0, 2, 4] : const [0, 2, 5];
+    final titles = reading
+        ? [
+            _t('Ideas you may enjoy', 'أفكار قد تستمتع بها', 'Des idées qui pourraient te plaire', language),
+            _t('A reading direction to explore', 'مسار قرائي لاستكشافه', 'Une piste de lecture à explorer', language),
+            _t('A small discovery challenge', 'تحدٍ صغير للاكتشاف', 'Un petit défi découverte', language),
+          ]
+        : [
+            _t('Activities that caught your interest', 'أنشطة لفتت اهتمامك', 'Activités qui ont attiré ton attention', language),
+            _t('A way to explore your hobbies', 'طريقة لاستكشاف هواياتك', 'Une façon d’explorer tes loisirs', language),
+            _t('A playful challenge', 'تحدٍ ممتع', 'Un défi ludique', language),
+          ];
+    final suggestions = reading
+        ? [
+            [
+              _t('Try a short collection of essays or stories around a topic you are curious about.', 'جرّب مجموعة قصيرة من المقالات أو القصص حول موضوع يثير فضولك.', 'Essaie un recueil court d’essais ou de récits sur un sujet qui t’intrigue.', language),
+              _t('Explore a beginner-friendly introduction, then follow the questions it raises.', 'ابدأ بكتاب تمهيدي سهل، ثم تتبع الأسئلة التي يثيرها.', 'Commence par une introduction accessible, puis suis les questions qu’elle soulève.', language),
+              _t('Choose a book that connects two subjects you already enjoy.', 'اختر كتاباً يربط بين مجالين تستمتع بهما بالفعل.', 'Choisis un livre qui relie deux sujets que tu apprécies déjà.', language),
+              _t('Try a thought-provoking novel and note the choices you would make in the characters’ place.', 'جرّب رواية تثير التفكير، ولاحظ القرارات التي كنت ستتخذها مكان الشخصيات.', 'Essaie un roman stimulant et imagine les choix que tu ferais à la place des personnages.', language),
+            ],
+            [
+              _t('Follow one question across two different sources and compare their perspectives.', 'تتبع سؤالاً واحداً في مصدرين مختلفين وقارن بين وجهتي النظر.', 'Suis une question dans deux sources différentes et compare leurs points de vue.', language),
+              _t('Read a practical guide and test one idea from it in a small project.', 'اقرأ دليلاً عملياً وجرّب فكرة واحدة منه في مشروع صغير.', 'Lis un guide pratique et teste une de ses idées dans un petit projet.', language),
+              _t('Explore a biography to see how a person’s ideas changed over time.', 'استكشف سيرة ذاتية لترى كيف تطورت أفكار شخص ما مع الوقت.', 'Explore une biographie pour voir comment les idées d’une personne ont évolué.', language),
+              _t('Pick a book outside your usual genre and give it a few chapters.', 'اختر كتاباً خارج نوعك المعتاد وامنحه فرصة لبضعة فصول.', 'Choisis un livre hors de ton genre habituel et lis-en quelques chapitres.', language),
+            ],
+            [
+              _t('Write down three questions you hope a book will help you explore.', 'اكتب ثلاثة أسئلة تأمل أن يساعدك كتاب على استكشافها.', 'Note trois questions que tu aimerais explorer dans un livre.', language),
+              _t('Ask someone you trust for a recommendation, then compare it with your own interests.', 'اطلب ترشيحاً من شخص تثق به، ثم قارنه باهتماماتك.', 'Demande une recommandation à quelqu’un de confiance et compare-la à tes intérêts.', language),
+              _t('Read ten pages from a new subject and note one idea worth discussing.', 'اقرأ عشر صفحات في موضوع جديد وسجل فكرة تستحق النقاش.', 'Lis dix pages sur un nouveau sujet et note une idée à discuter.', language),
+              _t('Choose a story and imagine an alternative ending, then explain why.', 'اختر قصة وتخيل لها نهاية بديلة، ثم اشرح السبب.', 'Choisis une histoire, imagine une autre fin et explique pourquoi.', language),
+            ],
+          ]
+        : [
+            [
+              _t('Try a small creative session and save the result, even if it is only a first draft.', 'جرّب جلسة إبداع قصيرة واحتفظ بالنتيجة حتى لو كانت مسودة أولى.', 'Essaie une courte session créative et garde le résultat, même à l’état de brouillon.', language),
+              _t('Plan a relaxed outing around one place or activity you have not tried.', 'خطط لنزهة بسيطة حول مكان أو نشاط لم تجربه من قبل.', 'Prévois une sortie tranquille autour d’un lieu ou d’une activité inconnue.', language),
+              _t('Make a playlist for a mood, activity or story and share the idea with a friend.', 'أنشئ قائمة موسيقية لمزاج أو نشاط أو قصة وشارك فكرتها مع صديق.', 'Crée une playlist pour une humeur, une activité ou une histoire et partage-la.', language),
+              _t('Try a hands-on project using materials you already have.', 'جرّب مشروعاً عملياً باستخدام مواد متوفرة لديك.', 'Essaie un projet manuel avec les matériaux que tu as déjà.', language),
+            ],
+            [
+              _t('Give one new activity twenty minutes before deciding whether it is for you.', 'امنح نشاطاً جديداً عشرين دقيقة قبل أن تقرر إن كان يناسبك.', 'Consacre vingt minutes à une nouvelle activité avant de décider si elle te plaît.', language),
+              _t('Invite a friend to try a shared activity and compare what each of you enjoyed.', 'ادعُ صديقاً لتجربة نشاط مشترك وقارنا ما استمتع به كل منكما.', 'Invite un ami à essayer une activité et comparez ce que chacun a aimé.', language),
+              _t('Keep a short list of things you would like to learn or make.', 'احتفظ بقائمة قصيرة بأشياء تود تعلمها أو صنعها.', 'Garde une petite liste de choses que tu aimerais apprendre ou créer.', language),
+              _t('Turn a familiar routine into a small experiment by changing one detail.', 'حوّل عادة مألوفة إلى تجربة صغيرة بتغيير تفصيل واحد.', 'Transforme une habitude en petite expérience en changeant un détail.', language),
+            ],
+            [
+              _t('Choose one hobby to explore this week and make the first step very small.', 'اختر هواية واحدة لاستكشافها هذا الأسبوع واجعل الخطوة الأولى بسيطة جداً.', 'Choisis un loisir à explorer cette semaine et commence par une toute petite étape.', language),
+              _t('Collect three inspirations and combine them into something of your own.', 'اجمع ثلاثة مصادر إلهام وادمجها في شيء من ابتكارك.', 'Rassemble trois inspirations et combine-les pour créer quelque chose à toi.', language),
+              _t('Try the same activity in a new setting or with a different person.', 'جرّب النشاط نفسه في مكان جديد أو مع شخص مختلف.', 'Essaie la même activité dans un nouveau lieu ou avec une autre personne.', language),
+              _t('Share a small creation or discovery with someone who may enjoy it too.', 'شارك ابتكاراً أو اكتشافاً صغيراً مع شخص قد يستمتع به أيضاً.', 'Partage une petite création ou découverte avec quelqu’un qui pourrait l’aimer.', language),
+            ],
+          ];
+    return List<Widget>.generate(indices.length, (i) {
+      final index = indices[i] < widget.questions.length ? indices[i] : widget.questions.length - 1;
+      final question = localizedQuestion(widget.questions[index], language);
+      final answerIndex = index < widget.answers.length ? widget.answers[index].clamp(0, question.options.length - 1) : 0;
+      final selected = question.options[answerIndex];
+      return _insightTile(
+        icon: reading ? Icons.menu_book_rounded : Icons.auto_awesome_rounded,
+        title: titles[i],
+        body: '$selected. ${suggestions[i][answerIndex]}',
+      );
+    });
   }
 
   String _reportText(String language) {
