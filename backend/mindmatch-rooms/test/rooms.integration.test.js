@@ -89,17 +89,24 @@ describe("MINDMATCH realtime room integration", () => {
     const invalidOrderEvent = nextMessage(friendSocket, "protocol_error");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "invalid-order-1",
       questionIds: [...questionIds].reverse(),
       answers: friendAnswers,
     }));
-    expect((await invalidOrderEvent).code).toBe("invalid_answers");
+    const invalidOrder = await invalidOrderEvent;
+    expect(invalidOrder.code).toBe("invalid_answers");
+    expect(invalidOrder.requestId).toBe("invalid-order-1");
 
     const resultsEvent = nextMessage(friendSocket, "results_updated");
+    const answersAckEvent = nextMessage(friendSocket, "answers_ack");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "submission-1",
       questionIds,
       answers: friendAnswers,
     }));
+    const ack = await answersAckEvent;
+    expect(ack.requestId).toBe("submission-1");
     const results = await resultsEvent;
     const friend = results.snapshot.participants.find((person) => person.name === "Friend One");
     expect(friend.score).toBe(86);
@@ -109,10 +116,13 @@ describe("MINDMATCH realtime room integration", () => {
     const duplicateEvent = nextMessage(friendSocket, "protocol_error");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "submission-duplicate",
       questionIds,
       answers: friendAnswers,
     }));
-    expect((await duplicateEvent).code).toBe("duplicate_or_unknown_submission");
+    const duplicate = await duplicateEvent;
+    expect(duplicate.code).toBe("duplicate_or_unknown_submission");
+    expect(duplicate.requestId).toBe("submission-duplicate");
 
     friendSocket.close();
     hostSocket.close();
