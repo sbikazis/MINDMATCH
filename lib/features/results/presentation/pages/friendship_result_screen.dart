@@ -27,8 +27,10 @@ class FriendshipResultScreen extends StatefulWidget {
 class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
   bool _copied = false;
 
-  String _t(String en, String ar, String fr, String language) =>
-      language == 'ar' ? ar : language == 'fr' ? fr : en;
+  String _t(String en, String ar, String fr, [String? language]) {
+    final code = language ?? AppStrings.of(context).languageCode;
+    return code == 'ar' ? ar : code == 'fr' ? fr : en;
+  }
 
   String get _code => ChallengeCodec.encode(
         widget.answers,
