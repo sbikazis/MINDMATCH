@@ -23,7 +23,7 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
   QuizPack(id:'logic',titleKey:'packLogic',descriptionKey:'packLogicDesc',icon:'∑',questionIds:['l_sequence','l_deduction','l_math','l_order','l_letters','l_probability','l_machines']),
   QuizPack(id:'creative',titleKey:'packCreative',descriptionKey:'packCreativeDesc',icon:'✧',questionIds:['c_blank','c_constraint','c_block','c_collab','c_object','c_inspire','c_finish']),
-  QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['betrayal','firstmove','secret','loyalty','romance','island','choice']),
+  QuizPack(id:'friendship',titleKey:'packFriendship',descriptionKey:'packFriendshipDesc',icon:'🤝',questionIds:['df_meaning','df_identity','df_truth','df_privacy','df_loyalty','df_conflict','df_apology','df_boundary','df_support','df_moral','df_success','df_difference','df_future','df_legacy']),
   QuizPack(id:'deep',titleKey:'packDeep',descriptionKey:'packDeepDesc',icon:'🌙',questionIds:['mirror','rewind','memory2','future','fear','truth','secretwish']),
   QuizPack(id:'chaos',titleKey:'packChaos',descriptionKey:'packChaosDesc',icon:'⚡',questionIds:['mystery','plot','thoughts','midnight','power','risk','risk2']),
   QuizPack(id:'social',titleKey:'packSocial',descriptionKey:'packSocialDesc',icon:'🎭',questionIds:['socialbattery','jealousy','lead','argument','creative','weekend','time']),
