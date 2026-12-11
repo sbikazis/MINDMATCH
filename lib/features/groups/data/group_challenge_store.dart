@@ -175,10 +175,11 @@ class GroupChallengeStore {
       questionIds: List<String>.unmodifiable(questionIds),
       hostAnswers: List<int>.unmodifiable(hostAnswers),
     );
-    groups.value = List<LocalGroupChallenge>.unmodifiable(
+    final next = List<LocalGroupChallenge>.unmodifiable(
       [group, ...groups.value].take(50),
     );
-    await _persistQueued();
+    await _persistQueued(next);
+    groups.value = next;
     return group;
   }
 
@@ -236,39 +237,41 @@ class GroupChallengeStore {
         ),
       ]),
     );
-    final next = [...groups.value];
-    next[groupIndex] = updated;
-    groups.value = List<LocalGroupChallenge>.unmodifiable(next);
-    await _persistQueued();
+    final next = List<LocalGroupChallenge>.unmodifiable([
+      ...groups.value.take(groupIndex),
+      updated,
+      ...groups.value.skip(groupIndex + 1),
+    ]);
+    await _persistQueued(next);
+    groups.value = next;
     return updated;
   }
 
   Future<void> delete(String groupId) async {
     await load();
-    groups.value = List<LocalGroupChallenge>.unmodifiable(
+    final next = List<LocalGroupChallenge>.unmodifiable(
       groups.value.where((item) => item.id != groupId),
     );
-    await _persistQueued();
+    await _persistQueued(next);
+    groups.value = next;
   }
 
-  Future<void> _persistQueued() {
-    _writeQueue = _writeQueue.then((_) async {
-      try {
-        final file = await _file();
-        final temporary = File('${file.path}.tmp');
-        await temporary.writeAsString(
-          jsonEncode({
-            'version': 1,
-            'groups': groups.value.map((item) => item.toJson()).toList(),
-          }),
-          flush: true,
-        );
-        if (await file.exists()) await file.delete();
-        await temporary.rename(file.path);
-      } catch (_) {
-        // Local group storage is best-effort and must not interrupt play.
-      }
+  Future<void> _persistQueued(List<LocalGroupChallenge> snapshot) {
+    // Recover the queue after a failed write so later operations can still run.
+    final operation = _writeQueue.catchError((Object _) {}).then((_) async {
+      final file = await _file();
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(
+        jsonEncode({
+          'version': 1,
+          'groups': snapshot.map((item) => item.toJson()).toList(),
+        }),
+        flush: true,
+      );
+      // Do not delete the last good file before the replacement is ready.
+      await temporary.rename(file.path);
     });
-    return _writeQueue;
+    _writeQueue = operation;
+    return operation;
   }
 }
