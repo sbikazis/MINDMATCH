@@ -41,21 +41,22 @@ const quizPacks = <QuizPack>[
 /// A short, varied solo round drawn from the full catalogue.
 /// Supplying [seed] makes the selection repeatable for tests and previews.
 List<QuizQuestion> quickMixQuestions({int? seed}) {
-  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
-    ..shuffle(Random(seed));
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
   return shuffled.take(7).toList(growable: false);
 }
 
 /// A longer solo session with 28 distinct questions from the whole library.
 /// A seed can be supplied to make a round reproducible in tests.
 List<QuizQuestion> marathonQuestions({int? seed}) {
-  final shuffled = List<QuizQuestion>.of(mindMatchQuestions)
-    ..shuffle(Random(seed));
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
   return shuffled.take(28).toList(growable: false);
 }
 
 List<QuizQuestion> dailyQuestions(DateTime date) {
   final dayNumber = DateTime.utc(date.year, date.month, date.day).difference(DateTime.utc(2024, 1, 1)).inDays;
-  final start = (dayNumber * 11) % mindMatchQuestions.length;
-  return List<QuizQuestion>.generate(14, (index) => mindMatchQuestions[(start + index) % mindMatchQuestions.length], growable:false);
+  final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
+  final start = (dayNumber * 11) % available.length;
+  return List<QuizQuestion>.generate(14, (index) => available[(start + index) % available.length], growable: false);
 }
