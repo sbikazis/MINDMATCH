@@ -98,7 +98,7 @@ const _labTranslations = <String, Map<String, List<String>>>{
 
 LocalizedQuestion localizedPersonalityLabQuestion(QuizQuestion question, String languageCode) {
   final data = _labTranslations[question.id]?[languageCode];
-  if (data == null) return LocalizedQuestion(question.category,question.prompt,question.options);
+  if (data == null) return localizedQuestion(question, languageCode);
   return LocalizedQuestion(data[0],data[1],data.sublist(2));
 }
 
@@ -158,8 +158,9 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       dimensions: List.unmodifiable(dimensions),
     );
   }
-  if (answers.length != 7 || answers.any((answer) => answer < 0 || answer > 3)) {
-    throw ArgumentError('This assessment requires seven valid answers.');
+  final expectedAnswers = const {'hobbies', 'reading'}.contains(assessmentId) ? 14 : 7;
+  if (answers.length != expectedAnswers || answers.any((answer) => answer < 0 || answer > 3)) {
+    throw ArgumentError('This assessment requires $expectedAnswers valid answers.');
   }
   final score = answers.fold<int>(0,(sum,answer)=>sum+answer);
   if (assessmentId == 'thinking') {
@@ -191,6 +192,18 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       : score < 15
         ? const PersonalityAssessmentOutcome(titleKey:'labCreativeExplorer',descriptionKey:'labCreativeExplorerDesc')
         : const PersonalityAssessmentOutcome(titleKey:'labCreativeExperimenter',descriptionKey:'labCreativeExperimenterDesc');
+  }
+  if (assessmentId == 'hobbies') {
+    return const PersonalityAssessmentOutcome(
+      titleKey: 'labHobbyTitle',
+      descriptionKey: 'labHobbyDesc',
+    );
+  }
+  if (assessmentId == 'reading') {
+    return const PersonalityAssessmentOutcome(
+      titleKey: 'labReadingTitle',
+      descriptionKey: 'labReadingDesc',
+    );
   }
   throw ArgumentError.value(assessmentId,'assessmentId','Unknown Personality Lab assessment');
 }

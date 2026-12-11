@@ -30,6 +30,8 @@ class DiscoverScreen extends StatelessWidget {
     'creativity' => Icons.palette_outlined,
     'travel' => Icons.explore_rounded,
     'digital' => Icons.devices_rounded,
+    'hobbies' => Icons.palette_rounded,
+    'reading' => Icons.menu_book_rounded,
     _ => Icons.category_rounded,
   };
 
@@ -203,7 +205,7 @@ class DiscoverScreen extends StatelessWidget {
                       ),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(22),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional','friendship'}.contains(pack.id) ? pack.id : null))),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: pack.questions, assessmentId: const {'personality','thinking','emotional','friendship','hobbies','reading'}.contains(pack.id) ? pack.id : null))),
                         child: Padding(
                           padding: const EdgeInsets.all(15),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

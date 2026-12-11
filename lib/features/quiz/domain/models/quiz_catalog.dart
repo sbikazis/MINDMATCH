@@ -19,7 +19,7 @@ class QuizPack {
 
 const quizPacks = <QuizPack>[
   QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:['p_social1','p_social2','p_social3','p_social4','p_focus1','p_focus2','p_focus3','p_focus4','p_decide1','p_decide2','p_decide3','p_decide4','p_plan1','p_plan2','p_plan3','p_plan4']),
-  QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
+  QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown','read_genre','read_format','read_question','read_character','read_learn','read_reflect','read_habit']),
   QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
   QuizPack(id:'logic',titleKey:'packLogic',descriptionKey:'packLogicDesc',icon:'∑',questionIds:['l_sequence','l_deduction','l_math','l_order','l_letters','l_probability','l_machines']),
   QuizPack(id:'creative',titleKey:'packCreative',descriptionKey:'packCreativeDesc',icon:'✧',questionIds:['c_blank','c_constraint','c_block','c_collab','c_object','c_inspire','c_finish']),
@@ -36,6 +36,8 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'creativity',titleKey:'packCreativity',descriptionKey:'packCreativityDesc',icon:'🎨',questionIds:['createblank','createblock','createinspire','createcollab','createfailure','createformat','createlegacy']),
   QuizPack(id:'travel',titleKey:'packTravel',descriptionKey:'packTravelDesc',icon:'🧭',questionIds:['travelpace','travelbag','travelplan','travelcompanion','travelmemory','travelculture','travelreturn']),
   QuizPack(id:'digital',titleKey:'packDigital',descriptionKey:'packDigitalDesc',icon:'📱',questionIds:['digitalbreak','digitalshare','digitalprivacy','digitalcreate','digitalnoise','digitallearn','digitalfuture']),
+  QuizPack(id:'hobbies',titleKey:'packHobbies',descriptionKey:'packHobbiesDesc',icon:'🎨',questionIds:['playlist','gift','weekendplan','foodmood','roadtrip','createformat','gameworld','hobby_outdoors','hobby_learning','hobby_collect','hobby_weekend','hobby_create','hobby_group','hobby_motivation']),
+  QuizPack(id:'reading',titleKey:'packReading',descriptionKey:'packReadingDesc',icon:'📚',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
 ];
 
 /// A short, varied solo round drawn from the full catalogue.

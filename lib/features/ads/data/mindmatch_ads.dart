@@ -25,6 +25,8 @@ class MindMatchAds {
   bool _privacyOptionsRequired = false;
   int _completedRounds = 0;
   InterstitialAd? _interstitialAd;
+  Timer? _interstitialRetryTimer;
+  Timer? _rewardedRetryTimer;
   RewardedAd? _rewardedAd;
 
   final ValueNotifier<bool> privacyOptionsVisible = ValueNotifier(false);
@@ -133,16 +135,29 @@ class MindMatchAds {
     );
   }
 
+  void _scheduleInterstitialRetry() {
+    if (_interstitialRetryTimer?.isActive == true) return;
+    _interstitialRetryTimer = Timer(const Duration(seconds: 45), () {
+      _interstitialRetryTimer = null;
+      _loadInterstitial();
+    });
+  }
+
   void _loadInterstitial() {
     if (!_adsReady || _interstitialAd != null) return;
     InterstitialAd.load(
       adUnitId: interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitialAd = ad,
+        onAdLoaded: (ad) {
+          _interstitialRetryTimer?.cancel();
+          _interstitialRetryTimer = null;
+          _interstitialAd = ad;
+        },
         onAdFailedToLoad: (error) {
           debugPrint('MINDMATCH interstitial failed: $error');
           _interstitialAd = null;
+          _scheduleInterstitialRetry();
         },
       ),
     );
@@ -181,16 +196,29 @@ class MindMatchAds {
     );
   }
 
+  void _scheduleRewardedRetry() {
+    if (_rewardedRetryTimer?.isActive == true) return;
+    _rewardedRetryTimer = Timer(const Duration(seconds: 60), () {
+      _rewardedRetryTimer = null;
+      _loadRewarded();
+    });
+  }
+
   void _loadRewarded() {
     if (!_adsReady || _rewardedAd != null) return;
     RewardedAd.load(
       adUnitId: rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewardedAd = ad,
+        onAdLoaded: (ad) {
+          _rewardedRetryTimer?.cancel();
+          _rewardedRetryTimer = null;
+          _rewardedAd = ad;
+        },
         onAdFailedToLoad: (error) {
           debugPrint('MINDMATCH rewarded ad failed: $error');
           _rewardedAd = null;
+          _scheduleRewardedRetry();
         },
       ),
     );
@@ -234,6 +262,8 @@ class MindMatchAds {
   }
 
   void dispose() {
+    _interstitialRetryTimer?.cancel();
+    _rewardedRetryTimer?.cancel();
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
     privacyOptionsVisible.dispose();
@@ -373,25 +403,44 @@ class MindMatchNativeAd extends StatefulWidget {
 
 class _MindMatchNativeAdState extends State<MindMatchNativeAd> {
   NativeAd? _nativeAd;
+  Timer? _retryTimer;
   bool _loaded = false;
+  bool _loading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _prepareNativeAd();
+  void _scheduleRetry() {
+    if (!mounted || _retryTimer?.isActive == true) return;
+    _retryTimer = Timer(const Duration(seconds: 45), () {
+      _retryTimer = null;
+      if (mounted) _prepareNativeAd();
+    });
   }
 
   Future<void> _prepareNativeAd() async {
+    if (!mounted || _loading || _nativeAd != null) return;
+    _loading = true;
     await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
+    if (!mounted) {
+      _loading = false;
+      return;
+    }
     try {
       await MindMatchAds.instance.initialize();
     } catch (error, stackTrace) {
       debugPrint('MINDMATCH native ad initialization failed: $error');
       debugPrintStack(stackTrace: stackTrace);
+      _loading = false;
+      _scheduleRetry();
       return;
     }
-    if (!mounted || !MindMatchAds.instance.isReady) return;
+    if (!mounted) {
+      _loading = false;
+      return;
+    }
+    if (!MindMatchAds.instance.isReady) {
+      _loading = false;
+      _scheduleRetry();
+      return;
+    }
 
     final ad = NativeAd(
       adUnitId: MindMatchAds.instance.nativeAdUnitId,
@@ -402,23 +451,50 @@ class _MindMatchNativeAdState extends State<MindMatchNativeAd> {
       ),
       listener: NativeAdListener(
         onAdLoaded: (ad) {
-          if (mounted) setState(() => _loaded = true);
+          _retryTimer?.cancel();
+          _retryTimer = null;
+          if (mounted) {
+            setState(() {
+              _loaded = true;
+              _loading = false;
+            });
+          }
         },
         onAdFailedToLoad: (ad, error) {
+          debugPrint('MINDMATCH native ad failed: $error');
           ad.dispose();
-          if (mounted) setState(() {
-            _nativeAd = null;
-            _loaded = false;
-          });
+          if (mounted) {
+            setState(() {
+              _nativeAd = null;
+              _loaded = false;
+              _loading = false;
+            });
+            _scheduleRetry();
+          }
         },
       ),
     );
     _nativeAd = ad;
-    await ad.load();
+    try {
+      await ad.load();
+    } catch (error, stackTrace) {
+      debugPrint('MINDMATCH native ad load threw: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      ad.dispose();
+      if (mounted) {
+        setState(() {
+          _nativeAd = null;
+          _loaded = false;
+          _loading = false;
+        });
+        _scheduleRetry();
+      }
+    }
   }
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _nativeAd?.dispose();
     super.dispose();
   }
