@@ -76,11 +76,11 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
     final language = AppStrings.of(context).languageCode;
     final total = widget.answers.length;
     final message = _t(
-      'MINDMATCH — Deep Friendship\n$ _matches of $total answers aligned.\nWe explored values, honesty, boundaries, conflict repair and future outlook. Differences are conversation starters, not a verdict on the friendship.',
+      'MINDMATCH — Deep Friendship\n${_matches} of $total answers aligned.\nWe explored values, honesty, boundaries, conflict repair and future outlook. Differences are conversation starters, not a verdict on the friendship.',
       'MINDMATCH — الصداقة العميقة\nتطابقت اختياراتنا في $_matches من أصل $total سؤالاً.\nتأملنا القيم والصدق والحدود وإصلاح الخلافات والرؤية المستقبلية. الاختلافات بداية لحوار، وليست حكماً على الصداقة.',
       'MINDMATCH — Amitié profonde\n$_matches réponses sur $total étaient identiques.\nNous avons exploré les valeurs, l’honnêteté, les limites, la réparation des conflits et la vision de l’avenir. Les différences ouvrent le dialogue, elles ne jugent pas l’amitié.',
       language,
-    ).replaceAll('$ _matches', '$_matches');
+    );
     await Share.share(message, subject: 'MINDMATCH · Deep Friendship');
   }
 
