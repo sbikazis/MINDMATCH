@@ -218,7 +218,13 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       final detail = _dimension(dimension, language);
       return '${detail['title']}: ${dimension.preferredCode} — ${dimension.preferredPercent}%';
     }).join('\n');
-    return 'MINDMATCH — ${_t('My pattern', 'نمط اختياراتي', 'Mon profil', language)}\n$code\n\n$lines\n\n${_t('For self-reflection and entertainment only; not a validated psychological assessment.', 'للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
+    final title = code.isNotEmpty
+        ? _t('My pattern', 'نمط اختياراتي', 'Mon profil', language)
+        : AppStrings.of(context).t(outcome.titleKey);
+    final description = code.isNotEmpty
+        ? lines
+        : AppStrings.of(context).t(outcome.descriptionKey);
+    return 'MINDMATCH — $title\n$code\n$description\n\n${_t('Based on ${widget.answers.length} answers. For self-reflection and entertainment only; not a validated psychological assessment.', 'مبني على ${widget.answers.length} إجابة. للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Basé sur ${widget.answers.length} réponses. Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
   }
 
   Future<void> _share() async {
