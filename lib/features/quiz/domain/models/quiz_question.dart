@@ -34,6 +34,10 @@ const bonusMindMatchQuestions = <QuizQuestion>[
   QuizQuestion(id:'traveldetour',category:'TRAVEL',prompt:'You discover an interesting street while exploring a new place. You…',options:['Follow it and see where it leads','Save the location for later','Ask someone local about it','Invite your travel companion to choose']),
   QuizQuestion(id:'digitalbalance',category:'DIGITAL LIFE',prompt:'What helps you keep a healthy relationship with your phone?',options:['Keeping notifications intentional','Having screen-free moments','Following content that inspires me','Using tools that save time']),
 
+
+];
+
+const deepFriendshipQuestions = <QuizQuestion>[
   QuizQuestion(id:'df_meaning',category:'MEANING & VALUES',prompt:'When life feels uncertain, what helps you decide what matters most?',options:['The values I want to live by','The people I care about','A purpose I am working toward','Staying curious until the path becomes clearer']),
   QuizQuestion(id:'df_identity',category:'MEANING & VALUES',prompt:'Which idea about personal growth feels closest to you?',options:['People can deeply change through choices','People mostly discover who they already are','Experiences reshape us in unexpected ways','Growth means learning to accept ourselves']),
   QuizQuestion(id:'df_truth',category:'HONESTY & TRUST',prompt:'A close friend asks for your honest view, but the truth may disappoint them. What matters most?',options:['Be fully honest, with care','Choose the right moment and wording','Ask what kind of honesty they need','Start with understanding how they feel']),
@@ -82,6 +86,7 @@ const mindMatchQuestions = <QuizQuestion>[
   ...expandedMindMatchQuestions,
   ...nextWaveMindMatchQuestions,
   ...bonusMindMatchQuestions,
+  ...deepFriendshipQuestions,
 ];
 
 const _translations = <String, Map<String, List<String>>>{
