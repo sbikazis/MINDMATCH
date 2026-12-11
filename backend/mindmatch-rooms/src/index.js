@@ -353,12 +353,14 @@ export class MindMatchRoom extends DurableObject {
           /^[A-Za-z0-9_-]{1,64}$/.test(message.requestId)
           ? message.requestId
           : null;
+        const hasRequestId = message.requestId !== undefined && message.requestId !== null;
         const rejectSubmission = (code) => this.send(socket, {
           type: "protocol_error",
           code,
           ...(requestId ? { requestId } : {}),
         });
-        if (!requestId) {
+        // Older installed app versions do not send request IDs; keep their protocol compatible.
+        if (hasRequestId && !requestId) {
           rejectSubmission("invalid_request_id");
           return;
         }
@@ -389,7 +391,7 @@ export class MindMatchRoom extends DurableObject {
           JSON.stringify(message.answers), score, participant.participantId
         );
         // Acknowledge only after the Durable Object storage write succeeds.
-        this.send(socket, { type: "answers_ack", requestId });
+        if (requestId) this.send(socket, { type: "answers_ack", requestId });
         const snapshot = this.snapshot();
         this.broadcast({
           type: "answer_progress",
