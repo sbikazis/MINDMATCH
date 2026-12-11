@@ -5,9 +5,9 @@ import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.da
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
 void main() {
-  test('question library contains 110 uniquely identified questions', () {
-    expect(mindMatchQuestions, hasLength(110));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
+  test('question library contains 124 uniquely identified questions', () {
+    expect(mindMatchQuestions, hasLength(124));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
   });
 
   test('each themed pack resolves to valid questions', () {
@@ -34,16 +34,17 @@ void main() {
   test('hobby and reading discovery packs resolve to seven unique questions', () {
     for (final id in ['hobbies', 'reading']) {
       final pack = quizPacks.firstWhere((item) => item.id == id);
-      expect(pack.questions, hasLength(7));
-      expect(pack.questions.map((question) => question.id).toSet(), hasLength(7));
+      expect(pack.questions, hasLength(14));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(14));
       expect(pack.questions.every((question) =>
         mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
     final hobby = quizPacks.firstWhere((item) => item.id == 'hobbies');
     expect(hobby.questions.map((question) => question.id),
-      containsAll(['playlist', 'gift', 'weekendplan', 'foodmood', 'roadtrip', 'createformat', 'gameworld']));
+      containsAll(['playlist', 'gift', 'weekendplan', 'foodmood', 'roadtrip', 'createformat', 'gameworld', 'hobby_outdoors', 'hobby_learning', 'hobby_collect', 'hobby_weekend', 'hobby_create', 'hobby_group', 'hobby_motivation']));
     final reading = quizPacks.firstWhere((item) => item.id == 'reading');
-    expect(reading.questions.every((question) => question.id.startsWith('t_')), isTrue);
+    expect(reading.questions.take(7).every((question) => question.id.startsWith('t_')), isTrue);
+    expect(reading.questions.skip(7).every((question) => question.id.startsWith('read_')), isTrue);
     for (final question in reading.questions) {
       expect(localizedPersonalityLabQuestion(question, 'ar').prompt, isNot(question.prompt));
       expect(localizedPersonalityLabQuestion(question, 'fr').prompt, isNot(question.prompt));
@@ -52,7 +53,7 @@ void main() {
 
   test('hobby and reading assessments return reflective result profiles', () {
     for (final id in ['hobbies', 'reading']) {
-      final result = assessPersonalityLab(id, [0, 1, 2, 3, 0, 1, 2]);
+      final result = assessPersonalityLab(id, List<int>.generate(14, (index) => index % 4));
       expect(result.titleKey, id == 'hobbies' ? 'labHobbyTitle' : 'labReadingTitle');
       expect(result.descriptionKey, id == 'hobbies' ? 'labHobbyDesc' : 'labReadingDesc');
     }
@@ -74,7 +75,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(135));
+    expect(packedIds, hasLength(149));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
