@@ -44,6 +44,10 @@ void main() {
       containsAll(['playlist', 'gift', 'weekendplan', 'foodmood', 'roadtrip', 'createformat', 'gameworld']));
     final reading = quizPacks.firstWhere((item) => item.id == 'reading');
     expect(reading.questions.every((question) => question.id.startsWith('t_')), isTrue);
+    for (final question in reading.questions) {
+      expect(localizedPersonalityLabQuestion(question, 'ar').prompt, isNot(question.prompt));
+      expect(localizedPersonalityLabQuestion(question, 'fr').prompt, isNot(question.prompt));
+    }
   });
 
   test('hobby and reading assessments return reflective result profiles', () {
