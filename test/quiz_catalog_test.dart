@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
 void main() {
   test('question library contains 110 uniquely identified questions', () {
@@ -51,6 +52,26 @@ void main() {
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
     expect(bonusIds, hasLength(12));
     expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
+  });
+
+  test('deep friendship pack is localized and round-trips through friend challenge codes', () {
+    final pack = quizPacks.firstWhere((item) => item.id == 'friendship');
+    expect(pack.questions, hasLength(14));
+    expect(pack.questions.every((question) => question.id.startsWith('df_')), isTrue);
+    expect(pack.questions.map((question) => question.id).toSet(), hasLength(14));
+    for (final question in pack.questions) {
+      expect(localizedQuestion(question, 'ar').prompt, isNot(question.prompt));
+      expect(localizedQuestion(question, 'fr').prompt, isNot(question.prompt));
+    }
+
+    final answers = List<int>.generate(pack.questions.length, (index) => index % 4);
+    final code = ChallengeCodec.encode(
+      answers,
+      questionIds: pack.questions.map((question) => question.id).toList(),
+    );
+    final decoded = ChallengeCodec.decode(code, expectedQuestions: 14);
+    expect(decoded.answers, answers);
+    expect(decoded.questionIds, pack.questions.map((question) => question.id).toList());
   });
 
   test('daily challenge is stable for a date and contains fourteen unique questions', () {
