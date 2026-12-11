@@ -98,7 +98,7 @@ const _labTranslations = <String, Map<String, List<String>>>{
 
 LocalizedQuestion localizedPersonalityLabQuestion(QuizQuestion question, String languageCode) {
   final data = _labTranslations[question.id]?[languageCode];
-  if (data == null) return LocalizedQuestion(question.category,question.prompt,question.options);
+  if (data == null) return localizedQuestion(question, languageCode);
   return LocalizedQuestion(data[0],data[1],data.sublist(2));
 }
 
