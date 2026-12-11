@@ -48,7 +48,7 @@ void main() {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
     expect(packedIds, hasLength(135));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
     expect(bonusIds, hasLength(12));
     expect(bonusIds, containsAll(bonusMindMatchQuestions.map((question) => question.id)));
