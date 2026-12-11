@@ -514,27 +514,48 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
   );
 
   Widget _insightTile({required IconData icon, required String title, required String body}) =>
-      Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: mindSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: mindBorder),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: mindPurple.withOpacity(.16), borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, color: mindGold, size: 18),
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 12 * (1 - value)),
+            child: child,
           ),
-          const SizedBox(width: 11),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 4),
-            Text(body, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
-          ])),
-        ]),
+        ),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: mindSurface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: mindBorder),
+            boxShadow: [BoxShadow(color: mindPurple.withOpacity(.07), blurRadius: 16, offset: const Offset(0, 6))],
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [mindPurple.withOpacity(.28), mindLilac.withOpacity(.09)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: mindLilac.withOpacity(.2)),
+              ),
+              child: Icon(icon, color: mindGold, size: 19),
+            ),
+            const SizedBox(width: 11),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 5),
+              Text(body, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.55)),
+            ])),
+          ]),
+        ),
       );
 }
