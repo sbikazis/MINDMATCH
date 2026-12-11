@@ -26,6 +26,7 @@ class MindMatchAds {
   int _completedRounds = 0;
   InterstitialAd? _interstitialAd;
   Timer? _interstitialRetryTimer;
+  Timer? _rewardedRetryTimer;
   RewardedAd? _rewardedAd;
 
   final ValueNotifier<bool> privacyOptionsVisible = ValueNotifier(false);
@@ -195,16 +196,29 @@ class MindMatchAds {
     );
   }
 
+  void _scheduleRewardedRetry() {
+    if (_rewardedRetryTimer?.isActive == true) return;
+    _rewardedRetryTimer = Timer(const Duration(seconds: 60), () {
+      _rewardedRetryTimer = null;
+      _loadRewarded();
+    });
+  }
+
   void _loadRewarded() {
     if (!_adsReady || _rewardedAd != null) return;
     RewardedAd.load(
       adUnitId: rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewardedAd = ad,
+        onAdLoaded: (ad) {
+          _rewardedRetryTimer?.cancel();
+          _rewardedRetryTimer = null;
+          _rewardedAd = ad;
+        },
         onAdFailedToLoad: (error) {
           debugPrint('MINDMATCH rewarded ad failed: $error');
           _rewardedAd = null;
+          _scheduleRewardedRetry();
         },
       ),
     );
@@ -249,6 +263,7 @@ class MindMatchAds {
 
   void dispose() {
     _interstitialRetryTimer?.cancel();
+    _rewardedRetryTimer?.cancel();
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
     privacyOptionsVisible.dispose();
