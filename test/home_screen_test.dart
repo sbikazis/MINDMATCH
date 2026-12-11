@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 
 void main() {
-  testWidgets('home presents a clear quick-start and daily challenge', (tester) async {
+  testWidgets('home hero starts the full fourteen-question friendship match', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
 
     expect(find.text('MINDMATCH'), findsOneWidget);
@@ -13,6 +13,6 @@ void main() {
     await tester.tap(find.text('START YOUR MINDMATCH'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 7'), findsOneWidget);
+    expect(find.text('1 / 14'), findsOneWidget);
   });
 }
