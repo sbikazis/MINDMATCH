@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 
-final ValueNotifier<Locale> mindLocale = ValueNotifier(const Locale('en'));
+final ValueNotifier<Locale> mindLocale = ValueNotifier(const Locale('ar'));
 
 void setMindLocale(Locale locale) {
   if (!const {'en', 'ar', 'fr'}.contains(locale.languageCode)) return;

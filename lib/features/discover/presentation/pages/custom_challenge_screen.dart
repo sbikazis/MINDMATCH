@@ -45,6 +45,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
+    final isArabic = s.languageCode == 'ar';
     final selectedPacks = quizPacks
         .where((pack) => _selected.contains(pack.id))
         .toList(growable: false);
@@ -53,7 +54,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
       appBar: AppBar(
         title: Text(
           s.t('customChallengeTitle'),
-          style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900),
         ),
       ),
       body: SafeArea(
@@ -63,7 +64,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
                 children: [
-                  Text(s.t('customChallengeBody'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+                  Text(s.t('customChallengeBody'), style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.55)),
                   const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(15),
@@ -79,7 +80,7 @@ class _CustomChallengeScreenState extends State<CustomChallengeScreen> {
                         Expanded(
                           child: Text(
                             s.t('customChallengeRule'),
-                            style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.4),
+                            style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5),
                           ),
                         ),
                         Text('${_questionCount}', style: const TextStyle(color: mindGold, fontSize: 22, fontWeight: FontWeight.w900)),

@@ -250,7 +250,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       builder: (_) => QuizScreen(
         questions: questions,
         onLiveAnswersSubmitted: (answers) async {
-          _session?.submitAnswers(answers);
+          await _session?.submitAnswers(answers);
         },
       ),
     ));
@@ -277,22 +277,35 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   }
 
   Future<void> _attemptAutoReconnect(LiveRoomCredentials credentials) async {
-    if (!mounted || _autoReconnectRunning || !identical(_credentials, credentials)) return;
+    if (!mounted ||
+        _autoReconnectRunning ||
+        _credentials?.token != credentials.token ||
+        _credentials?.roomCode != credentials.roomCode) {
+      return;
+    }
     _autoReconnectRunning = true;
     _autoReconnectAttempt++;
     try {
-      final session = await LiveRoomClient.connect(credentials);
-      if (!mounted || !identical(_credentials, credentials) ||
-          _snapshot?.status == 'closed' || _snapshot?.status == 'expired') {
+      final currentCredentials = _credentials!;
+      final session = await LiveRoomClient.connect(currentCredentials);
+      if (!mounted ||
+          _credentials?.token != credentials.token ||
+          _credentials?.roomCode != credentials.roomCode ||
+          _snapshot?.status == 'closed' ||
+          _snapshot?.status == 'expired') {
         await session.dispose();
         return;
       }
       final old = _session;
-      _attach(credentials, session);
+      _attach(_credentials ?? currentCredentials, session);
       if (old != null) await old.dispose();
       if (mounted) setState(() => _notice = AppStrings.of(context).t('liveRoomConnectionRestored'));
     } catch (error) {
-      if (!mounted || !identical(_credentials, credentials)) return;
+      if (!mounted ||
+          _credentials?.token != credentials.token ||
+          _credentials?.roomCode != credentials.roomCode) {
+        return;
+      }
       if (error is LiveRoomException && const [401, 404, 410].contains(error.statusCode)) {
         _autoReconnectTimer?.cancel();
         await LiveRoomCredentialStore.clear();
@@ -376,7 +389,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   Future<void> _shareCode() async {
     final code = _credentials?.roomCode;
     if (code == null) return;
-    await Share.share('Join my MINDMATCH live room. Enter this code in the app:\n\n$code');
+    final language = AppStrings.of(context).languageCode;
+    final message = language == 'ar'
+        ? 'انضم إلى غرفتي المباشرة في MINDMATCH. أدخل هذا الرمز داخل التطبيق:\n\n$code'
+        : language == 'fr'
+            ? 'Rejoins mon salon MINDMATCH en direct. Saisis ce code dans l’application :\n\n$code'
+            : 'Join my MINDMATCH live room. Enter this code in the app:\n\n$code';
+    await Share.share(message);
   }
 
   Future<void> _startRoom() async {
@@ -409,13 +428,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final isArabic = strings.languageCode == 'ar';
     final credentials = _credentials;
     final snapshot = _snapshot;
     final isHost = credentials?.isHost == true;
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.t('liveRoomTitle'),
-            style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+            style: TextStyle(fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
       ),
       body: SafeArea(
         child: ListView(
@@ -425,7 +445,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
               _panel(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(strings.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+                  Text(strings.t('liveRoomIntro'), style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.55)),
                   if (_canHost) ...[
                     const SizedBox(height: 18),
                     SizedBox(
@@ -439,7 +459,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     ),
                   ],
                   const SizedBox(height: 20),
-                  Text(strings.t('liveRoomJoin'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                  Text(strings.t('liveRoomJoin'), style: TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _codeController,
@@ -471,7 +491,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(isHost ? strings.t('liveRoomHostLabel') : strings.t('liveRoomFriendLabel'),
-                      style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 1.4, fontWeight: FontWeight.w900)),
+                      style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 10),
                   Center(child: SelectableText(
                     credentials.roomCode,
@@ -492,7 +512,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Expanded(child: Text(strings.t('liveRoomParticipants'), style: const TextStyle(color: mindLilac, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w900))),
+                    Expanded(child: Text(strings.t('liveRoomParticipants'), style: TextStyle(color: mindLilac, fontSize: 11, letterSpacing: isArabic ? 0 : .8, fontWeight: FontWeight.w900))),
                     Text('${snapshot?.participants.length ?? 0}', style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900)),
                   ]),
                   const SizedBox(height: 12),
@@ -507,7 +527,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                           Text('${person.score}%', style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900))
                         else
                           Text(person.role == 'host' ? strings.t('liveRoomHost') : strings.t('liveRoomWaiting'),
-                              style: const TextStyle(color: mindMuted, fontSize: 9)),
+                              style: const TextStyle(color: mindMuted, fontSize: 10)),
                       ]),
                     ),
                   if (snapshot?.status == 'waiting' && isHost) ...[

@@ -76,12 +76,13 @@ class _QuizScreenState extends State<QuizScreen>{
   @override
   Widget build(BuildContext context){
     final s=AppStrings.of(context);
+    final isArabic = s.languageCode == 'ar';
     final question=_questions[_current];
     final localized=widget.assessmentId != null ? localizedPersonalityLabQuestion(question,s.languageCode) : localizedQuestion(question,s.languageCode);
     final selected=_answers.length>_current?_answers[_current]:-1;
     final progress=(_current+1)/_questions.length;
     return Scaffold(
-      appBar:AppBar(leading:IconButton(icon:const Icon(Icons.close_rounded),onPressed:()=>Navigator.of(context).pop()),title:Text(s.t('mindLab'),style:const TextStyle(fontSize:11,letterSpacing:2,fontWeight:FontWeight.w900)),actions:[Padding(padding:const EdgeInsetsDirectional.only(end:21),child:Center(child:Text('${_current+1} / ${_questions.length}',style:const TextStyle(color:mindLilac,fontSize:12,fontWeight:FontWeight.w900))))]),
+      appBar:AppBar(leading:IconButton(icon:const Icon(Icons.close_rounded),onPressed:()=>Navigator.of(context).pop()),title:Text(s.t('mindLab'),style:TextStyle(fontSize:12,letterSpacing:isArabic?0:1.5,fontWeight:FontWeight.w900)),actions:[Padding(padding:const EdgeInsetsDirectional.only(end:21),child:Center(child:Text('${_current+1} / ${_questions.length}',style:const TextStyle(color:mindLilac,fontSize:12,fontWeight:FontWeight.w900))))]),
       body:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(22,14,22,22),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Row(children:[Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(20),child:TweenAnimationBuilder<double>(tween:Tween(begin:0,end:progress),duration:const Duration(milliseconds:420),curve:Curves.easeOutCubic,builder:(_,value,__)=>LinearProgressIndicator(value:value,minHeight:7,backgroundColor:mindSurfaceRaised,color:mindPurple)))),const SizedBox(width:12),Text('${(progress*100).round()}%',style:const TextStyle(color:mindMuted,fontSize:10,fontWeight:FontWeight.w800))]),
         const SizedBox(height:31),
@@ -100,11 +101,11 @@ class _QuizScreenState extends State<QuizScreen>{
             key: ValueKey('question-${question.id}'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:const TextStyle(color:mindLilac,fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2))),
+              Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:7),decoration:BoxDecoration(color:const Color(0xFF30234B),borderRadius:BorderRadius.circular(30),border:Border.all(color:const Color(0xFF574477))),child:Text(localized.category,style:TextStyle(color:mindLilac,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:.8))),
               const SizedBox(height:17),
-              Text(localized.prompt,style:const TextStyle(fontSize:27,height:1.2,fontWeight:FontWeight.w900,letterSpacing:-.5)),
+              Text(localized.prompt,style:TextStyle(fontSize:27,height:1.3,fontWeight:FontWeight.w900,letterSpacing:isArabic?0:-.5)),
               const SizedBox(height:9),
-              Text(s.t('firstInstinct'),style:const TextStyle(color:mindMuted,fontSize:12,height:1.45)),
+              Text(s.t('firstInstinct'),style:const TextStyle(color:mindMuted,fontSize:13,height:1.5)),
             ],
           ),
         ),
@@ -172,8 +173,8 @@ class _QuizScreenState extends State<QuizScreen>{
                         Expanded(child: Text(
                           localized.options[index],
                           style: TextStyle(
-                            fontSize: 13,
-                            height: 1.35,
+                            fontSize: 14,
+                            height: 1.45,
                             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                             color: isSelected ? Colors.white : const Color(0xFFD4CDDF),
                           ),
@@ -192,7 +193,7 @@ class _QuizScreenState extends State<QuizScreen>{
             ),
           ),
         ),
-        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:const TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:.6)),const SizedBox(width:8),const Icon(Icons.arrow_forward_rounded,size:17)]))),
+        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:12,letterSpacing:isArabic?0:.4)),const SizedBox(width:8),Icon(isArabic?Icons.arrow_back_rounded:Icons.arrow_forward_rounded,size:17)]))),
       ]))),
     );
   }

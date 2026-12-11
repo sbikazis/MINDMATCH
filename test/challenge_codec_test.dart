@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
@@ -23,14 +25,45 @@ void main() {
     });
 
     test('rejects an incomplete answer set', () {
-      final code = ChallengeCodec.encode([0, 1, 2]);
+      final payload = jsonEncode({'v': 1, 'a': [0, 1, 2]});
+      final code = 'MM1-${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
       expect(() => ChallengeCodec.decode(code), throwsA(isA<FormatException>()));
     });
 
     test('rejects an answer outside the supported option range', () {
-      final answers = List<int>.generate(28, (index) => index % 4)..[27] = 4;
-      final code = ChallengeCodec.encode(answers);
+      final payload = jsonEncode({'v': 1, 'a': [0, 1, 2, 3, 0, 1, 4]});
+      final code = 'MM1-${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
       expect(() => ChallengeCodec.decode(code), throwsA(isA<FormatException>()));
+    });
+
+    test('rejects duplicate question IDs in encoded and decoded challenges', () {
+      expect(
+        () => ChallengeCodec.encode(
+          [0, 1, 2, 3, 0, 1, 2],
+          questionIds: ['same', 'same', 'q3', 'q4', 'q5', 'q6', 'q7'],
+        ),
+        throwsArgumentError,
+      );
+      final payload = jsonEncode({
+        'v': 1,
+        'a': [0, 1, 2, 3, 0, 1, 2],
+        'q': ['same', 'same', 'q3', 'q4', 'q5', 'q6', 'q7'],
+      });
+      final code = 'MM1-${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
+      expect(() => ChallengeCodec.decode(code), throwsA(isA<FormatException>()));
+    });
+
+    test('rejects oversized and malformed code input', () {
+      expect(
+        () => ChallengeCodec.decode('MM1-' + List<String>.filled(8200, 'A').join()),
+        throwsA(isA<FormatException>()),
+      );
+      expect(() => ChallengeCodec.decode('MM1-%%%'), throwsA(isA<FormatException>()));
+    });
+
+    test('encode rejects malformed answer lengths and values', () {
+      expect(() => ChallengeCodec.encode([0, 1, 2]), throwsArgumentError);
+      expect(() => ChallengeCodec.encode([0, 1, 2, 3, 0, 1, 4]), throwsArgumentError);
     });
   });
 

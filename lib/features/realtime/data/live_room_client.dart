@@ -341,11 +341,44 @@ class LiveRoomClient {
 
 class LiveRoomSession {
   LiveRoomSession(this.credentials, this._socket)
-      : events = _socketStream(_socket);
+      : events = _socketStream(_socket) {
+    _ackSubscription = events.listen(
+      _handleProtocolEvent,
+      onError: (Object error) => _failPendingSubmissions(
+        const LiveRoomException('The live connection failed before your answers were confirmed.'),
+      ),
+      onDone: () => _failPendingSubmissions(
+        const LiveRoomException('The live connection closed before your answers were confirmed.'),
+      ),
+    );
+  }
 
   final LiveRoomCredentials credentials;
   WebSocket _socket;
   Stream<Map<String, dynamic>> events;
+  late final StreamSubscription<Map<String, dynamic>> _ackSubscription;
+  final Map<String, Completer<void>> _pendingSubmissions = {};
+  int _requestSequence = 0;
+
+  void _failPendingSubmissions(Object error) {
+    for (final completer in _pendingSubmissions.values) {
+      if (!completer.isCompleted) completer.completeError(error);
+    }
+  }
+
+  void _handleProtocolEvent(Map<String, dynamic> message) {
+    final requestId = message['requestId'];
+    if (requestId is! String) return;
+    final completer = _pendingSubmissions[requestId];
+    if (completer == null || completer.isCompleted) return;
+    if (message['type'] == 'answers_ack') {
+      completer.complete();
+    } else if (message['type'] == 'protocol_error') {
+      completer.completeError(
+        LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
+      );
+    }
+  }
 
   static Stream<Map<String, dynamic>> _socketStream(WebSocket socket) =>
       socket
@@ -359,11 +392,27 @@ class LiveRoomSession {
 
   void startRoom() => _send({'type': 'start_room'});
 
-  void submitAnswers(List<int> answers) => _send({
+  Future<void> submitAnswers(List<int> answers) async {
+    final requestId =
+        '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+    final completer = Completer<void>();
+    _pendingSubmissions[requestId] = completer;
+    try {
+      _send({
         'type': 'submit_answers',
+        'requestId': requestId,
         'questionIds': credentials.snapshot.questionIds,
         'answers': answers,
       });
+      await completer.future.timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const LiveRoomException(
+        'The server did not confirm that your answers were saved. Reconnect and check the room before submitting again.',
+      );
+    } finally {
+      _pendingSubmissions.remove(requestId);
+    }
+  }
 
   void closeRoom() => _send({'type': 'close_room'});
 
@@ -377,6 +426,11 @@ class LiveRoomSession {
   }
 
   Future<void> dispose() async {
+    await _ackSubscription.cancel();
+    _failPendingSubmissions(
+      const LiveRoomException('The live connection closed before your answers were confirmed.'),
+    );
+    _pendingSubmissions.clear();
     await _socket.close();
   }
 }

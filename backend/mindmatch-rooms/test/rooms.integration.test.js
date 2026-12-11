@@ -89,17 +89,24 @@ describe("MINDMATCH realtime room integration", () => {
     const invalidOrderEvent = nextMessage(friendSocket, "protocol_error");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "invalid-order-1",
       questionIds: [...questionIds].reverse(),
       answers: friendAnswers,
     }));
-    expect((await invalidOrderEvent).code).toBe("invalid_answers");
+    const invalidOrder = await invalidOrderEvent;
+    expect(invalidOrder.code).toBe("invalid_answers");
+    expect(invalidOrder.requestId).toBe("invalid-order-1");
 
     const resultsEvent = nextMessage(friendSocket, "results_updated");
+    const answersAckEvent = nextMessage(friendSocket, "answers_ack");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "submission-1",
       questionIds,
       answers: friendAnswers,
     }));
+    const ack = await answersAckEvent;
+    expect(ack.requestId).toBe("submission-1");
     const results = await resultsEvent;
     const friend = results.snapshot.participants.find((person) => person.name === "Friend One");
     expect(friend.score).toBe(86);
@@ -109,11 +116,46 @@ describe("MINDMATCH realtime room integration", () => {
     const duplicateEvent = nextMessage(friendSocket, "protocol_error");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "submission-duplicate",
       questionIds,
       answers: friendAnswers,
     }));
-    expect((await duplicateEvent).code).toBe("duplicate_or_unknown_submission");
+    const duplicate = await duplicateEvent;
+    expect(duplicate.code).toBe("duplicate_or_unknown_submission");
+    expect(duplicate.requestId).toBe("submission-duplicate");
 
+    friendSocket.close();
+    hostSocket.close();
+  });
+
+  it("keeps accepting answer submissions from older app versions without request IDs", async () => {
+    const created = await createRoom();
+    const joinedResponse = await exports.default.fetch(
+      `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Legacy Friend" }),
+      },
+    );
+    expect(joinedResponse.status).toBe(201);
+    const joined = await joinedResponse.json();
+    const hostSocket = await openSocket(created.roomCode, created.hostToken);
+    const friendSocket = await openSocket(created.roomCode, joined.participantToken);
+    const started = nextMessage(friendSocket, "room_started");
+    hostSocket.send(JSON.stringify({ type: "start_room" }));
+    expect((await started).snapshot.status).toBe("active");
+
+    const results = nextMessage(friendSocket, "results_updated");
+    friendSocket.send(JSON.stringify({
+      type: "submit_answers",
+      questionIds,
+      answers: friendAnswers,
+    }));
+    const snapshot = (await results).snapshot;
+    const friend = snapshot.participants.find((person) => person.id === joined.participantId);
+    expect(friend.hasSubmitted).toBe(true);
+    expect(friend.score).toBe(86);
     friendSocket.close();
     hostSocket.close();
   });
@@ -202,11 +244,14 @@ describe("MINDMATCH realtime room integration", () => {
     expect((await started).snapshot.status).toBe("active");
 
     const results = nextMessage(participantSocket, "results_updated");
+    const answerAck = nextMessage(participantSocket, "answers_ack");
     participantSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "eviction-submission-1",
       questionIds,
       answers: friendAnswers,
     }));
+    expect((await answerAck).requestId).toBe("eviction-submission-1");
     const snapshot = (await results).snapshot;
     const participant = snapshot.participants.find((person) => person.id === joined.participantId);
     expect(participant).toBeDefined();

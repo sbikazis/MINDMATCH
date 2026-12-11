@@ -349,25 +349,40 @@ export class MindMatchRoom extends DurableObject {
       }
 
       if (message.type === "submit_answers") {
+        const requestId = typeof message.requestId === "string" &&
+          /^[A-Za-z0-9_-]{1,64}$/.test(message.requestId)
+          ? message.requestId
+          : null;
+        const hasRequestId = message.requestId !== undefined && message.requestId !== null;
+        const rejectSubmission = (code) => this.send(socket, {
+          type: "protocol_error",
+          code,
+          ...(requestId ? { requestId } : {}),
+        });
+        // Older installed app versions do not send request IDs; keep their protocol compatible.
+        if (hasRequestId && !requestId) {
+          rejectSubmission("invalid_request_id");
+          return;
+        }
         if (participant.role !== "participant") {
-          this.send(socket, { type: "protocol_error", code: "participant_only" });
+          rejectSubmission("participant_only");
           return;
         }
         if (room.status !== "active") {
-          this.send(socket, { type: "protocol_error", code: "room_not_active" });
+          rejectSubmission("room_not_active");
           return;
         }
         const ids = JSON.parse(room.question_ids);
         const hostAnswers = JSON.parse(room.host_answers);
         if (!validateAnswerSubmission(message, ids)) {
-          this.send(socket, { type: "protocol_error", code: "invalid_answers" });
+          rejectSubmission("invalid_answers");
           return;
         }
         const current = this.ctx.storage.sql.exec(
           "SELECT answers FROM participants WHERE id = ?", participant.participantId
         ).toArray()[0];
         if (!current || current.answers !== null) {
-          this.send(socket, { type: "protocol_error", code: "duplicate_or_unknown_submission" });
+          rejectSubmission("duplicate_or_unknown_submission");
           return;
         }
         const score = calculateMatchPercent(hostAnswers, message.answers);
@@ -375,6 +390,8 @@ export class MindMatchRoom extends DurableObject {
           "UPDATE participants SET answers = ?, score = ? WHERE id = ? AND answers IS NULL",
           JSON.stringify(message.answers), score, participant.participantId
         );
+        // Acknowledge only after the Durable Object storage write succeeds.
+        if (requestId) this.send(socket, { type: "answers_ack", requestId });
         const snapshot = this.snapshot();
         this.broadcast({
           type: "answer_progress",

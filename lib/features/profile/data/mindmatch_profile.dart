@@ -9,7 +9,7 @@ class MindMatchProfileSnapshot {
     this.displayName = '',
     this.bio = '',
     this.region = '',
-    this.localeCode = 'en',
+    this.localeCode = 'ar',
     this.avatarPath = '',
   });
 
@@ -38,12 +38,12 @@ class MindMatchProfileSnapshot {
       return String.fromCharCodes(trimmed.runes.take(maxLength));
     }
 
-    final locale = read('localeCode', 2, 'en');
+    final locale = read('localeCode', 2, 'ar');
     return MindMatchProfileSnapshot(
       displayName: read('displayName', 28, ''),
       bio: read('bio', 120, ''),
       region: read('region', 48, ''),
-      localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'en',
+      localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'ar',
       avatarPath: read('avatarPath', 512, ''),
     );
   }
