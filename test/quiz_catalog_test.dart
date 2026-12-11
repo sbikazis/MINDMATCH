@@ -11,7 +11,7 @@ void main() {
   });
 
   test('each themed pack resolves to valid questions', () {
-    expect(quizPacks, hasLength(17));
+    expect(quizPacks, hasLength(19));
     for (final pack in quizPacks) {
       expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' ? 14 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
@@ -27,6 +27,30 @@ void main() {
     for (final pack in labPacks) {
       expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 16 : 7));
       expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
+    }
+  });
+
+
+  test('hobby and reading discovery packs resolve to seven unique questions', () {
+    for (final id in ['hobbies', 'reading']) {
+      final pack = quizPacks.firstWhere((item) => item.id == id);
+      expect(pack.questions, hasLength(7));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(7));
+      expect(pack.questions.every((question) =>
+        mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
+    }
+    final hobby = quizPacks.firstWhere((item) => item.id == 'hobbies');
+    expect(hobby.questions.map((question) => question.id),
+      containsAll(['playlist', 'gift', 'weekendplan', 'foodmood', 'roadtrip', 'createformat', 'gameworld']));
+    final reading = quizPacks.firstWhere((item) => item.id == 'reading');
+    expect(reading.questions.every((question) => question.id.startsWith('t_')), isTrue);
+  });
+
+  test('hobby and reading assessments return reflective result profiles', () {
+    for (final id in ['hobbies', 'reading']) {
+      final result = assessPersonalityLab(id, [0, 1, 2, 3, 0, 1, 2]);
+      expect(result.titleKey, id == 'hobbies' ? 'labHobbyTitle' : 'labReadingTitle');
+      expect(result.descriptionKey, id == 'hobbies' ? 'labHobbyDesc' : 'labReadingDesc');
     }
   });
 
