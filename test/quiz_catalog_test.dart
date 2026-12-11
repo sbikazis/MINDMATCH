@@ -4,15 +4,15 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 
 void main() {
-  test('question library contains 96 uniquely identified questions', () {
-    expect(mindMatchQuestions, hasLength(96));
-    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
+  test('question library contains 110 uniquely identified questions', () {
+    expect(mindMatchQuestions, hasLength(110));
+    expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(110));
   });
 
   test('each themed pack resolves to valid questions', () {
     expect(quizPacks, hasLength(17));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : 7));
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' ? 14 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
   });
@@ -45,7 +45,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(128));
+    expect(packedIds, hasLength(135));
     expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(96));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
@@ -75,7 +75,7 @@ void main() {
     expect(first.map((question) => question.id).toSet(), hasLength(7));
     expect(first.map((question) => question.id).toList(),
         second.map((question) => question.id).toList());
-    expect(mindMatchQuestions, hasLength(96));
+    expect(mindMatchQuestions, hasLength(110));
   });
 
   test('marathon is a repeatable 28-question unique round', () {
