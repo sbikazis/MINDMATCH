@@ -270,7 +270,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               _t('Share a small creation or discovery with someone who may enjoy it too.', 'شارك ابتكاراً أو اكتشافاً صغيراً مع شخص قد يستمتع به أيضاً.', 'Partage une petite création ou découverte avec quelqu’un qui pourrait l’aimer.', language),
             ],
           ];
-    return List<Widget>.generate(indices.length, (i) {
+    final cards = List<Widget>.generate(indices.length, (i) {
       final index = indices[i] < widget.questions.length ? indices[i] : widget.questions.length - 1;
       final question = reading
           ? localizedPersonalityLabQuestion(widget.questions[index], language)
@@ -283,6 +283,27 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         body: '$selected. ${suggestions[i][answerIndex]}',
       );
     });
+    if (reading) {
+      final genreAnswer = widget.answers.length > 7 ? widget.answers[7].clamp(0, 3).toInt() : 0;
+      const books = [
+        ('The Westing Game', 'Ellen Raskin'),
+        ('The Little Prince', 'Antoine de Saint-Exupéry'),
+        ('The Boy Who Harnessed the Wind', 'William Kamkwamba and Bryan Mealer'),
+        ('The Wild Robot', 'Peter Brown'),
+      ];
+      const reasons = [
+        ['A clue-filled mystery for a reader who enjoys solving puzzles.', 'رواية غموض مليئة بالأدلة لمن يستمتع بحل الألغاز.', 'Un mystère riche en indices pour les lecteurs qui aiment résoudre des énigmes.'],
+        ['A thoughtful story about friendship, perspective and what matters.', 'قصة تأملية عن الصداقة ووجهات النظر وما يستحق الاهتمام.', 'Un récit réfléchi sur l’amitié, les points de vue et ce qui compte.'],
+        ['A true story about curiosity, learning and building an idea into reality.', 'قصة حقيقية عن الفضول والتعلم وتحويل فكرة إلى واقع.', 'Une histoire vraie de curiosité, d’apprentissage et d’idée devenue réalité.'],
+        ['An imaginative adventure that explores nature, belonging and adaptation.', 'مغامرة خيالية تستكشف الطبيعة والانتماء والتكيف.', 'Une aventure imaginative sur la nature, l’appartenance et l’adaptation.'],
+      ];
+      cards.add(_insightTile(
+        icon: Icons.auto_stories_rounded,
+        title: _t('A book to explore next', 'كتاب قد تستمتع باستكشافه', 'Un livre à découvrir ensuite', language),
+        body: '${books[genreAnswer].$1} — ${books[genreAnswer].$2}. ${reasons[genreAnswer][language == 'ar' ? 1 : language == 'fr' ? 2 : 0]}',
+      ));
+    }
+    return cards;
   }
 
   String _reportText(String language) {
