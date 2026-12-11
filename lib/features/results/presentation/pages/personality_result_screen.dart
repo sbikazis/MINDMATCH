@@ -217,7 +217,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
   }
 
   List<Widget> _discoveryInsights(String language, {required bool reading}) {
-    final indices = reading ? const [0, 2, 4] : const [0, 2, 5];
+    final indices = reading ? const [7, 9, 12] : const [7, 9, 13];
     final titles = reading
         ? [
             _t('Ideas you may enjoy', 'أفكار قد تستمتع بها', 'Des idées qui pourraient te plaire', language),
