@@ -165,6 +165,53 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     return (language == 'ar' ? ar : language == 'fr' ? fr : en)[letter]!;
   }
 
+  List<Widget> _focusedInsights(String language) {
+    final List<List<String>> items;
+    switch (widget.assessmentId) {
+      case 'thinking':
+        items = [
+          [_t('How you approach a problem', 'كيف تقترب من المشكلة', 'Ta façon d’aborder un problème', language),
+            _t('Your choices show which problem-solving approaches you reach for first. Try combining careful evidence with one small experiment.', 'تكشف اختياراتك أساليب حل المشكلات التي تلجأ إليها أولاً. جرّب الجمع بين الدليل الواضح وتجربة صغيرة.', 'Tes choix montrent les approches que tu privilégies. Combine des preuves solides avec une petite expérimentation.', language)],
+          [_t('What sparks your curiosity', 'ما الذي يثير فضولك', 'Ce qui éveille ta curiosité', language),
+            _t('Notice whether examples, patterns, new angles or discussion help you understand a subject. Different topics may bring out different approaches.', 'لاحظ ما إذا كانت الأمثلة أو الأنماط أو الزوايا الجديدة أو النقاش تساعدك على فهم الموضوع. قد تختلف طريقتك من مجال لآخر.', 'Observe si les exemples, les motifs, les angles nouveaux ou la discussion t’aident à comprendre. Cela peut varier selon le sujet.', language)],
+          [_t('A useful experiment', 'تجربة مفيدة', 'Une expérience utile', language),
+            _t('Choose one unfamiliar topic and try learning it in a different way this week. Compare what helped you remember and apply it.', 'اختر موضوعاً جديداً وجرب تعلمه بطريقة مختلفة هذا الأسبوع، ثم لاحظ ما ساعدك على الفهم والتطبيق.', 'Choisis un sujet nouveau et essaie une autre méthode d’apprentissage cette semaine.', language)],
+        ];
+      case 'emotional':
+        items = [
+          [_t('How you notice feelings', 'كيف تلاحظ المشاعر', 'Comment tu remarques les émotions', language),
+            _t('Your answers offer clues about how you notice feelings and respond to people. They are not a measure of emotional intelligence.', 'تعطي إجاباتك إشارات حول ملاحظتك للمشاعر واستجابتك للآخرين، لكنها ليست مقياساً للذكاء العاطفي.', 'Tes réponses donnent des pistes sur ta façon de remarquer les émotions, pas une mesure de l’intelligence émotionnelle.', language)],
+          [_t('How you handle disagreement', 'كيف تتعامل مع الاختلاف', 'Ta façon de gérer les désaccords', language),
+            _t('Pausing, listening and clarifying can all help a conversation. The best choice depends on the situation and everyone’s boundaries.', 'التوقف قليلاً والإصغاء والتوضيح كلها أمور قد تساعد الحوار. الاختيار الأنسب يعتمد على الموقف وحدود الجميع.', 'Faire une pause, écouter et clarifier peuvent aider. Le bon choix dépend du contexte et des limites de chacun.', language)],
+          [_t('A useful reflection', 'تأمل مفيد', 'Une réflexion utile', language),
+            _t('Think of one recent conversation: what helped you feel heard, and what could you communicate more clearly next time?', 'تذكر حواراً حديثاً: ما الذي جعلك تشعر بأنك مسموع؟ وما الذي يمكنك التعبير عنه بوضوح أكبر في المرة القادمة؟', 'Pense à une conversation récente : qu’est-ce qui t’a aidé à te sentir écouté ?', language)],
+        ];
+      case 'logic':
+        items = [
+          [_t('Your puzzle-solving approach', 'أسلوبك في حل الألغاز', 'Ta façon de résoudre les énigmes', language),
+            _t('This round reflects how you approached these particular puzzles, not a measure of your intelligence or potential.', 'تعكس هذه الجولة طريقة تعاملك مع هذه الألغاز تحديداً، ولا تقيس ذكاءك أو إمكاناتك.', 'Cette partie reflète ta façon d’aborder ces énigmes, pas ton intelligence ni ton potentiel.', language)],
+          [_t('What to practise next', 'ما الذي يمكنك التدرب عليه', 'Que pratiquer ensuite', language),
+            _t('Try explaining the reasoning behind each answer. Understanding the steps is more useful than memorizing a result.', 'جرّب شرح خطوات التفكير وراء كل إجابة؛ فهم الطريقة أنفع من حفظ النتيجة.', 'Essaie d’expliquer le raisonnement derrière chaque réponse. Comprendre les étapes est plus utile que mémoriser.', language)],
+          [_t('Keep exploring', 'واصل الاستكشاف', 'Continue à explorer', language),
+            _t('Try a different puzzle style next time. Familiarity, attention and the wording of a question can all affect a single round.', 'جرّب نوعاً مختلفاً من الألغاز لاحقاً؛ فالخبرة والانتباه وصياغة السؤال قد تؤثر كلها في نتيجة جولة واحدة.', 'Essaie un autre type d’énigme. L’habitude, l’attention et la formulation peuvent influencer une partie.', language)],
+        ];
+      default:
+        items = [
+          [_t('How you begin creating', 'كيف تبدأ الإبداع', 'Comment tu commences à créer', language),
+            _t('Your answers suggest which creative starting points appeal to you. They describe preferences, not a fixed talent label.', 'تقترح إجاباتك نقاط البداية الإبداعية التي تجذبك، وهي تفضيلات وليست حكماً ثابتاً على موهبتك.', 'Tes réponses indiquent les débuts créatifs qui t’attirent, pas une étiquette de talent.', language)],
+          [_t('How ideas grow', 'كيف تتطور الأفكار', 'Comment les idées évoluent', language),
+            _t('You can develop an idea by experimenting, collaborating, collecting references or setting a small constraint.', 'يمكنك تطوير الفكرة بالتجربة أو التعاون أو جمع المراجع أو وضع تحدٍ صغير لنفسك.', 'Tu peux développer une idée en expérimentant, collaborant ou en te donnant une petite contrainte.', language)],
+          [_t('A creative challenge', 'تحدٍ إبداعي', 'Un défi créatif', language),
+            _t('Make something small in twenty minutes without aiming for perfection. Afterwards, note which part you enjoyed most.', 'اصنع شيئاً بسيطاً خلال عشرين دقيقة دون السعي إلى الكمال، ثم لاحظ الجزء الذي استمتعت به أكثر.', 'Crée quelque chose de simple en vingt minutes sans viser la perfection, puis note ce que tu as préféré.', language)],
+        ];
+    }
+    return items.map((item) => _insightTile(
+      icon: Icons.auto_awesome_rounded,
+      title: item[0],
+      body: item[1],
+    )).toList(growable: false);
+  }
+
   String _reportText(String language) {
     final code = outcome.typeCode ?? '';
     final lines = outcome.dimensions.map((dimension) {
@@ -236,35 +283,46 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                       child: const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 28),
                     ),
                     const SizedBox(height: 14),
-                    Text(_t('YOUR PERSONALITY PATTERN', 'نمط شخصيتك', 'TON PROFIL DE PERSONNALITÉ', language),
-                        style: const TextStyle(color: mindLilac, fontSize: 9, letterSpacing: 1.6, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 13),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: code.split('').map((letter) => Container(
-                        width: 50,
-                        height: 60,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(.075),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: mindLilac.withOpacity(.3)),
-                        ),
-                        child: Text(letter, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
-                      )).toList(),
+                    Text(
+                      code.isNotEmpty
+                          ? _t('YOUR PERSONALITY PATTERN', 'نمط شخصيتك', 'TON PROFIL DE PERSONNALITÉ', language)
+                          : s.t(outcome.titleKey),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900),
                     ),
+                    const SizedBox(height: 13),
+                    if (code.isNotEmpty)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: code.split('').map((letter) => Container(
+                          width: 50,
+                          height: 60,
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(.075),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: mindLilac.withOpacity(.3)),
+                          ),
+                          child: Text(letter, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
+                        )).toList(),
+                      ),
                     const SizedBox(height: 14),
-                    Text(_t('A snapshot of your preferences — not a box you have to fit into.', 'هذه لمحة عن تفضيلاتك، وليست قالباً يجب أن تنحصر فيه.', 'Un aperçu de tes préférences, pas une case dans laquelle te ranger.', language),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Color(0xFFE1D9EC), fontSize: 12, height: 1.55)),
+                    Text(
+                      code.isNotEmpty
+                          ? _t('A snapshot of your preferences — not a box you have to fit into.', 'هذه لمحة عن تفضيلاتك، وليست قالباً يجب أن تنحصر فيه.', 'Un aperçu de tes préférences, pas une case dans laquelle te ranger.', language)
+                          : s.t(outcome.descriptionKey),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFE1D9EC), fontSize: 12, height: 1.6),
+                    ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 25),
-            _sectionTitle(_t('FOUR SIGNALS BEHIND YOUR RESULT', 'أربع إشارات وراء نتيجتك', 'LES QUATRE DIMENSIONS DE TON PROFIL', language)),
-            const SizedBox(height: 12),
+            if (outcome.dimensions.isNotEmpty) ...[
+              _sectionTitle(_t('FOUR SIGNALS BEHIND YOUR RESULT', 'أربع إشارات وراء نتيجتك', 'LES QUATRE DIMENSIONS DE TON PROFIL', language)),
+              const SizedBox(height: 12),
             ...outcome.dimensions.asMap().entries.map((entry) {
               final dimension = entry.value;
               final detail = _dimension(dimension, language);
@@ -312,6 +370,13 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                 ]),
               );
             }),
+            ],
+            if (outcome.dimensions.isEmpty) ...[
+              _sectionTitle(_t('THREE CLUES IN YOUR ANSWERS', 'ثلاث إشارات من إجاباتك', 'TROIS INDICES DANS TES RÉPONSES', language)),
+              const SizedBox(height: 12),
+              ..._focusedInsights(language),
+            ],
+            if (code.isNotEmpty) ...[
             const SizedBox(height: 13),
             _sectionTitle(_t('WHAT YOU BRING', 'ما الذي تضيفه', 'CE QUE TU APPORTES', language)),
             const SizedBox(height: 11),
@@ -328,6 +393,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               title: _t('Try balancing this tendency', 'جرّب موازنة هذا الميل', 'Pour équilibrer cette tendance', language),
               body: _growth(letter, language),
             )),
+            ],
             const SizedBox(height: 15),
             Container(
               padding: const EdgeInsets.all(15),
@@ -340,9 +406,9 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                 const Icon(Icons.info_outline_rounded, color: mindGold, size: 19),
                 const SizedBox(width: 10),
                 Expanded(child: Text(_t(
-                  'This is a lightweight reflection based on eight answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
-                  'هذه قراءة خفيفة مبنية على ثماني إجابات فقط. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
-                  'Cette lecture légère repose sur huit réponses. Ce n’est ni un diagnostic, ni un test validé, ni une description complète de toi. Tes préférences peuvent évoluer selon le contexte.',
+                  'This is a lightweight reflection based on ${widget.answers.length} answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
+                  'هذه قراءة خفيفة مبنية على ${widget.answers.length} إجابة. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
+                  'Cette lecture légère repose sur ${widget.answers.length} réponses. Ce n’est ni un diagnostic, ni un test validé, ni une description complète de toi. Tes préférences peuvent évoluer selon le contexte.',
                   language,
                 ), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.55))),
               ]),
