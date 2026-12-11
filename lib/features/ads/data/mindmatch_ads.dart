@@ -248,6 +248,7 @@ class MindMatchAds {
   }
 
   void dispose() {
+    _interstitialRetryTimer?.cancel();
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
     privacyOptionsVisible.dispose();
