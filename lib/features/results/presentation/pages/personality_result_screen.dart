@@ -275,7 +275,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       final question = reading
           ? localizedPersonalityLabQuestion(widget.questions[index], language)
           : localizedQuestion(widget.questions[index], language);
-      final answerIndex = index < widget.answers.length ? widget.answers[index].clamp(0, question.options.length - 1) : 0;
+      final answerIndex = index < widget.answers.length ? widget.answers[index].clamp(0, question.options.length - 1).toInt() : 0;
       final selected = question.options[answerIndex];
       return _insightTile(
         icon: reading ? Icons.menu_book_rounded : Icons.auto_awesome_rounded,
