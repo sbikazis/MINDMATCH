@@ -74,6 +74,13 @@ void main() {
     expect(decoded.questionIds, pack.questions.map((question) => question.id).toList());
   });
 
+
+  test('deep friendship questions stay exclusive to the dedicated assessment', () {
+    expect(quickMixQuestions(seed: 7).every((question) => !question.id.startsWith('df_')), isTrue);
+    expect(marathonQuestions(seed: 9).every((question) => !question.id.startsWith('df_')), isTrue);
+    expect(dailyQuestions(DateTime(2026, 12, 11)).every((question) => !question.id.startsWith('df_')), isTrue);
+  });
+
   test('daily challenge is stable for a date and contains fourteen unique questions', () {
     final date = DateTime(2026, 11, 24);
     final first = dailyQuestions(date);
