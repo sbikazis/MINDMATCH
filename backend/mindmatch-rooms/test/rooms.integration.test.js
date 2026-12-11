@@ -212,11 +212,14 @@ describe("MINDMATCH realtime room integration", () => {
     expect((await started).snapshot.status).toBe("active");
 
     const results = nextMessage(participantSocket, "results_updated");
+    const answerAck = nextMessage(participantSocket, "answers_ack");
     participantSocket.send(JSON.stringify({
       type: "submit_answers",
+      requestId: "eviction-submission-1",
       questionIds,
       answers: friendAnswers,
     }));
+    expect((await answerAck).requestId).toBe("eviction-submission-1");
     const snapshot = (await results).snapshot;
     const participant = snapshot.participants.find((person) => person.id === joined.participantId);
     expect(participant).toBeDefined();
