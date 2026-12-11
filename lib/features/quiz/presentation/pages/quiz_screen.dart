@@ -5,6 +5,7 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
+import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
@@ -58,6 +59,16 @@ class _QuizScreenState extends State<QuizScreen>{
       await MindMatchRetention.instance.recordDailyCompletion(DateTime.now());
       if (!mounted) return;
     }
+    if (_questions.first.id.startsWith('df_')) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => FriendshipResultScreen(
+          answers: List<int>.unmodifiable(_answers),
+          questions: _questions,
+          incomingChallenge: widget.incomingChallenge,
+        ),
+      ));
+      return;
+    }
     if (widget.assessmentId != null) {
       Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
         builder: (_) => PersonalityResultScreen(
@@ -78,7 +89,10 @@ class _QuizScreenState extends State<QuizScreen>{
     final s=AppStrings.of(context);
     final isArabic = s.languageCode == 'ar';
     final question=_questions[_current];
-    final localized=widget.assessmentId != null ? localizedPersonalityLabQuestion(question,s.languageCode) : localizedQuestion(question,s.languageCode);
+    final isPersonalityLab = const {'personality', 'thinking', 'emotional'}.contains(widget.assessmentId);
+    final localized = isPersonalityLab
+        ? localizedPersonalityLabQuestion(question, s.languageCode)
+        : localizedQuestion(question, s.languageCode);
     final selected=_answers.length>_current?_answers[_current]:-1;
     final progress=(_current+1)/_questions.length;
     return Scaffold(
