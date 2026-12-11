@@ -272,7 +272,9 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
           ];
     return List<Widget>.generate(indices.length, (i) {
       final index = indices[i] < widget.questions.length ? indices[i] : widget.questions.length - 1;
-      final question = localizedQuestion(widget.questions[index], language);
+      final question = reading
+          ? localizedPersonalityLabQuestion(widget.questions[index], language)
+          : localizedQuestion(widget.questions[index], language);
       final answerIndex = index < widget.answers.length ? widget.answers[index].clamp(0, question.options.length - 1) : 0;
       final selected = question.options[answerIndex];
       return _insightTile(
