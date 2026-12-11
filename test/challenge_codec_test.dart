@@ -25,7 +25,8 @@ void main() {
     });
 
     test('rejects an incomplete answer set', () {
-      final code = ChallengeCodec.encode([0, 1, 2]);
+      final payload = jsonEncode({'v': 1, 'a': [0, 1, 2]});
+      final code = 'MM1-${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
       expect(() => ChallengeCodec.decode(code), throwsA(isA<FormatException>()));
     });
 
