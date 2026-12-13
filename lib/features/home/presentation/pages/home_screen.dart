@@ -5,6 +5,7 @@ import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
+import 'package:mindmatch/features/daily/presentation/daily_mind_moment_screen.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
@@ -306,10 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: FilledButton.icon(
                                   onPressed: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
-                                      builder: (_) => QuizScreen(
-                                        questions: dailyQuestions(DateTime.now()),
-                                        isDaily: true,
-                                      ),
+                                      builder: (_) => const DailyMindMomentScreen(),
                                     ),
                                   ),
                                   icon: const Icon(Icons.play_arrow_rounded),
