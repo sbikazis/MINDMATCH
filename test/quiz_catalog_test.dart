@@ -76,7 +76,7 @@ void main() {
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
     expect(packedIds, hasLength(149));
-    expect(packedIds, containsAll(quizPacks.expand((pack) => pack.questions.map((question) => question.id))));
+    expect(quizPacks.expand((pack) => pack.questions.map((question) => question.id)).every(packedIds.contains), isTrue);
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
     expect(bonusIds, hasLength(19));
@@ -132,7 +132,7 @@ void main() {
     expect(first.map((question) => question.id).toSet(), hasLength(7));
     expect(first.map((question) => question.id).toList(),
         second.map((question) => question.id).toList());
-    expect(mindMatchQuestions, hasLength(110));
+    expect(mindMatchQuestions, hasLength(124));
   });
 
   test('marathon is a repeatable 28-question unique round', () {
