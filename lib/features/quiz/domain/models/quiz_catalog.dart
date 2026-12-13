@@ -36,6 +36,8 @@ const quizPacks = <QuizPack>[
   QuizPack(id:'creativity',titleKey:'packCreativity',descriptionKey:'packCreativityDesc',icon:'🎨',questionIds:['createblank','createblock','createinspire','createcollab','createfailure','createformat','createlegacy']),
   QuizPack(id:'travel',titleKey:'packTravel',descriptionKey:'packTravelDesc',icon:'🧭',questionIds:['travelpace','travelbag','travelplan','travelcompanion','travelmemory','travelculture','travelreturn']),
   QuizPack(id:'digital',titleKey:'packDigital',descriptionKey:'packDigitalDesc',icon:'📱',questionIds:['digitalbreak','digitalshare','digitalprivacy','digitalcreate','digitalnoise','digitallearn','digitalfuture']),
+  QuizPack(id:'hobbies',titleKey:'packHobbies',descriptionKey:'packHobbiesDesc',icon:'🎨',questionIds:['playlist','gift','weekendplan','foodmood','roadtrip','createformat','gameworld','hobby_outdoors','hobby_learning','hobby_collect','hobby_weekend','hobby_create','hobby_group','hobby_motivation']),
+  QuizPack(id:'reading',titleKey:'packReading',descriptionKey:'packReadingDesc',icon:'📚',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown','read_genre','read_format','read_question','read_character','read_learn','read_reflect','read_habit']),
 ];
 
 /// A short, varied solo round drawn from the full catalogue.

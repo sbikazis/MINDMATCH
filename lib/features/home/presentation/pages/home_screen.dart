@@ -31,11 +31,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _startQuiz({ChallengeData? challenge}) {
+    // The main hero is the full friend-compatibility experience. Keep the
+    // seven-question Quick Mix available separately in Discover.
+    final questions = challenge == null
+        ? quizPacks.firstWhere((pack) => pack.id == 'friendship').questions
+        : null;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuizScreen(
           incomingChallenge: challenge,
-          questions: challenge == null ? quickMixQuestions() : null,
+          questions: questions,
         ),
       ),
     );

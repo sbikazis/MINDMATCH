@@ -230,6 +230,15 @@ class AppStrings {
     'customChallengeRule': {'en':'Choose 1, 2, or 4 themes to create a valid 7, 14, or 28-question invite.','ar':'اختر موضوعاً أو موضوعين أو أربعة لإنشاء تحدٍ من ٧ أو ١٤ أو ٢٨ سؤالاً.','fr':'Choisis 1, 2 ou 4 thèmes pour créer un défi de 7, 14 ou 28 questions.'},
     'customChallengeSelected': {'en':'{count} themes selected','ar':'تم اختيار {count} مواضيع','fr':'{count} thèmes sélectionnés'},
     'customChallengeStart': {'en':'START MY CUSTOM CHALLENGE','ar':'ابدأ تحديي المخصص','fr':'LANCER MON DÉFI'},
+    'packHobbies': {'en':'Hobbies & Joy','ar':'هواياتك ومصادر متعتك','fr':'Loisirs et passions'},
+    'packHobbiesDesc': {'en':'Explore the activities, experiences and creative moments you naturally enjoy.','ar':'اكتشف الأنشطة والتجارب واللحظات الإبداعية التي تستمتع بها.','fr':'Explore les activités, expériences et moments créatifs que tu apprécies.'},
+    'packReading': {'en':'Ideas & Reading Paths','ar':'أفكار ومسارات القراءة','fr':'Idées et parcours de lecture'},
+    'packReadingDesc': {'en':'Explore how you approach ideas and discover reading themes that may interest you.','ar':'اكتشف كيف تتعامل مع الأفكار والموضوعات القرائية التي قد تثير اهتمامك.','fr':'Explore ta façon d’aborder les idées et les thèmes de lecture qui pourraient te plaire.'},
+    'labHobbyTitle': {'en':'Your Curiosity Trail','ar':'مسار فضولك','fr':'Ton parcours de curiosité'},
+    'labHobbyDesc': {'en':'A playful map of activities and experiences you may enjoy exploring.','ar':'خريطة ترفيهية للأنشطة والتجارب التي قد تستمتع باستكشافها.','fr':'Une carte ludique des activités et expériences que tu pourrais aimer explorer.'},
+    'labReadingTitle': {'en':'Your Reading Trail','ar':'مسار قراءتك','fr':'Ton parcours de lecture'},
+    'labReadingDesc': {'en':'A starting point for discovering books and ideas, based on the choices you made here.','ar':'نقطة بداية لاكتشاف الكتب والأفكار بناءً على اختياراتك في هذا الاختبار.','fr':'Un point de départ pour découvrir des livres et des idées selon tes réponses.'},
+
   };
 
   String t(String key) {
