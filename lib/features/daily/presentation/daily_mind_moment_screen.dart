@@ -287,6 +287,38 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
               _metaChip(Icons.lock_outline_rounded, _copy('Private on this device', 'خاص على هذا الجهاز', 'Privé sur cet appareil', language)),
             ],
           ),
+          ValueListenableBuilder<RetentionSnapshot>(
+            valueListenable: MindMatchRetention.instance.snapshot,
+            builder: (context, retention, _) => retention.completedToday
+                ? Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 15),
+                    padding: const EdgeInsets.all(13),
+                    decoration: BoxDecoration(
+                      color: mindSuccess.withOpacity(.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: mindSuccess.withOpacity(.28)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.check_circle_outline_rounded, color: mindSuccess, size: 18),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            _copy(
+                              'You completed today’s moment. You can replay it any time.',
+                              'أكملت لحظة اليوم. يمكنك خوضها مجدداً متى شئت.',
+                              'Tu as terminé le moment du jour. Tu peux le rejouer quand tu veux.',
+                              language,
+                            ),
+                            style: const TextStyle(color: mindSuccess, fontSize: 10, height: 1.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
           const SizedBox(height: 22),
           Text(
             _copy(
