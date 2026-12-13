@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -57,9 +59,9 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
     }
 
     final outcome = assessDailyMindMoment(_answers);
-    await MindMatchRetention.instance.recordDailyCompletion(_date);
-    if (!mounted) return;
     setState(() => _outcome = outcome);
+    // Showing the reveal must not wait on optional local storage I/O.
+    unawaited(MindMatchRetention.instance.recordDailyCompletion(_date));
   }
 
   String _shareText(String language) {
