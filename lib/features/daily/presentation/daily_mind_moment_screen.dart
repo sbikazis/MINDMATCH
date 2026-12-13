@@ -71,11 +71,11 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
           .forLanguage(language),
     );
     return [
-      'MINDMATCH — \${_copy('Today’s Mind Reveal', 'اكتشاف اليوم في MINDMATCH', 'Ma révélation du jour', language)}',
+      'MINDMATCH — ${_copy('Today’s Mind Reveal', 'اكتشاف اليوم في MINDMATCH', 'Ma révélation du jour', language)}',
       _scenario.title.forLanguage(language),
       profile.title.forLanguage(language),
       profile.description.forLanguage(language),
-      ...choices.asMap().entries.map((entry) => '\${entry.key + 1}. \${entry.value}'),
+      ...choices.asMap().entries.map((entry) => '${entry.key + 1}. ${entry.value}'),
       _copy(
         'A reflection on one story, not a fixed personality label.',
         'انعكاس لاختياراتك في قصة واحدة، وليس تصنيفاً ثابتاً لشخصيتك.',
@@ -347,7 +347,7 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
                 ),
               ),
               Text(
-                '\${_step + 1} / 3',
+                '${_step + 1} / 3',
                 style: const TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900),
               ),
             ],
@@ -510,7 +510,7 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
                     height: 25,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: mindPurple.withOpacity(.16), borderRadius: BorderRadius.circular(8)),
-                    child: Text('\${index + 1}', style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
+                    child: Text('${index + 1}', style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
                   ),
                   const SizedBox(width: 11),
                   Expanded(child: Text(answer, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.45))),
