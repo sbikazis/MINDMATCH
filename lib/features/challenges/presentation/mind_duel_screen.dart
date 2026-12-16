@@ -223,7 +223,6 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     final localized = localizedQuestion(question, lang);
     final selected = creator ? (_answers.length > _current ? _answers[_current] : -1)
       : (_predictions.length > _current ? _predictions[_current] : -1);
-    final progress = (_current + 1) / 5;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: List.generate(5, (i) => Expanded(child: AnimatedContainer(duration: const Duration(milliseconds: 220),
         margin: const EdgeInsetsDirectional.only(end: 6), height: 5, decoration: BoxDecoration(
