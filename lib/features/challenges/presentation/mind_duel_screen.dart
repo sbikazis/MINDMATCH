@@ -36,7 +36,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   }
 
   void _beginCreator() {
-    final pool = dailyQuestions(DateTime(2026, 12, 16));
+    final pool = dailyQuestions(DateTime.now());
     _questions = pool.take(5).toList(growable: false);
     _answers = [];
     _predictions = [];
@@ -126,6 +126,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       case 'answer': return _questionFlow(lang, creator: true);
       case 'predict': return _questionFlow(lang, creator: false);
       case 'invite': return _inviteView();
+      case 'enter': return _enterCode();
       case 'reveal': return _reveal(lang);
       default: return const SizedBox.shrink();
     }
@@ -149,6 +150,36 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     _actionCard(Icons.auto_awesome_rounded, _copy('I have a code', 'لديّ رمز دعوة', 'J’ai un code'),
       _copy('Predict their five answers.', 'توقّع إجاباتهم الخمس.', 'Devine ses cinq réponses.'), () => setState(() { _stage = 'enter'; }), const Color(0xFFF45BCB)),
     if (_stage == 'enter') const SizedBox.shrink(),
+  ]);
+
+
+  Widget _enterCode() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    const SizedBox(height: 28),
+    const Icon(Icons.qr_code_2_rounded, size: 54, color: mindLilac),
+    const SizedBox(height: 18),
+    Text(_copy('Enter your friend’s code', 'أدخل رمز صديقك', 'Saisis le code de ton ami'),
+      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 12),
+    Text(_copy('You will answer five predictions before the reveal.',
+      'ستتوقع خمس إجابات قبل كشف النتيجة.',
+      'Tu devineras cinq réponses avant la révélation.'),
+      style: const TextStyle(color: mindMuted, height: 1.5)),
+    const SizedBox(height: 22),
+    TextField(controller: _code, autocorrect: false, textCapitalization: TextCapitalization.characters,
+      decoration: InputDecoration(
+        hintText: 'MD1-…',
+        filled: true, fillColor: mindSurface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: mindBorder)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: mindBorder)),
+        errorText: _error,
+      )),
+    const SizedBox(height: 14),
+    SizedBox(width: double.infinity, height: 52, child: FilledButton(
+      onPressed: _beginPredictor,
+      child: Text(_copy('Continue', 'متابعة', 'Continuer')),
+    )),
+    TextButton(onPressed: () => setState(() { _stage = 'choose'; _error = null; }),
+      child: Text(_copy('Back', 'رجوع', 'Retour'))),
   ]);
 
   Widget _orbitalHero() => Center(child: SizedBox(height: 190, child: Stack(alignment: Alignment.center, children: [
