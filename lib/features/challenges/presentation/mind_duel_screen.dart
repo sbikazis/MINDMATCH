@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/challenges/data/mind_duel_codec.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
@@ -85,6 +88,11 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       });
     } else {
       setState(() { _stage = 'reveal'; _current = 0; });
+      unawaited(MindMatchJourney.instance.complete(
+        eventId: 'mind-duel:${_code.text.trim()}',
+        activity: MindJourneyActivity.mindDuel,
+        questionIds: _questions.map((question) => question.id),
+      ));
     }
   }
 
