@@ -41,6 +41,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     _answers = [];
     _predictions = [];
     _invite = null;
+    _current = 0;
     _creator = true;
     setState(() { _stage = 'answer'; _error = null; });
   }
