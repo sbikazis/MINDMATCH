@@ -17,9 +17,16 @@ void main() {
     await tester.tap(find.text('PLAY WITHOUT TIMER'));
     await tester.pumpAndSettle();
 
+    const choices = [
+      'Explore somewhere new',
+      'Create something',
+      'Understand every language',
+      'Plan it all',
+      'One big idea',
+    ];
     for (var round = 0; round < 5; round++) {
       expect(find.text('ROUND ${round + 1} OF 5'), findsOneWidget);
-      await tester.tap(find.text('Explore somewhere new'));
+      await tester.tap(find.text(choices[round]));
       await tester.pumpAndSettle();
       await tester.tap(find.text('NEXT'));
       await tester.pumpAndSettle();
