@@ -157,4 +157,4 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
       - name: Build iOS without code signing
-        run: flutter build ios --simulator --release --no-codesign
+        run: flutter build ios --simulator --no-codesign
