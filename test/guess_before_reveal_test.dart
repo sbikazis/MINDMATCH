@@ -31,5 +31,9 @@ void main() {
 
     expect(find.text('100%'), findsOneWidget);
     expect(find.textContaining('Your prediction: 0 / 7'), findsOneWidget);
+    // Let any short-lived UI timers (for example, ad placeholders) finish
+    // before the widget tree is disposed by the test binding.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 }
