@@ -179,7 +179,7 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
       _modeCard(Icons.all_inclusive_rounded,
         _copy('Would You Rather', 'ماذا تفضل؟', 'Tu préfères ?'),
         _copy('Take your time and explore each choice.', 'فكر بهدوء وخذ وقتك في كل اختيار.', 'Prends ton temps pour chaque choix.'),
-        _copy('PLAY UNTAMED', 'العب دون مؤقت', 'JOUER SANS TEMPS'), () => _start(timed: false)),
+        _copy('PLAY WITHOUT TIMER', 'العب دون مؤقت', 'JOUER SANS TEMPS'), () => _start(timed: false)),
       const SizedBox(height: 14),
       _modeCard(Icons.timer_outlined,
         _copy('10-Second Sprint', 'تحدي 10 ثوانٍ', 'Sprint de 10 secondes'),
