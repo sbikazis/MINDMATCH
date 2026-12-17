@@ -41,7 +41,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
           TextButton(onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(_copy('CANCEL', 'إلغاء', 'ANNULER'))),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: mindError),
+            style: FilledButton.styleFrom(backgroundColor: mindDanger),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(_copy('RESET', 'إعادة الضبط', 'RÉINITIALISER')),
           ),
@@ -81,7 +81,6 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
             final next = switch (progress.level) { 1 => 100, 2 => 300, 3 => 650, 4 => 1200, _ => 1200 };
             final previous = switch (progress.level) { 1 => 0, 2 => 100, 3 => 300, 4 => 650, _ => 1200 };
             final fraction = progress.level == 5 ? 1.0 : ((progress.totalXp - previous) / (next - previous)).clamp(0.0, 1.0);
-            final themes = MindTheme.values;
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
               children: [
@@ -117,7 +116,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   Expanded(child: Text(_copy('MIND PASSPORT', 'جواز العقل', 'PASSEPORT MENTAL'),
                     style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2))),
                   Text('${progress.discoveredThemes.length} / 8',
-                    style: const TextStyle(color: mindCyan, fontSize: 12, fontWeight: FontWeight.w900)),
+                    style: const TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900)),
                 ]),
                 const SizedBox(height: 7),
                 Text(_copy('Discover the ways you think by exploring different kinds of questions.',
@@ -199,11 +198,11 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
             gradient: unlocked
               ? const LinearGradient(colors: [Color(0xFF354B72), Color(0xFF242044)])
               : const LinearGradient(colors: [Color(0xFF211D33), Color(0xFF171426)]),
-            border: Border.all(color: unlocked ? mindCyan.withOpacity(.9) : mindBorder, width: unlocked ? 1.6 : 1),
-            boxShadow: unlocked ? [BoxShadow(color: mindCyan.withOpacity(.2), blurRadius: 14)] : const [],
+            border: Border.all(color: unlocked ? mindLilac.withOpacity(.9) : mindBorder, width: unlocked ? 1.6 : 1),
+            boxShadow: unlocked ? [BoxShadow(color: mindLilac.withOpacity(.2), blurRadius: 14)] : const [],
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(_themeIcon(theme), color: unlocked ? mindCyan : mindMuted, size: 18),
+            Icon(_themeIcon(theme), color: unlocked ? mindLilac : mindMuted, size: 18),
             const SizedBox(height: 2),
             Text(_themeShortName(theme, language), textAlign: TextAlign.center, maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -227,10 +226,10 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
         padding: const EdgeInsets.fromLTRB(22, 18, 22, 26),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(_themeIcon(theme), color: mindCyan, size: 24),
+            Icon(_themeIcon(theme), color: mindLilac, size: 24),
             const SizedBox(width: 10),
             Expanded(child: Text(_themeName(theme, language), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
-            Text('$found.length/2', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900)),
+            Text('${found.length}/2', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 8),
           Text(_copy('Complete two distinct tagged questions to discover this theme.',
