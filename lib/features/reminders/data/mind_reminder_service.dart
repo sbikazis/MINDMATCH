@@ -50,8 +50,8 @@ class MindReminderService {
         if (json is Map<String, dynamic>) {
           settings = MindReminderSettings(
             enabled: json['enabled'] == true,
-            hour: (json['hour'] is int ? json['hour'] as int : 18).clamp(0, 23),
-            minute: (json['minute'] is int ? json['minute'] as int : 0).clamp(0, 59),
+            hour: (json['hour'] is int ? json['hour'] as int : 18).clamp(0, 23).toInt(),
+            minute: (json['minute'] is int ? json['minute'] as int : 0).clamp(0, 59).toInt(),
           );
         }
       }
