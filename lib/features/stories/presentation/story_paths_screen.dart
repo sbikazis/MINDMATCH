@@ -15,6 +15,12 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
   int? _ending;
   bool _saved = false;
 
+  @override
+  void initState() {
+    super.initState();
+    MindMatchJourney.instance.load();
+  }
+
   String _copy(String en, String ar, String fr) {
     final lang = Localizations.localeOf(context).languageCode;
     return lang == 'ar' ? ar : lang == 'fr' ? fr : en;
