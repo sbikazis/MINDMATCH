@@ -5,6 +5,7 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quick_play/presentation/quick_choice_modes_screen.dart';
+import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
@@ -144,6 +145,34 @@ class DiscoverScreen extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: const Color(0xFF725A9B)),
+                  ),
+                  child: Row(children: [
+                    Container(width: 42, height: 42, alignment: Alignment.center,
+                      decoration: BoxDecoration(color: mindMagenta.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
+                      child: const Icon(Icons.auto_stories_rounded, color: mindMagenta)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(isArabic ? 'مسارات القصص' : s.languageCode == 'fr' ? 'Parcours narratifs' : 'Story Paths',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 3),
+                      Text(isArabic ? 'اختر طريقك واكتشف نهايات مختلفة.' : s.languageCode == 'fr' ? 'Fais tes choix et découvre plusieurs fins.' : 'Make choices that lead to different endings.',
+                        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+                    ])),
+                    IconButton(
+                      tooltip: isArabic ? 'ابدأ القصة' : s.languageCode == 'fr' ? 'Jouer' : 'Play story',
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const StoryPathsScreen(),
+                      )),
+                      icon: const Icon(Icons.arrow_forward_rounded, color: mindMagenta),
+                    ),
+                  ]),
+                ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
