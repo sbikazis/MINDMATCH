@@ -30,6 +30,8 @@ class ResultScreen extends StatefulWidget{
 class _ResultScreenState extends State<ResultScreen>{
   final GlobalKey _resultCardKey = GlobalKey();
   bool _copied=false;
+  bool _guessSubmitted = false;
+  int _predictedMatches = 0;
 
   Map<String, int> get _categoryCounts {
     final counts = <String, int>{};
@@ -219,6 +221,49 @@ class _ResultScreenState extends State<ResultScreen>{
   }
 
 
+  Widget _guessBeforeReveal(AppStrings s) {
+    final rtl = s.languageCode == 'ar';
+    return SafeArea(child: Center(child: SingleChildScrollView(
+      padding: const EdgeInsets.all(22),
+      child: Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF382852), Color(0xFF171326)]),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFF725A9B)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.visibility_outlined, color: mindGold, size: 34),
+          const SizedBox(height: 15),
+          Text(rtl ? 'قبل أن ترى النتيجة…' : s.languageCode == 'fr' ? 'AVANT LE RÉSULTAT…' : 'BEFORE THE REVEAL…',
+            style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          const SizedBox(height: 10),
+          Text(rtl ? 'كم إجابة تعتقد أنها تطابقت؟' : s.languageCode == 'fr' ? 'Combien de réponses seront identiques ?' : 'How many answers do you think matched?',
+            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, height: 1.3)),
+          const SizedBox(height: 8),
+          Text(rtl ? 'سجّل توقعك أولاً، ثم اكشف المقارنة الحقيقية. هذا التوقع لا يغيّر نتيجة التطابق.' : s.languageCode == 'fr' ? 'Enregistre ta prédiction avant la comparaison. Elle ne modifie pas le score réel.' : 'Lock in your prediction before the comparison. It will not change the actual match score.',
+            style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+          const SizedBox(height: 22),
+          Center(child: Text('$_predictedMatches / ${widget.answers.length}',
+            style: const TextStyle(color: mindLilac, fontSize: 34, fontWeight: FontWeight.w900))),
+          Slider(value: _predictedMatches.toDouble(), min: 0, max: widget.answers.length.toDouble(),
+            divisions: widget.answers.length, label: '$_predictedMatches',
+            onChanged: (value) => setState(() => _predictedMatches = value.round())),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            const Text('0', style: TextStyle(color: mindMuted)),
+            Text('${widget.answers.length}', style: const TextStyle(color: mindMuted)),
+          ]),
+          const SizedBox(height: 16),
+          SizedBox(width: double.infinity, height: 52, child: FilledButton.icon(
+            onPressed: () => setState(() => _guessSubmitted = true),
+            icon: const Icon(Icons.auto_awesome_rounded),
+            label: Text(rtl ? 'اكشف النتيجة' : s.languageCode == 'fr' ? 'RÉVÉLER' : 'REVEAL THE MATCH'),
+          )),
+        ]),
+      ),
+    )));
+  }
+
   @override
   Widget build(BuildContext context){
     final s=AppStrings.of(context);
@@ -229,7 +274,7 @@ class _ResultScreenState extends State<ResultScreen>{
     return Scaffold(
       bottomNavigationBar: const MindMatchBannerAd(),
       appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.t('report'),style:TextStyle(fontSize:12,letterSpacing:isArabic?0:1,fontWeight:FontWeight.w900)),actions:[IconButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),icon:const Icon(Icons.close_rounded))]),
-      body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(22,14,22,30),children:[
+      body: other != null && !_guessSubmitted ? _guessBeforeReveal(s) : SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(22,14,22,30),children:[
         RepaintBoundary(key: _resultCardKey, child: Container(padding:const EdgeInsets.fromLTRB(20,27,20,25),decoration:BoxDecoration(borderRadius:BorderRadius.circular(29),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF49316F),Color(0xFF211832),Color(0xFF15121F)]),border:Border.all(color:const Color(0xFF8065B4).withOpacity(.8)),boxShadow:[BoxShadow(color:mindPurple.withOpacity(.12),blurRadius:30,offset:const Offset(0,12))]),child:Column(children:[
           const Icon(Icons.auto_awesome_rounded,color:mindGold,size:27),const SizedBox(height:13),
           Text(score==null?s.t('yourMind'):'$score%',textAlign:TextAlign.center,style:TextStyle(fontSize:score==null?40:58,height:1.05,fontWeight:FontWeight.w900,letterSpacing:-1.5)),
