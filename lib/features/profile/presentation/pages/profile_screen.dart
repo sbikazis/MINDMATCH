@@ -6,6 +6,7 @@ import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
+import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -219,6 +220,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                   ),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined, color: mindLilac),
+                  title: Text(language == 'ar' ? 'التذكيرات الاختيارية' : language == 'fr' ? 'Rappels facultatifs' : 'Optional reminders',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'اختر وقتاً مناسباً أو أوقفها تماماً' : language == 'fr' ? 'Choisis une heure ou désactive-les' : 'Choose a time or keep them turned off',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 16),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const ReminderSettingsScreen(),
+                  )),
                 ),
                 const Divider(height: 1, color: Color(0xFF352B4A)),
                 ListTile(
