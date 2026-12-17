@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
@@ -24,6 +26,36 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     MindMatchJourney.instance.load();
   }
 
+  Future<void> _confirmReset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: mindSurface,
+        title: Text(_copy('Reset Mind Passport?', 'إعادة ضبط جواز العقل؟', 'Réinitialiser le passeport mental ?')),
+        content: Text(_copy(
+          'This clears local XP, discovered themes, explored questions, and journey events on this device. This cannot be undone.',
+          'سيؤدي ذلك إلى مسح النقاط والموضوعات المكتشفة والأسئلة المستكشفة وسجل الرحلة المحفوظ محلياً على هذا الجهاز. لا يمكن التراجع عن ذلك.',
+          'Cela effacera les XP, thèmes découverts, questions explorées et événements enregistrés sur cet appareil. Cette action est irréversible.',
+        ), style: const TextStyle(color: mindMuted, height: 1.45)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(_copy('CANCEL', 'إلغاء', 'ANNULER'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: mindError),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(_copy('RESET', 'إعادة الضبط', 'RÉINITIALISER')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await MindMatchJourney.instance.reset();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(_copy('Mind Passport was reset on this device.', 'تمت إعادة ضبط جواز العقل على هذا الجهاز.', 'Le passeport mental a été réinitialisé sur cet appareil.')),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final rtl = Localizations.localeOf(context).languageCode == 'ar';
@@ -35,6 +67,13 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
           backgroundColor: mindBackground,
           title: Text(_copy('MIND JOURNEY', 'رحلة العقل', 'PARCOURS MENTAL'),
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          actions: [
+            IconButton(
+              tooltip: _copy('Reset local progress', 'إعادة ضبط التقدم المحلي', 'Réinitialiser la progression locale'),
+              onPressed: _confirmReset,
+              icon: const Icon(Icons.restart_alt_rounded, color: mindMuted),
+            ),
+          ],
         ),
         body: ValueListenableBuilder<MindJourneySnapshot>(
           valueListenable: MindMatchJourney.instance.snapshot,
@@ -74,36 +113,19 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   ]),
                 ),
                 const SizedBox(height: 24),
-                Text(_copy('MIND PASSPORT', 'جواز العقل', 'PASSEPORT MENTAL'),
-                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                Row(children: [
+                  Expanded(child: Text(_copy('MIND PASSPORT', 'جواز العقل', 'PASSEPORT MENTAL'),
+                    style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2))),
+                  Text('${progress.discoveredThemes.length} / 8',
+                    style: const TextStyle(color: mindCyan, fontSize: 12, fontWeight: FontWeight.w900)),
+                ]),
                 const SizedBox(height: 7),
                 Text(_copy('Discover the ways you think by exploring different kinds of questions.',
                   'اكتشف طرق تفكيرك من خلال استكشاف أنواع مختلفة من الأسئلة.',
                   'Découvre tes façons de penser en explorant différents types de questions.'),
                   style: const TextStyle(color: mindMuted, height: 1.5, fontSize: 12)),
                 const SizedBox(height: 13),
-                ...themes.map((theme) {
-                  final unlocked = progress.discoveredThemes.contains(theme);
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 9),
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-                    decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: unlocked ? mindPurple.withOpacity(.7) : mindBorder)),
-                    child: Row(children: [
-                      Icon(unlocked ? Icons.auto_awesome_rounded : Icons.lock_outline_rounded,
-                        color: unlocked ? mindLilac : mindMuted, size: 19),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(_themeName(theme, Localizations.localeOf(context).languageCode),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
-                          color: unlocked ? Colors.white : mindMuted))),
-                      Text(unlocked
-                        ? _copy('DISCOVERED', 'مكتشف', 'DÉCOUVERT')
-                        : _copy('LOCKED', 'مقفل', 'VERROUILLÉ'),
-                        style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
-                          color: unlocked ? mindSuccess : mindMuted)),
-                    ]),
-                  );
-                }),
+                _constellation(progress, Localizations.localeOf(context).languageCode),
                 const SizedBox(height: 14),
                 Text(_copy('YOUR JOURNEY', 'تقدمك', 'TA PROGRESSION'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
@@ -121,6 +143,141 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
         ),
       ),
     );
+  }
+
+
+  Widget _constellation(MindJourneySnapshot progress, String language) {
+    final themes = MindTheme.values;
+    return LayoutBuilder(builder: (context, constraints) {
+      final size = math.min(constraints.maxWidth, 330.0);
+      final center = size / 2;
+      final radius = size * .34;
+      return Center(child: SizedBox(width: size, height: size, child: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _ConstellationPainter())),
+        Positioned(
+          left: center - 45, top: center - 45,
+          child: Container(
+            width: 90, height: 90,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const RadialGradient(colors: [Color(0xFF59438D), Color(0xFF211A35)]),
+              border: Border.all(color: mindLilac.withOpacity(.6), width: 1.5),
+              boxShadow: [BoxShadow(color: mindPurple.withOpacity(.25), blurRadius: 20)],
+            ),
+            child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.psychology_alt_rounded, color: mindGold, size: 27),
+              Text('MINDMATCH', style: TextStyle(color: mindLilac, fontSize: 7, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            ]),
+          ),
+        ),
+        for (var i = 0; i < themes.length; i++)
+          _themeNode(themes[i], i, center, radius, size, language, progress),
+      ])));
+    });
+  }
+
+  Widget _themeNode(MindTheme theme, int index, double center, double radius,
+      double size, String language, MindJourneySnapshot progress) {
+    const nodeSize = 64.0;
+    final angle = -math.pi / 2 + index * math.pi / 4;
+    final left = (center + radius * math.cos(angle) - nodeSize / 2).clamp(0.0, size - nodeSize);
+    final top = (center + radius * math.sin(angle) - nodeSize / 2).clamp(0.0, size - nodeSize);
+    final tagged = mindThemeByQuestionId.entries
+        .where((entry) => entry.value.contains(theme)).map((entry) => entry.key).toSet();
+    final found = tagged.intersection(progress.discoveredQuestionIds).length;
+    final unlocked = progress.discoveredThemes.contains(theme);
+    return Positioned(left: left, top: top, child: Tooltip(
+      message: _themeName(theme, language),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _showThemeDetails(theme, language, tagged, progress),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          width: nodeSize, height: nodeSize,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: unlocked
+              ? const LinearGradient(colors: [Color(0xFF354B72), Color(0xFF242044)])
+              : const LinearGradient(colors: [Color(0xFF211D33), Color(0xFF171426)]),
+            border: Border.all(color: unlocked ? mindCyan.withOpacity(.9) : mindBorder, width: unlocked ? 1.6 : 1),
+            boxShadow: unlocked ? [BoxShadow(color: mindCyan.withOpacity(.2), blurRadius: 14)] : const [],
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(_themeIcon(theme), color: unlocked ? mindCyan : mindMuted, size: 18),
+            const SizedBox(height: 2),
+            Text(_themeShortName(theme, language), textAlign: TextAlign.center, maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: unlocked ? Colors.white : mindMuted, fontSize: 8, fontWeight: FontWeight.w800)),
+            Text(unlocked ? '✓' : '$found/2',
+              style: TextStyle(color: unlocked ? mindSuccess : mindMuted, fontSize: 9, fontWeight: FontWeight.w900)),
+          ]),
+        ),
+      ),
+    ));
+  }
+
+  void _showThemeDetails(MindTheme theme, String language, Set<String> tagged,
+      MindJourneySnapshot progress) {
+    final found = tagged.intersection(progress.discoveredQuestionIds);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: mindSurface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) => SafeArea(child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 26),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(_themeIcon(theme), color: mindCyan, size: 24),
+            const SizedBox(width: 10),
+            Expanded(child: Text(_themeName(theme, language), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900))),
+            Text('$found.length/2', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900)),
+          ]),
+          const SizedBox(height: 8),
+          Text(_copy('Complete two distinct tagged questions to discover this theme.',
+            'أكمل سؤالين مختلفين مرتبطين بهذا الموضوع لاكتشافه.',
+            'Termine deux questions distinctes associées à ce thème pour le découvrir.'),
+            style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+          const SizedBox(height: 12),
+          if (found.isEmpty)
+            Text(_copy('No contributing questions recorded yet.', 'لم تُسجل أسئلة مساهمة بعد.', 'Aucune question contributive enregistrée pour le moment.'),
+              style: const TextStyle(color: mindMuted, fontSize: 12))
+          else
+            ...found.map((id) => Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                const Icon(Icons.check_circle_outline_rounded, color: mindSuccess, size: 16),
+                const SizedBox(width: 8),
+                Expanded(child: Text(id.replaceAll('_', ' '), style: const TextStyle(color: Colors.white, fontSize: 12))),
+              ]),
+            )),
+        ]),
+      )),
+    );
+  }
+
+  IconData _themeIcon(MindTheme theme) => switch (theme) {
+    MindTheme.curiosity => Icons.travel_explore_rounded,
+    MindTheme.planning => Icons.route_rounded,
+    MindTheme.empathy => Icons.favorite_border_rounded,
+    MindTheme.creativity => Icons.auto_awesome_rounded,
+    MindTheme.logic => Icons.account_tree_rounded,
+    MindTheme.socialPerspective => Icons.groups_2_rounded,
+    MindTheme.riskUncertainty => Icons.explore_rounded,
+    MindTheme.communication => Icons.forum_outlined,
+  };
+
+  String _themeShortName(MindTheme theme, String lang) {
+    const names = {
+      MindTheme.curiosity: ['Curious', 'فضول', 'Curieux'],
+      MindTheme.planning: ['Planning', 'تخطيط', 'Planif.'],
+      MindTheme.empathy: ['Empathy', 'تعاطف', 'Empathie'],
+      MindTheme.creativity: ['Create', 'إبداع', 'Créativité'],
+      MindTheme.logic: ['Logic', 'منطق', 'Logique'],
+      MindTheme.socialPerspective: ['Social', 'اجتماعي', 'Social'],
+      MindTheme.riskUncertainty: ['Risk', 'مخاطرة', 'Risque'],
+      MindTheme.communication: ['Connect', 'تواصل', 'Échange'],
+    };
+    return names[theme]![lang == 'ar' ? 1 : lang == 'fr' ? 2 : 0];
   }
 
   Widget _stat(String label, String value) => Container(
@@ -148,4 +305,25 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     final i = lang == 'ar' ? 1 : lang == 'fr' ? 2 : 0;
     return names[theme]![i];
   }
+}
+
+class _ConstellationPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * .34;
+    final orbit = Paint()..color = mindLilac.withOpacity(.17)..style = PaintingStyle.stroke..strokeWidth = 1;
+    canvas.drawCircle(center, radius, orbit);
+    canvas.drawCircle(center, radius * .58, orbit..color = mindLilac.withOpacity(.09));
+    final spoke = Paint()..color = mindLilac.withOpacity(.16)..strokeWidth = 1;
+    for (var i = 0; i < 8; i++) {
+      final angle = -math.pi / 2 + i * math.pi / 4;
+      final end = Offset(center.dx + radius * math.cos(angle), center.dy + radius * math.sin(angle));
+      canvas.drawLine(center, end, spoke);
+      canvas.drawCircle(end, 2, Paint()..color = mindLilac.withOpacity(.45));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
