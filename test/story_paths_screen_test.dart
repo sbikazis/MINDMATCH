@@ -1,18 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
 void main() {
   testWidgets('story choices lead to distinct endings and award progress once', (tester) async {
-    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(pathProvider, (call) async => Directory.systemTemp.path);
-    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(pathProvider, null));
+    final testDirectory = await Directory.systemTemp.createTemp('mindmatch-story-test-');
+    MindMatchJourney.directoryProviderOverride = () async => testDirectory;
+    addTearDown(() async {
+      MindMatchJourney.directoryProviderOverride = null;
+      if (await testDirectory.exists()) await testDirectory.delete(recursive: true);
+    });
     await MindMatchJourney.instance.reset();
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
