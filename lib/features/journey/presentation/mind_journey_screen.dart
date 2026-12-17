@@ -95,7 +95,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                       const SizedBox(width: 12),
                       Expanded(child: Text(_themeName(theme, Localizations.localeOf(context).languageCode),
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800,
-                          color: unlocked ? mindText : mindMuted))),
+                          color: unlocked ? Colors.white : mindMuted))),
                       Text(unlocked
                         ? _copy('DISCOVERED', 'مكتشف', 'DÉCOUVERT')
                         : _copy('LOCKED', 'مقفل', 'VERROUILLÉ'),
