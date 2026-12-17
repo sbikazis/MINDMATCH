@@ -32,7 +32,7 @@ class MindReminderService {
     if (!_initialized) {
       tz_data.initializeTimeZones();
       final localTimezone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(localTimezone.identifier));
+      tz.setLocalLocation(tz.getLocation(localTimezone));
       await _plugin.initialize(const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(
