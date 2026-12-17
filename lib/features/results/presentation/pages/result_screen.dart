@@ -283,6 +283,25 @@ class _ResultScreenState extends State<ResultScreen>{
           const SizedBox(height:18),Container(height:1,width:70,color:const Color(0xFF8B73B4).withOpacity(.5)),const SizedBox(height:16),
           Text(score==null?s.t('firstDescription'):'$matches / ${widget.answers.length}  ·  ${score==100?s.t('sameDescription'):s.t('diffDescription')}',textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFFD2C8E2),height:1.55,fontSize:13)),
         ]))),
+        if (other != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(16), border: Border.all(color: mindBorder)),
+            child: Row(children: [
+              const Icon(Icons.visibility_rounded, color: mindLilac, size: 19),
+              const SizedBox(width: 10),
+              Expanded(child: Text(
+                isArabic
+                  ? 'توقعك: $_predictedMatches من ${widget.answers.length} — الفرق: ${(_predictedMatches - matches).abs()}'
+                  : s.languageCode == 'fr'
+                    ? 'Ta prédiction : $_predictedMatches / ${widget.answers.length} — écart : ${(_predictedMatches - matches).abs()}'
+                    : 'Your prediction: $_predictedMatches / ${widget.answers.length} — off by ${(_predictedMatches - matches).abs()}',
+                style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w800),
+              )),
+            ]),
+          ),
+        ],
         const SizedBox(height:24),
         ...[
           Container(
