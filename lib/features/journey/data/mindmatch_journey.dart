@@ -125,8 +125,13 @@ class MindMatchJourney {
   bool _loaded = false;
   Future<void> _writeQueue = Future<void>.value();
 
+  @visibleForTesting
+  static Future<Directory> Function()? directoryProviderOverride;
+
   Future<File> _file() async {
-    final directory = await getApplicationDocumentsDirectory();
+    final directory = directoryProviderOverride != null
+        ? await directoryProviderOverride!()
+        : await getApplicationDocumentsDirectory();
     return File('${directory.path}/mindmatch-journey.json');
   }
 
