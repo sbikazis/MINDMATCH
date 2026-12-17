@@ -19,11 +19,12 @@ import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
 
 class ResultScreen extends StatefulWidget{
-  const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true});
+  const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true,this.showBannerAd=true});
   final List<int> answers;
   final List<QuizQuestion> quizQuestions;
   final ChallengeData? incomingChallenge;
   final bool saveToHistory;
+  final bool showBannerAd;
   @override
   State<ResultScreen> createState()=>_ResultScreenState();
 }
@@ -272,7 +273,7 @@ class _ResultScreenState extends State<ResultScreen>{
     final score=other==null?null:calculateMatchPercent(widget.answers,other.answers);
     final matches=other==null?0:List<int>.generate(widget.answers.length,(i)=>i).where((i)=>widget.answers[i]==other.answers[i]).length;
     return Scaffold(
-      bottomNavigationBar: const MindMatchBannerAd(),
+      bottomNavigationBar: widget.showBannerAd ? const MindMatchBannerAd() : null,
       appBar:AppBar(automaticallyImplyLeading:false,title:Text(s.t('report'),style:TextStyle(fontSize:12,letterSpacing:isArabic?0:1,fontWeight:FontWeight.w900)),actions:[IconButton(onPressed:()=>Navigator.of(context).popUntil((route)=>route.isFirst),icon:const Icon(Icons.close_rounded))]),
       body: other != null && !_guessSubmitted ? _guessBeforeReveal(s) : SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(22,14,22,30),children:[
         RepaintBoundary(key: _resultCardKey, child: Container(padding:const EdgeInsets.fromLTRB(20,27,20,25),decoration:BoxDecoration(borderRadius:BorderRadius.circular(29),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF49316F),Color(0xFF211832),Color(0xFF15121F)]),border:Border.all(color:const Color(0xFF8065B4).withOpacity(.8)),boxShadow:[BoxShadow(color:mindPurple.withOpacity(.12),blurRadius:30,offset:const Offset(0,12))]),child:Column(children:[
