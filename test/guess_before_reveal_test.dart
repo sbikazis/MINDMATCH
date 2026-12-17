@@ -19,6 +19,7 @@ void main() {
         quizQuestions: questions,
         incomingChallenge: ChallengeData(answers: friendAnswers, questionIds: questions.map((q) => q.id).toList()),
         saveToHistory: false,
+        showBannerAd: false,
       ),
     ));
     await tester.pumpAndSettle();
