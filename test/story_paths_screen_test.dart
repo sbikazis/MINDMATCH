@@ -21,25 +21,35 @@ void main() {
       locale: Locale('en'),
       home: StoryPathsScreen(),
     ));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
 
     await tester.tap(find.text('Inspect the envelope'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     await tester.tap(find.text('Board the train'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     expect(find.text('A NEW BEGINNING'), findsOneWidget);
     await tester.tap(find.text('SAVE THIS ENDING'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
 
     expect(MindMatchJourney.instance.snapshot.value.totalXp, 30);
     await tester.tap(find.text('EXPLORE ANOTHER PATH'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     await tester.tap(find.text('Speak to the conductor'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     await tester.tap(find.text('Stay and help'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     await tester.tap(find.text('SAVE THIS ENDING'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('THE MOMENT THAT MATTERED'), findsOneWidget);
     expect(MindMatchJourney.instance.snapshot.value.totalXp, 40);
