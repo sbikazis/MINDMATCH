@@ -76,7 +76,6 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final language = Localizations.localeOf(context).languageCode;
     return Scaffold(
       backgroundColor: mindBackground,
       appBar: AppBar(
