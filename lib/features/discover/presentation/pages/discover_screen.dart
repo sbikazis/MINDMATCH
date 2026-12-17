@@ -4,6 +4,7 @@ import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/features/quick_play/presentation/quick_choice_modes_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
@@ -110,6 +111,35 @@ class DiscoverScreen extends StatelessWidget {
                         builder: (_) => QuizScreen(questions: quickMixQuestions()),
                       )),
                       icon: const Icon(Icons.arrow_forward_rounded, color: mindGold),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: const Color(0xFF725A9B)),
+                  ),
+                  child: Row(children: [
+                    Container(width: 42, height: 42, alignment: Alignment.center,
+                      decoration: BoxDecoration(color: mindPurple.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
+                      child: const Icon(Icons.bolt_rounded, color: mindLilac)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(isArabic ? 'ماذا تفضل؟ / تحدي 10 ثوانٍ' : s.languageCode == 'fr' ? 'Tu préfères ? / Sprint 10 s' : 'Would You Rather / 10-Second Sprint',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 3),
+                      Text(isArabic ? 'خمسة اختيارات ممتعة، مع مؤقت اختياري.' : s.languageCode == 'fr' ? 'Cinq dilemmes, avec chronomètre facultatif.' : 'Five playful dilemmas, with an optional timer.',
+                        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+                    ])),
+                    IconButton(
+                      tooltip: isArabic ? 'ابدأ' : s.languageCode == 'fr' ? 'Jouer' : 'Play',
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const QuickChoiceModesScreen(),
+                      )),
+                      icon: const Icon(Icons.arrow_forward_rounded, color: mindLilac),
                     ),
                   ]),
                 ),
