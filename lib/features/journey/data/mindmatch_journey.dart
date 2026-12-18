@@ -128,6 +128,9 @@ class MindMatchJourney {
   @visibleForTesting
   static Future<Directory> Function()? directoryProviderOverride;
 
+  @visibleForTesting
+  static bool disablePersistenceForTesting = false;
+
   Future<File> _file() async {
     final directory = directoryProviderOverride != null
         ? await directoryProviderOverride!()
@@ -184,6 +187,7 @@ class MindMatchJourney {
   Future<void> reset() async {
     await load();
     snapshot.value = const MindJourneySnapshot();
+    if (disablePersistenceForTesting) return;
     _writeQueue = _writeQueue.then((_) async {
       try {
         final file = await _file();
@@ -194,6 +198,7 @@ class MindMatchJourney {
   }
 
   Future<void> _persist() {
+    if (disablePersistenceForTesting) return Future<void>.value();
     _writeQueue = _writeQueue.then((_) async {
       try {
         final file = await _file();
