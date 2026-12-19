@@ -6,6 +6,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -271,14 +273,34 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
           if (session == null) {
             throw const LiveRoomException('Reconnect before submitting this answer.');
           }
-          final reveal = await session.submitQuestionAnswer(
+          return session.submitQuestionAnswer(
             questionIndex: questionIndex,
             answer: answer,
           );
-          if (questionIndex == ids.length - 1) {
-            await LiveRoomCredentialStore.clearProgress();
+        },
+        onLiveRoundCompleted: (ownAnswers) async {
+          final latest = _session?.latestSnapshot ?? _snapshot;
+          final reveals = latest?.revealedQuestions ?? const <Map<String, dynamic>>[];
+          if (latest?.finalReport == null || reveals.length != ids.length) {
+            throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
           }
-          return reveal;
+          final hostAnswers = reveals.map((item) => item['hostAnswer'] as int).toList(growable: false);
+          final participantAnswers = reveals.map((item) => item['participantAnswer'] as int).toList(growable: false);
+          final friendAnswers = credentials.isHost ? participantAnswers : hostAnswers;
+          if (ownAnswers.length != ids.length) {
+            throw const LiveRoomException('The local answer set is incomplete.');
+          }
+          await MindMatchHistory.instance.record(
+            answers: ownAnswers,
+            questionIds: ids,
+            friendAnswers: friendAnswers,
+          );
+          await MindMatchJourney.instance.complete(
+            eventId: 'mind-duel-live:${credentials.roomCode}',
+            activity: MindJourneyActivity.mindDuel,
+            questionIds: ids,
+          );
+          await LiveRoomCredentialStore.clearProgress();
         },
       ),
     ));
