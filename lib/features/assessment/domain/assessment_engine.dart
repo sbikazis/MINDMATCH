@@ -423,7 +423,9 @@ class AssessmentEngine {
   }) {
     if (questions.length != answers.length ||
         answers.length != otherAnswers.length ||
-        questions.isEmpty) {
+        questions.isEmpty ||
+        otherAnswers.asMap().entries.any((entry) =>
+            entry.value < 0 || entry.value >= questions[entry.key].options.length)) {
       throw ArgumentError('Both players must answer the same question set.');
     }
     final dimensions = {
@@ -449,7 +451,8 @@ class AssessmentEngine {
 
   static double? compatibilityPercent(List<int> first, List<int> second) {
     if (first.isEmpty || first.length != second.length ||
-        first.any((value) => value < 0) || second.any((value) => value < 0)) {
+        first.any((value) => value < 0 || value > 3) ||
+        second.any((value) => value < 0 || value > 3)) {
       return null;
     }
     final matches = List<int>.generate(first.length, (index) => index)
