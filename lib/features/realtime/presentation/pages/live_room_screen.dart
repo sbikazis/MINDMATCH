@@ -222,6 +222,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _autoReconnectTimer = null;
     _autoReconnectAttempt = 0;
     await LiveRoomCredentialStore.clear();
+    await LiveRoomCredentialStore.clearProgress();
     final session = _session;
     _session = null;
     _subscription?.cancel();
@@ -469,6 +470,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       // Local credentials must still be cleared if the connection has dropped.
     }
     await LiveRoomCredentialStore.clear();
+    await LiveRoomCredentialStore.clearProgress();
     _session = null;
     _subscription?.cancel();
     _subscription = null;
