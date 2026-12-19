@@ -336,7 +336,18 @@ export class MindMatchRoom extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ participantId: participant.id, role: participant.role });
-    server.send(JSON.stringify({ type: "room_snapshot", snapshot: this.snapshot() }));
+    const snapshot = this.snapshot();
+    const ownCurrentAnswer = this.ctx.storage.sql.exec(
+      "SELECT answer FROM round_answers WHERE question_index = ? AND participant_id = ?",
+      snapshot.currentQuestionIndex,
+      participant.id
+    ).toArray()[0];
+    server.send(JSON.stringify({
+      type: "room_snapshot",
+      snapshot,
+      myCurrentQuestionIndex: snapshot.currentQuestionIndex,
+      myCurrentAnswer: ownCurrentAnswer?.answer ?? null,
+    }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
