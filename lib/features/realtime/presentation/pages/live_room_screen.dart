@@ -285,6 +285,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       );
       await LiveRoomCredentialStore.markCompletionRecorded(credentials.roomCode);
       await LiveRoomCredentialStore.clearProgress();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
     } finally {
       _completionRecording = false;
     }
