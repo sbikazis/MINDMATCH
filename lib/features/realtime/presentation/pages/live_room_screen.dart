@@ -268,10 +268,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
           if (session == null) {
             throw const LiveRoomException('Reconnect before submitting this answer.');
           }
-          return session.submitQuestionAnswer(
+          final reveal = await session.submitQuestionAnswer(
             questionIndex: questionIndex,
             answer: answer,
           );
+          if (questionIndex == ids.length - 1) {
+            await LiveRoomCredentialStore.clearProgress();
+          }
+          return reveal;
         },
       ),
     ));
