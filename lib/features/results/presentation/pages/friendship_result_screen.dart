@@ -176,6 +176,12 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
     final groups = _groups(language);
     final total = widget.questions.length;
     final different = total - _matches;
+    final firstDifferentIndex = other == null
+        ? -1
+        : List<int>.generate(total, (index) => index).firstWhere(
+            (index) => widget.answers[index] != other.answers[index],
+            orElse: () => -1,
+          );
 
     return Scaffold(
       appBar: AppBar(
@@ -283,6 +289,45 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                       style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.55),
                     ),
                   ),
+                ]),
+              ),
+            if (other != null && _guessSubmitted && firstDifferentIndex >= 0)
+              _panel(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    _t('A DIFFERENT PERSPECTIVE', 'وجهة نظر مختلفة', 'UNE AUTRE PERSPECTIVE', language),
+                    style: const TextStyle(color: mindCyan, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    localizedQuestion(widget.questions[firstDifferentIndex], language).prompt,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, height: 1.45),
+                  ),
+                  const SizedBox(height: 10),
+                  _answerLine(
+                    _t('You', 'أنت', 'Toi', language),
+                    localizedQuestion(widget.questions[firstDifferentIndex], language).options[widget.answers[firstDifferentIndex]],
+                  ),
+                  _answerLine(
+                    _t('Friend', 'صديقك', 'Ami', language),
+                    localizedQuestion(widget.questions[firstDifferentIndex], language).options[other!.answers[firstDifferentIndex]],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    _t('A useful question to explore together—not a disagreement to win.', 'سؤال مفيد لاستكشاف وجهتي نظركما، وليس خلافاً يجب أن ينتصر فيه أحد.', 'Une question à explorer ensemble, pas un désaccord à gagner.'),
+                    style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.45),
+                  ),
+                ]),
+              ),
+            if (other != null && _guessSubmitted && firstDifferentIndex < 0)
+              _panel(
+                child: Row(children: [
+                  const Icon(Icons.auto_awesome_rounded, color: mindSuccess),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(
+                    _t('All answers aligned in this round. You can still explore why each choice mattered to you.', 'تطابقت جميع الإجابات في هذه الجولة. لا يزال بإمكانكما استكشاف سبب أهمية كل اختيار لكل منكما.', 'Toutes les réponses concordent dans cette partie. Vous pouvez tout de même explorer ce qui rend chaque choix important.'),
+                    style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5),
+                  )),
                 ]),
               ),
             _sectionTitle(_t('YOUR INDIVIDUAL REFLECTION', 'قراءتك الشخصية', 'TA RÉFLEXION PERSONNELLE')),
