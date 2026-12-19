@@ -33,6 +33,14 @@ void main() {
         ...personalityLabQuestions.map((question) => question.id),
       };
       expect(mindThemeByQuestionId.keys.toSet(), unorderedEquals(catalogIds));
+      expect(
+        mindThemeByQuestionId.values.expand((themes) => themes).toSet(),
+        unorderedEquals(MindTheme.values.toSet()),
+      );
+      expect(
+        mindThemeByQuestionId.values.every((themes) => themes.isNotEmpty),
+        isTrue,
+      );
     });
 
     test('does not infer themes from untagged questions', () {
