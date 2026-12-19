@@ -88,6 +88,34 @@ describe("MINDMATCH realtime room integration", () => {
       const room = env.ROOMS.getByName(created.roomCode);
       const waitingSnapshot = await room.snapshot();
       expect(waitingSnapshot.revealedQuestions).toHaveLength(index);
+      if (index === 0) {
+        const retryAck = nextMessage(hostSocket, "question_answer_ack");
+        hostSocket.send(JSON.stringify({
+          type: "submit_question",
+          requestId: "host-retry-same",
+          questionIndex: 0,
+          answer: hostAnswers[0],
+        }));
+        expect((await retryAck).questionIndex).toBe(0);
+
+        const outOfOrderEvent = nextMessage(hostSocket, "protocol_error");
+        hostSocket.send(JSON.stringify({
+          type: "submit_question",
+          requestId: "host-out-of-order",
+          questionIndex: 1,
+          answer: hostAnswers[1],
+        }));
+        expect((await outOfOrderEvent).code).toBe("out_of_order_question");
+
+        const conflictingEvent = nextMessage(hostSocket, "protocol_error");
+        hostSocket.send(JSON.stringify({
+          type: "submit_question",
+          requestId: "host-conflict",
+          questionIndex: 0,
+          answer: (hostAnswers[0] + 1) % 4,
+        }));
+        expect((await conflictingEvent).code).toBe("answer_already_locked");
+      }
       friendSocket.send(JSON.stringify({
         type: "submit_question",
         requestId: `friend-${index}`,
