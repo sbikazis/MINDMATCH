@@ -245,12 +245,29 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
       return;
     }
+    final credentials = _credentials;
+    if (credentials == null) return;
+    final draft = await LiveRoomCredentialStore.loadProgress(
+      roomCode: credentials.roomCode,
+      questionIds: ids,
+    );
+    if (!mounted) return;
     _openingQuiz = true;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => QuizScreen(
         questions: questions,
+        initialAnswers: (draft?['answers'] as List<int>?) ?? const [],
+        initialQuestionIndex: (draft?['currentIndex'] as int?) ?? 0,
+        onLiveProgressChanged: (currentIndex, answers) =>
+            LiveRoomCredentialStore.saveProgress(
+          roomCode: credentials.roomCode,
+          questionIds: ids,
+          currentIndex: currentIndex,
+          answers: answers,
+        ),
         onLiveAnswersSubmitted: (answers) async {
           await _session?.submitAnswers(answers);
+          await LiveRoomCredentialStore.clearProgress();
         },
       ),
     ));
