@@ -75,7 +75,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       final answers = value['answers'];
       final predictions = value['predictions'];
       final stage = value['stage'];
-      if (ids is! List || ids.length != 50 ||
+      if (ids is! List || ![5, 50].contains(ids.length) ||
           !ids.every((id) => id is String) ||
           answers is! List || predictions is! List ||
           !answers.every((answer) => answer is int && answer >= 0 && answer <= 3) ||
@@ -85,15 +85,16 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       }
       final byId = {for (final question in mindMatchQuestions) question.id: question};
       final restoredQuestions = ids.cast<String>().map((id) => byId[id]).whereType<QuizQuestion>().toList();
-      if (restoredQuestions.length != 50 ||
-          answers.length > 50 || predictions.length > 50) {
+      final roundLength = ids.length;
+      if (restoredQuestions.length != roundLength ||
+          answers.length > roundLength || predictions.length > roundLength) {
         throw const FormatException('Mind Duel questions are unavailable');
       }
       final restoredIndex = (value['current'] as num?)?.toInt() ?? 0;
       final isCreator = value['creator'] == true;
       final soloMode = value['soloMode'] == true;
       final invite = value['invite'] as String?;
-      if (restoredIndex < 0 || restoredIndex >= 50) {
+      if (restoredIndex < 0 || restoredIndex >= roundLength) {
         throw const FormatException('Invalid Mind Duel position');
       }
       final answerCount = answers.length;
@@ -101,13 +102,16 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       final validState = stage == 'answer'
           ? isCreator && answerCount >= restoredIndex && answerCount <= restoredIndex + 1
           : stage == 'predict'
-              ? !isCreator && answerCount == 50 &&
+              ? !isCreator && answerCount == roundLength &&
                   predictionCount >= restoredIndex && predictionCount <= restoredIndex + 1
               : stage == 'questionReveal'
-                  ? !isCreator && answerCount == 50 &&
+                  ? !isCreator && answerCount == roundLength &&
                       predictionCount == restoredIndex + 1
-                  : stage == 'invite' && isCreator && answerCount == 50 &&
-                      invite != null && invite.startsWith(MindDuelCodec.prefix);
+                  : stage == 'invite' && isCreator && answerCount == roundLength &&
+                      invite != null &&
+                      (roundLength == 50
+                          ? invite.startsWith(MindDuelCodec.prefix)
+                          : invite.startsWith(MindDuelCodec.legacyPrefix));
       if (!validState) throw const FormatException('Inconsistent Mind Duel draft state');
       if (!mounted) return;
       setState(() {
