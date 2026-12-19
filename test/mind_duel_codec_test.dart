@@ -1,31 +1,71 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/challenges/data/mind_duel_codec.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 void main() {
-  const questions = [
-    QuizQuestion(id: 'q1', prompt: 'Q1', options: ['A','B','C','D'], category: 'TEST'),
-    QuizQuestion(id: 'q2', prompt: 'Q2', options: ['A','B','C','D'], category: 'TEST'),
-    QuizQuestion(id: 'q3', prompt: 'Q3', options: ['A','B','C','D'], category: 'TEST'),
-    QuizQuestion(id: 'q4', prompt: 'Q4', options: ['A','B','C','D'], category: 'TEST'),
-    QuizQuestion(id: 'q5', prompt: 'Q5', options: ['A','B','C','D'], category: 'TEST'),
-  ];
-  test('MD1 invitation round-trips five stable question IDs and answers', () {
-    final code = MindDuelCodec.encode(questions, [0, 1, 2, 3, 0]);
+  final questions = List<QuizQuestion>.generate(
+    50,
+    (index) => QuizQuestion(
+      id: 'q${index + 1}',
+      prompt: 'Question ${index + 1}',
+      options: const ['A', 'B', 'C', 'D'],
+      category: 'TEST',
+    ),
+    growable: false,
+  );
+  final answers = List<int>.generate(50, (index) => index % 4);
+
+  String legacyCode() {
+    final payload = jsonEncode({
+      'v': 1,
+      'q': questions.take(5).map((question) => question.id).toList(),
+      'a': [0, 1, 2, 3, 0],
+    });
+    return 'MD1-${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}';
+  }
+
+  test('MD2 invitation round-trips fifty stable question IDs and answers', () {
+    final code = MindDuelCodec.encode(questions, answers);
     final decoded = MindDuelCodec.decode(code, questions);
+    expect(code.startsWith('MD2-'), isTrue);
     expect(decoded.questions.map((q) => q.id), questions.map((q) => q.id));
-    expect(decoded.answers, [0, 1, 2, 3, 0]);
+    expect(decoded.answers, answers);
   });
-  test('MD1 remains separate from MM1', () {
-    final code = MindDuelCodec.encode(questions, [0, 1, 2, 3, 0]);
-    expect(code.startsWith('MD1-'), isTrue);
+
+  test('MD1 legacy invitations remain decodable without being generated as MD2', () {
+    final decoded = MindDuelCodec.decode(legacyCode(), questions);
+    expect(decoded.questions.map((q) => q.id), questions.take(5).map((q) => q.id));
+    expect(decoded.answers, [0, 1, 2, 3, 0]);
     expect(() => MindDuelCodec.decode('MD1-', questions), throwsFormatException);
   });
-  test('score returns correct prediction count', () {
-    expect(MindDuelCodec.score([0,1,2,3,0], [0,3,2,1,0]), 3);
+
+  test('MD2 refuses to generate an incomplete five-question invitation', () {
+    expect(
+      () => MindDuelCodec.encode(questions.take(5).toList(), [0, 1, 2, 3, 0]),
+      throwsArgumentError,
+    );
   });
+
+  test('score returns the number of matching predictions', () {
+    final predicted = List<int>.of(answers);
+    predicted[1] = (predicted[1] + 1) % 4;
+    predicted[8] = (predicted[8] + 1) % 4;
+    expect(MindDuelCodec.score(answers, predicted), 48);
+  });
+
   test('rejects duplicate question IDs and invalid answers', () {
-    expect(() => MindDuelCodec.encode([questions[0], questions[0], ...questions.skip(2)], [0,1,2,3,0]), throwsArgumentError);
-    expect(() => MindDuelCodec.encode(questions, [0,1,2,3,4]), throwsArgumentError);
+    final duplicateQuestions = List<QuizQuestion>.of(questions);
+    duplicateQuestions[49] = duplicateQuestions[0];
+    expect(
+      () => MindDuelCodec.encode(duplicateQuestions, answers),
+      throwsArgumentError,
+    );
+    final invalidAnswers = List<int>.of(answers)..[49] = 4;
+    expect(
+      () => MindDuelCodec.encode(questions, invalidAnswers),
+      throwsArgumentError,
+    );
   });
 }
