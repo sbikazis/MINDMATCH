@@ -126,6 +126,44 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                 const SizedBox(height: 13),
                 _constellation(progress, Localizations.localeOf(context).languageCode),
                 const SizedBox(height: 14),
+                Text(_copy('THEME LIST', 'قائمة الموضوعات', 'LISTE DES THÈMES'),
+                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                const SizedBox(height: 8),
+                ...MindTheme.values.map((theme) {
+                  final tagged = mindThemeByQuestionId.entries
+                      .where((entry) => entry.value.contains(theme))
+                      .map((entry) => entry.key).toSet();
+                  final found = tagged.intersection(progress.discoveredQuestionIds).length;
+                  final unlocked = progress.discoveredThemes.contains(theme);
+                  final language = Localizations.localeOf(context).languageCode;
+                  return Semantics(
+                    button: true,
+                    label: '${_themeName(theme, language)}. $found of 2 questions explored. ${unlocked ? 'Discovered' : 'Not yet discovered'}.',
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 7),
+                      decoration: BoxDecoration(
+                        color: mindSurface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: mindBorder),
+                      ),
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 2),
+                        leading: Icon(_themeIcon(theme), color: unlocked ? mindLilac : mindMuted, size: 20),
+                        title: Text(_themeName(theme, language),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                        subtitle: Text(_copy('$found of 2 distinct questions explored',
+                          'تم استكشاف $found من سؤالين مختلفين',
+                          ' $found questions distinctes explorées'.trim()),
+                          style: const TextStyle(color: mindMuted, fontSize: 10)),
+                        trailing: Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+                          color: unlocked ? mindSuccess : mindMuted, size: 17),
+                        onTap: () => _showThemeDetails(theme, language, tagged, progress),
+                      ),
+                    ),
+                  );
+                }),
+                const SizedBox(height: 14),
                 Text(_copy('YOUR JOURNEY', 'تقدمك', 'TA PROGRESSION'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
                 const SizedBox(height: 10),
