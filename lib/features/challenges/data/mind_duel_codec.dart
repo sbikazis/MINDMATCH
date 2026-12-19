@@ -17,7 +17,7 @@ class MindDuelCodec {
     if (![5, 50].contains(questions.length) || answers.length != questions.length ||
         questions.map((q) => q.id).toSet().length != questions.length ||
         answers.any((a) => a < 0 || a > 3)) {
-      throw ArgumentError('A Mind Duel needs five legacy or fifty current unique questions and valid answers.');
+      throw ArgumentError('A current Mind Duel invitation needs fifty unique questions and valid answers.');
     }
     final payload = jsonEncode({
       'v': 2,
