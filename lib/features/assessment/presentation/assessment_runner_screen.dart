@@ -238,20 +238,30 @@ class _AssessmentRunnerScreenState extends State<AssessmentRunnerScreen> {
           }),
         );
       case AssessmentQuestionType.ratingScale:
-        final selected = answer?.scaleValue;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        final selected = answer?.scaleValue ?? question.minimum;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var value = question.minimum; value <= question.maximum; value++)
-              ChoiceChip(
-                label: Text('$value'),
-                selected: selected == value,
-                onSelected: (_) => _setAnswer(AssessmentAnswer(
-                  questionId: question.id,
-                  scaleValue: value,
-                )),
-              ),
+            Center(child: Text('$selected',
+                style: const TextStyle(color: mindGold, fontSize: 28, fontWeight: FontWeight.w900))),
+            Slider(
+              value: selected.toDouble(),
+              min: question.minimum.toDouble(),
+              max: question.maximum.toDouble(),
+              divisions: question.maximum - question.minimum,
+              label: '$selected',
+              onChanged: (value) => _setAnswer(AssessmentAnswer(
+                questionId: question.id,
+                scaleValue: value.round(),
+              )),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('${question.minimum}', style: const TextStyle(color: mindMuted, fontSize: 10)),
+                Text('${question.maximum}', style: const TextStyle(color: mindMuted, fontSize: 10)),
+              ],
+            ),
           ],
         );
       case AssessmentQuestionType.freeText:
