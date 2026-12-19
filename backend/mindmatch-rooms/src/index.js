@@ -433,10 +433,22 @@ export class MindMatchRoom extends DurableObject {
             "SELECT participant_id, answer FROM round_answers WHERE question_index = ?",
             index
           ).toArray();
+          const ownAnswer = oldPair.find((item) => item.participant_id === participant.participantId);
           const oldHost = oldPair.find((item) => item.participant_id === "host");
           const oldGuest = oldPair.find((item) => item.participant_id !== "host");
+          if (ownAnswer && ownAnswer.answer !== answer) {
+            reject("answer_already_locked");
+            return;
+          }
           if (oldHost && oldGuest) {
-            this.send(socket, { type: "question_revealed", questionIndex: index, hostAnswer: oldHost.answer, participantAnswer: oldGuest.answer });
+            const reveal = {
+              type: "question_revealed",
+              questionIndex: index,
+              hostAnswer: oldHost.answer,
+              participantAnswer: oldGuest.answer,
+              snapshot: this.snapshot(),
+            };
+            this.send(socket, reveal);
             this.send(socket, { type: "question_answer_ack", requestId, questionIndex: index });
             return;
           }
@@ -460,8 +472,6 @@ export class MindMatchRoom extends DurableObject {
           const host = pair.find((item) => item.participant_id === "host");
           const guest = pair.find((item) => item.participant_id !== "host");
           if (!host || !guest) { reject("invalid_round_state"); return; }
-          const reveal = { type: "question_revealed", questionIndex: index, hostAnswer: host.answer, participantAnswer: guest.answer };
-          this.broadcast(reveal);
           const nextIndex = index + 1;
           if (nextIndex === ids.length) {
             this.ctx.storage.sql.exec("UPDATE room SET status = 'completed' WHERE singleton = 1");
@@ -472,12 +482,28 @@ export class MindMatchRoom extends DurableObject {
             const guestAnswers = answers.filter((item) => item.participant_id !== "host").map((item) => item.answer);
             const score = calculateMatchPercent(hostAnswers, guestAnswers);
             this.ctx.storage.sql.exec("UPDATE participants SET score = ?, answers = '[]' WHERE role IN ('host','participant')", score);
-            this.broadcast({ type: "round_completed", snapshot: this.snapshot() });
+          }
+          const snapshot = this.snapshot();
+          const reveal = {
+            type: "question_revealed",
+            questionIndex: index,
+            hostAnswer: host.answer,
+            participantAnswer: guest.answer,
+            snapshot,
+          };
+          this.broadcast(reveal);
+          if (nextIndex === ids.length) {
+            this.broadcast({ type: "round_completed", snapshot });
           } else {
-            this.broadcast({ type: "question_advanced", currentQuestionIndex: nextIndex });
+            this.broadcast({ type: "question_advanced", currentQuestionIndex: nextIndex, snapshot });
           }
         } else {
-          this.broadcast({ type: "question_waiting", questionIndex: index, answeredCount: 1 });
+          this.broadcast({
+            type: "question_waiting",
+            questionIndex: index,
+            answeredCount: 1,
+            snapshot: this.snapshot(),
+          });
         }
         return;
       }
