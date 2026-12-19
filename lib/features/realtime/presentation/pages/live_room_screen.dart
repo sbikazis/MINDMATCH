@@ -159,7 +159,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _snapshot = latestSnapshot ?? credentials.snapshot;
     _error = null;
     _notice = null;
-    unawaited(LiveRoomCredentialStore.save(credentials));
+    unawaited(LiveRoomCredentialStore.save(_credentials!));
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
