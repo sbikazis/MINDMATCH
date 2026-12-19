@@ -11,11 +11,15 @@ export function validateRoomCode(value) {
 export function validateCreatePayload(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const { questionIds, hostAnswers } = value;
-  if (!Array.isArray(questionIds) || !Array.isArray(hostAnswers)) return false;
-  if (![7, 14, 28, 50].includes(questionIds.length) || questionIds.length !== hostAnswers.length) return false;
+  if (!Array.isArray(questionIds) || ![7, 14, 28, 50].includes(questionIds.length)) return false;
   if (!questionIds.every((id) => typeof id === "string" && id.trim().length > 0 && id.length <= 96)) return false;
   if (new Set(questionIds).size !== questionIds.length) return false;
-  return hostAnswers.every((answer) => Number.isInteger(answer) && answer >= 0 && answer <= 3);
+  // New simultaneous rounds omit host answers. The optional array remains
+  // accepted only for compatibility with already-installed legacy clients.
+  if (hostAnswers === undefined) return true;
+  return Array.isArray(hostAnswers) &&
+    hostAnswers.length === questionIds.length &&
+    hostAnswers.every((answer) => Number.isInteger(answer) && answer >= 0 && answer <= 3);
 }
 
 export function normalizeParticipantName(value) {
