@@ -6,6 +6,7 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/daily/presentation/daily_mind_moment_screen.dart';
+import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
@@ -256,6 +257,48 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Material(
+                        color: mindSurface,
+                        borderRadius: BorderRadius.circular(22),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(22),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => const MindDuelScreen(),
+                          )),
+                          child: Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: const Color(0xFF7957FF).withOpacity(.55)),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topLeft, end: Alignment.bottomRight,
+                                colors: [Color(0xFF30204F), Color(0xFF171326), Color(0xFF14112A)],
+                              ),
+                              boxShadow: [BoxShadow(color: mindPurple.withOpacity(.12), blurRadius: 24, spreadRadius: 1)],
+                            ),
+                            child: Row(children: [
+                              Container(width: 54, height: 54,
+                                decoration: BoxDecoration(shape: BoxShape.circle,
+                                  gradient: const LinearGradient(colors: [Color(0xFF7957FF), Color(0xFFF45BCB)]),
+                                  boxShadow: [BoxShadow(color: mindPurple.withOpacity(.35), blurRadius: 20)]),
+                                child: const Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 29)),
+                              const SizedBox(width: 15),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(language == 'ar' ? 'MIND DUEL · مواجهة العقول' : language == 'fr' ? 'MIND DUEL · Duel des esprits' : 'MIND DUEL',
+                                  style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8)),
+                                const SizedBox(height: 5),
+                                Text(language == 'ar' ? 'هل تعرف صديقك حقاً؟' : language == 'fr' ? 'Connais-tu vraiment ton ami ?' : 'Can you read your friend’s mind?',
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                                const SizedBox(height: 4),
+                                Text(language == 'ar' ? 'خمسة أسئلة. توقعات. كشف مفاجئ.' : language == 'fr' ? 'Cinq questions. Des prédictions. Une révélation.' : 'Five questions. Predictions. One big reveal.',
+                                  style: const TextStyle(color: mindMuted, fontSize: 11)),
+                              ])),
+                              const Icon(Icons.arrow_forward_ios_rounded, color: mindLilac, size: 16),
+                            ]),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
