@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 void main() {
   const definition = AssessmentDefinition(
@@ -106,6 +107,28 @@ void main() {
       ]),
       isNotEmpty,
     );
+  });
+
+  test('legacy four-option packs adapt to the shared report model', () {
+    const questions = [
+      QuizQuestion(id: 'a', prompt: 'A?', options: ['A', 'B', 'C', 'D'], category: 'Focus'),
+      QuizQuestion(id: 'b', prompt: 'B?', options: ['A', 'B', 'C', 'D'], category: 'Focus'),
+    ];
+    final report = AssessmentEngine.evaluateLegacyChoices(
+      assessmentId: 'legacy-pack',
+      title: 'Legacy pack',
+      questions: questions,
+      answers: const [0, 3],
+      dimensionByQuestionId: const {'a': 'focus', 'b': 'focus'},
+      optionScoresByQuestionId: const {
+        'a': {0: 0, 1: 33.333, 2: 66.667, 3: 100},
+        'b': {0: 0, 1: 33.333, 2: 66.667, 3: 100},
+      },
+    );
+    expect(report.overallScore, closeTo(50, 0.01));
+    expect(report.dimensions.single.key, 'focus');
+    expect(report.questionCount, 2);
+    expect(report.answeredCount, 2);
   });
 
   test('compatibility scoring is exact and rejects mismatched answer sets', () {
