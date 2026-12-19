@@ -26,6 +26,8 @@ class FriendshipResultScreen extends StatefulWidget {
 
 class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
   bool _copied = false;
+  int? _predictedMatches;
+  bool _guessSubmitted = false;
 
   String _t(String en, String ar, String fr, [String? language]) {
     final code = language ?? AppStrings.of(context).languageCode;
@@ -199,7 +201,9 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                   Text(
                     other == null
                         ? _t('A closer look at your perspective', 'قراءة أعمق لوجهة نظرك', 'Un regard plus profond sur ta perspective', language)
-                        : _t('Two perspectives. One honest conversation.', 'وجهتا نظر وحوار صادق واحد', 'Deux perspectives. Un dialogue sincère.', language),
+                        : !_guessSubmitted
+                            ? _t('Before the reveal, make your prediction.', 'قبل الكشف، توقّع النتيجة.', 'Avant la révélation, fais ta prédiction.', language)
+                            : _t('Two perspectives. One honest conversation.', 'وجهتا نظر وحوار صادق واحد', 'Deux perspectives. Un dialogue sincère.', language),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, height: 1.3),
                   ),
@@ -207,11 +211,13 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                   Text(
                     other == null
                         ? _t('Your answers are a starting point for understanding what you value in friendship.', 'إجاباتك نقطة بداية لفهم ما تقدّره في الصداقة.', 'Tes réponses ouvrent une réflexion sur ce qui compte dans une amitié.', language)
-                        : _t('$_matches of $total answers were the same. $different opened a different perspective.', 'تطابقت اختياراتكما في $_matches من أصل $total سؤالاً، واختلفتما في $different أسئلة فتحت زاوية أخرى للنقاش.', '$_matches réponses sur $total étaient identiques. $different révèlent une autre perspective.', language),
+                        : !_guessSubmitted
+                            ? _t('How many of the $total answers do you think will match? Your prediction will not change the actual match score.', 'كم إجابة تتوقع أن تتطابق من أصل $total؟ توقّعك لن يغيّر نتيجة التطابق الفعلية.', 'Combien de réponses sur $total penses-tu être identiques ? Ta prédiction ne changera pas le score réel.')
+                            : _t('$_matches of $total answers were the same. $different opened a different perspective.', 'تطابقت اختياراتكما في $_matches من أصل $total سؤالاً، واختلفتما في $different أسئلة فتحت زاوية أخرى للنقاش.', '$_matches réponses sur $total étaient identiques. $different révèlent une autre perspective.', language),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.6),
                   ),
-                  if (other != null) ...[
+                  if (other != null && _guessSubmitted) ...[
                     const SizedBox(height: 17),
                     Row(children: [
                       Expanded(child: _stat('$_matches', _t('Shared answers', 'اختيارات متشابهة', 'Réponses communes', language))),
@@ -222,13 +228,70 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                 ],
               ),
             ),
+            if (other != null && !_guessSubmitted)
+              _panel(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    _t('GUESS BEFORE REVEAL', 'توقّع قبل الكشف', 'DEVINE AVANT LA RÉVÉLATION', language),
+                    style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8),
+                  ),
+                  const SizedBox(height: 9),
+                  Text(
+                    _t('How many answers do you think you and your friend matched?', 'كم إجابة تتوقع أن تكون متطابقة بينك وبين صديقك؟', 'Combien de réponses penses-tu avoir en commun avec ton ami ?', language),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.4),
+                  ),
+                  const SizedBox(height: 8),
+                  Slider(
+                    value: (_predictedMatches ?? (total / 2).round()).toDouble(),
+                    min: 0,
+                    max: total.toDouble(),
+                    divisions: total,
+                    label: _predictedMatches == null ? null : '$_predictedMatches/$total',
+                    onChanged: (value) => setState(() => _predictedMatches = value.round()),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.center,
+                    child: Text(
+                      _predictedMatches == null
+                          ? _t('Move the slider to make your prediction', 'حرّك المؤشر لتسجيل توقّعك', 'Déplace le curseur pour faire ta prédiction', language)
+                          : _t('Your prediction: $_predictedMatches of $total', 'توقّعك: $_predictedMatches من $total', 'Ta prédiction : $_predictedMatches sur $total', language),
+                      style: const TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      onPressed: _predictedMatches == null ? null : () => setState(() => _guessSubmitted = true),
+                      icon: const Icon(Icons.visibility_rounded),
+                      label: Text(_t('REVEAL THE MATCH', 'اكشف نتيجة التطابق', 'RÉVÉLER LE MATCH', language)),
+                    ),
+                  ),
+                ]),
+              ),
+            if (other != null && _guessSubmitted && _predictedMatches != null)
+              _panel(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Icon(Icons.insights_rounded, color: mindGold, size: 21),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _predictedMatches == _matches
+                          ? _t('Exact prediction! You guessed the number of shared answers correctly. Your match score remains $_matches/$total.', 'توقّع دقيق! خمّنت عدد الإجابات المتطابقة بشكل صحيح. نتيجة التطابق الفعلية هي $_matches/$total.', 'Prédiction exacte ! Tu as deviné le nombre de réponses communes. Le score réel reste $_matches/$total.')
+                          : _t('You predicted $_predictedMatches shared answers; the actual result is $_matches/$total (off by ${(_predictedMatches! - _matches).abs()}). Prediction accuracy is separate from the match score.', 'توقّعت $_predictedMatches إجابة متطابقة؛ والنتيجة الفعلية $_matches/$total (الفارق ${(_predictedMatches! - _matches).abs()}). دقة التوقّع منفصلة عن نتيجة التطابق.', 'Tu avais prévu $_predictedMatches réponses communes ; le résultat réel est $_matches/$total (écart de ${(_predictedMatches! - _matches).abs()}). La précision de ta prédiction est distincte du score du match.'),
+                      style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.55),
+                    ),
+                  ),
+                ]),
+              ),
             _sectionTitle(_t('YOUR INDIVIDUAL REFLECTION', 'قراءتك الشخصية', 'TA RÉFLEXION PERSONNELLE')),
             _profileSummaryPanel(
               heading: _t('Your friendship profile', 'ملفك في الصداقة', 'Ton profil en amitié', language),
               answers: widget.answers,
               language: language,
             ),
-            if (other != null) _profileSummaryPanel(
+            if (other != null && _guessSubmitted) _profileSummaryPanel(
               heading: _t('Your friend’s profile', 'ملف صديقك في الصداقة', 'Le profil de ton ami', language),
               answers: other.answers,
               language: language,
@@ -268,7 +331,7 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                 }),
               ]),
             ),
-            if (other != null) ...[
+            if (other != null && _guessSubmitted) ...[
               _sectionTitle(_t('HOW YOUR PERSPECTIVES MEET', 'كيف تلتقي وجهتا نظركما', 'COMMENT VOS PERSPECTIVES SE RENCONTRENT')),
               ...groups.entries.map((entry) {
                 final indices = entry.value;
@@ -320,7 +383,7 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                 icon: const Icon(Icons.ios_share_rounded),
                 label: Text(_t('SHARE OUR REFLECTION', 'شارك ملخصنا', 'PARTAGER NOTRE RÉFLEXION', language)),
               )),
-            ] else ...[
+            ] else if (other == null) ...[
               _sectionTitle(_t('INVITE YOUR FRIEND', 'ادعُ صديقك', 'INVITE TON AMI')),
               _panel(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
