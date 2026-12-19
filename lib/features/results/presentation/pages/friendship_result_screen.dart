@@ -39,17 +39,32 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
   void initState() {
     super.initState();
     final otherAnswers = widget.incomingChallenge?.answers;
-    final compatibility = otherAnswers == null
-        ? null
-        : AssessmentEngine.compatibilityPercent(widget.answers, otherAnswers);
+    final report = otherAnswers == null
+        ? AssessmentEngine.evaluateLegacyChoices(
+            assessmentId: 'deep_friendship',
+            title: 'Deep Friendship',
+            questions: widget.questions,
+            answers: widget.answers,
+          )
+        : AssessmentEngine.evaluateCompatibility(
+            assessmentId: 'deep_friendship',
+            title: 'Deep Friendship',
+            questions: widget.questions,
+            answers: widget.answers,
+            otherAnswers: otherAnswers,
+          );
     if (widget.saveToHistory) unawaited(MindMatchHistory.instance.record(
       answers: widget.answers,
       questionIds: widget.questions.map((question) => question.id).toList(growable: false),
       friendAnswers: otherAnswers,
-      assessmentId: 'deep_friendship',
-      assessmentTitle: 'Deep Friendship',
-      overallScore: compatibility,
-      dimensionScores: compatibility == null ? const {} : {'perspective_match': compatibility},
+      assessmentId: report.assessmentId,
+      assessmentTitle: report.assessmentTitle,
+      overallScore: report.overallScore,
+      dimensionScores: {
+        for (final dimension in report.dimensions)
+          dimension.key: dimension.score,
+      },
+      assessmentReport: report.toJson(),
     ));
   }
 
