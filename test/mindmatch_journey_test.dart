@@ -73,6 +73,7 @@ void main() {
       expect(MindJourneyActivity.mindDuel.xp, 40);
       expect(MindJourneyActivity.newPassportTheme.xp, 20);
       expect(MindJourneyActivity.alternateStoryEnding.xp, 10);
+      expect(MindJourneyActivity.questionExploration.xp, 0);
     });
   });
 }
