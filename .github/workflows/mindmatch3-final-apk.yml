@@ -76,7 +76,7 @@ jobs:
         run: |
           mkdir -p build/final-delivery
           {
-            echo "Product: MINDMATCH 3.0"
+            echo "Product: MINDMATCH 3.0 — user test build"
             echo "Version: $(sed -n 's/^version: //p' pubspec.yaml)"
             echo "Package: com.sbikazis.mindmatch"
             echo "Commit: $GITHUB_SHA"
