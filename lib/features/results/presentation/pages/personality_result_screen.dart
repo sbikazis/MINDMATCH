@@ -53,6 +53,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
           for (final dimension in assessmentReport.dimensions)
             dimension.key: dimension.score,
         },
+        assessmentReport: assessmentReport.toJson(),
       ));
     }
   }
