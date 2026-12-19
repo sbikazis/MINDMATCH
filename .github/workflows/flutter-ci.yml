@@ -10,6 +10,7 @@ on:
       - ".github/workflows/flutter-ci.yml"
       - ".github/workflows/build-test-apk.yml"
       - ".github/workflows/pages.yml"
+      - ".github/workflows/mindmatch3-final-apk.yml"
   pull_request:
     branches: [main]
     paths-ignore:
@@ -19,6 +20,7 @@ on:
       - ".github/workflows/flutter-ci.yml"
       - ".github/workflows/build-test-apk.yml"
       - ".github/workflows/pages.yml"
+      - ".github/workflows/mindmatch3-final-apk.yml"
 
 permissions:
   contents: read
