@@ -233,8 +233,23 @@ class AssessmentEngine {
       }
     }
     for (final question in definition.questions) {
-      if (question.dimensionWeights.values.any((weight) => !weight.isFinite || weight <= 0) ||
-          question.optionScores.values.any((score) => !score.isFinite || score < 0 || score > 100)) {
+      if ((question.type == AssessmentQuestionType.singleChoice ||
+              question.type == AssessmentQuestionType.multipleChoice) &&
+          question.optionCount < 1) {
+        errors.add('Choice questions must define at least one option.');
+      }
+      if (question.type == AssessmentQuestionType.ratingScale &&
+          question.maximum <= question.minimum) {
+        errors.add('Rating scales must have a maximum greater than the minimum.');
+      }
+      if (question.dimensionWeights.keys.any((key) => key.trim().isEmpty) ||
+          question.dimensionWeights.values.any((weight) => !weight.isFinite || weight <= 0) ||
+          question.optionScores.entries.any((entry) =>
+              entry.key < 0 ||
+              entry.key >= question.optionCount ||
+              !entry.value.isFinite ||
+              entry.value < 0 ||
+              entry.value > 100)) {
         errors.add('Scoring weights and option scores must be valid normalized values.');
       }
     }
