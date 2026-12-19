@@ -199,11 +199,18 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       return;
     }
     if (_creator && _soloMode) {
+      final report = AssessmentEngine.evaluateLegacyChoices(
+        assessmentId: 'mind_duel_solo',
+        title: 'Mind Duel · Solo',
+        questions: _questions,
+        answers: _answers,
+      );
       unawaited(MindMatchHistory.instance.record(
         answers: _answers,
         questionIds: _questions.map((question) => question.id).toList(growable: false),
-        assessmentId: 'mind_duel_solo',
-        assessmentTitle: 'Mind Duel · Solo',
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        assessmentReport: report.toJson(),
       ));
       unawaited(MindMatchJourney.instance.complete(
         eventId: 'mind-duel-solo:${DateTime.now().microsecondsSinceEpoch}',
@@ -213,11 +220,18 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       setState(() { _stage = 'soloResult'; _current = 0; });
       unawaited(_draftStorage.delete(key: _draftKey));
     } else if (_creator) {
+      final report = AssessmentEngine.evaluateLegacyChoices(
+        assessmentId: 'mind_duel_invitation',
+        title: 'Mind Duel · Invitation creator',
+        questions: _questions,
+        answers: _answers,
+      );
       unawaited(MindMatchHistory.instance.record(
         answers: _answers,
         questionIds: _questions.map((question) => question.id).toList(growable: false),
-        assessmentId: 'mind_duel_invitation',
-        assessmentTitle: 'Mind Duel · Invitation creator',
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        assessmentReport: report.toJson(),
       ));
       unawaited(MindMatchJourney.instance.complete(
         eventId: 'mind-duel-host:${DateTime.now().microsecondsSinceEpoch}',
@@ -242,16 +256,25 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       unawaited(_saveDraft());
       return;
     }
+    final report = AssessmentEngine.evaluateCompatibility(
+      assessmentId: 'mind_duel_invitation',
+      title: 'Mind Duel · Invitation match',
+      questions: _questions,
+      answers: _predictions,
+      otherAnswers: _answers,
+    );
     unawaited(MindMatchHistory.instance.record(
       answers: _predictions,
       questionIds: _questions.map((question) => question.id).toList(growable: false),
       friendAnswers: _answers,
-      assessmentId: 'mind_duel_invitation',
-      assessmentTitle: 'Mind Duel · Invitation match',
-      overallScore: AssessmentEngine.compatibilityPercent(_predictions, _answers),
+      assessmentId: report.assessmentId,
+      assessmentTitle: report.assessmentTitle,
+      overallScore: report.overallScore,
       dimensionScores: {
-        'compatibility': AssessmentEngine.compatibilityPercent(_predictions, _answers)!,
+        for (final dimension in report.dimensions)
+          dimension.key: dimension.score,
       },
+      assessmentReport: report.toJson(),
     ));
     unawaited(MindMatchJourney.instance.complete(
       eventId: 'mind-duel:${_code.text.trim()}',
