@@ -15,6 +15,7 @@ class QuizHistoryEntry {
     this.assessmentTitle,
     this.overallScore,
     this.dimensionScores = const {},
+    this.assessmentReport,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class QuizHistoryEntry {
   final String? assessmentTitle;
   final double? overallScore;
   final Map<String, double> dimensionScores;
+  final Map<String, Object?>? assessmentReport;
 
   int? get matchPercent {
     final other = friendAnswers;
@@ -46,6 +48,7 @@ class QuizHistoryEntry {
         if (assessmentTitle != null) 'assessmentTitle': assessmentTitle,
         if (overallScore != null) 'overallScore': overallScore,
         if (dimensionScores.isNotEmpty) 'dimensionScores': dimensionScores,
+        if (assessmentReport != null) 'assessmentReport': assessmentReport,
       };
 
   static QuizHistoryEntry? fromJson(Object? value) {
@@ -55,6 +58,7 @@ class QuizHistoryEntry {
     final rawFriend = value['friendAnswers'];
     final rawDate = value['completedAt'];
     final rawDimensions = value['dimensionScores'];
+    final rawReport = value['assessmentReport'];
     if (value['id'] is! String ||
         rawDate is! String ||
         rawAnswers is! List ||
@@ -74,7 +78,8 @@ class QuizHistoryEntry {
         (rawDimensions != null &&
             (rawDimensions is! Map || rawDimensions.entries.any((entry) =>
                 entry.key is! String || entry.value is! num ||
-                (entry.value as num) < 0 || (entry.value as num) > 100)))) {
+                (entry.value as num) < 0 || (entry.value as num) > 100))) ||
+        (rawReport != null && rawReport is! Map<String, dynamic>)) {
       return null;
     }
     final date = DateTime.tryParse(rawDate);
@@ -95,6 +100,9 @@ class QuizHistoryEntry {
               (key, score) => MapEntry(key as String, (score as num).toDouble()),
             ))
           : const {},
+      assessmentReport: rawReport is Map<String, dynamic>
+          ? Map<String, Object?>.unmodifiable(rawReport)
+          : null,
     );
   }
 }
@@ -143,6 +151,7 @@ class MindMatchHistory {
     String? assessmentTitle,
     double? overallScore,
     Map<String, double> dimensionScores = const {},
+    Map<String, Object?>? assessmentReport,
   }) async {
     if (answers.isEmpty ||
         answers.length != questionIds.length ||
@@ -154,7 +163,8 @@ class MindMatchHistory {
         (overallScore != null &&
             (!overallScore.isFinite || overallScore < 0 || overallScore > 100)) ||
         dimensionScores.values.any((score) =>
-            !score.isFinite || score < 0 || score > 100)) {
+            !score.isFinite || score < 0 || score > 100) ||
+        (assessmentReport != null && assessmentReport['version'] != 1)) {
       return;
     }
     await load();
@@ -171,6 +181,9 @@ class MindMatchHistory {
       assessmentTitle: assessmentTitle,
       overallScore: overallScore,
       dimensionScores: Map<String, double>.unmodifiable(dimensionScores),
+      assessmentReport: assessmentReport == null
+          ? null
+          : Map<String, Object?>.unmodifiable(assessmentReport),
     );
     entries.value = List<QuizHistoryEntry>.unmodifiable(
       <QuizHistoryEntry>[entry, ...entries.value].take(50),
