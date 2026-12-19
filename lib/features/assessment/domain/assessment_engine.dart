@@ -14,13 +14,13 @@ class AssessmentQuestionDefinition {
     required this.type,
     this.prompt = '',
     this.options = const [],
-    this.optionCount = 0,
+    int? optionCount,
     this.minimum = 0,
     this.maximum = 100,
     this.required = true,
     this.dimensionWeights = const {},
     this.optionScores = const {},
-  });
+  }) : optionCount = optionCount ?? options.length;
 
   final String id;
   final AssessmentQuestionType type;
@@ -253,7 +253,8 @@ class AssessmentEngine {
     for (final question in definition.questions) {
       if ((question.type == AssessmentQuestionType.singleChoice ||
               question.type == AssessmentQuestionType.multipleChoice) &&
-          question.optionCount < 1) {
+          question.optionCount < 1 ||
+          (question.options.isNotEmpty && question.options.length != question.optionCount)) {
         errors.add('Choice questions must define at least one option.');
       }
       if (question.type == AssessmentQuestionType.ratingScale &&
