@@ -1,68 +1,65 @@
 # MINDMATCH — realtime friend rooms
 
-Status: isolated Worker source, Durable Object integration tests, and an optional Flutter live-room client/UI are committed. The Worker is **not deployed**, and the Flutter feature stays disabled unless `MINDMATCH_ROOMS_BASE_URL` is set to its HTTPS origin at build time.
+Status: the source now implements protocol v2 for synchronized 1v1 question rounds. The Cloudflare Worker is **not deployed or runtime-verified**. Flutter live rooms remain disabled unless `MINDMATCH_ROOMS_BASE_URL` is explicitly configured after a separate deployment and two-device verification.
 
 ## Product behavior
 
-1. The host completes a supported 7, 14, 28, or 50-question round and chooses **Create live room**.
-2. The server creates a private room and returns a short, high-entropy room code plus a host reconnect credential.
-3. Friends enter the room code and choose a display name. Each device receives its own participant reconnect credential.
-4. The host sees the live participant list and starts the round when ready.
-5. Participants answer the same immutable question-ID sequence. The server accepts one final answer set per participant (including 50-question Mind Duel rounds) and validates its shape and question IDs.
-6. The server calculates match percentages. Clients receive progress and results, but never receive other participants' raw answers.
+1. The host creates a room from an immutable ordered set of 7, 14, 28, or 50 question IDs. No answer is submitted at room creation.
+2. One friend joins using the room code. A room is strictly 1v1; the host cannot start until the opponent has joined.
+3. The host starts the round. Both devices open the same local question sequence.
+4. Either player may answer the current question first. The server stores one answer per player and question index. The answer pair is revealed to both devices only after both submissions exist.
+5. The server rejects out-of-order answers and conflicting duplicate submissions. A retry of the same answer is idempotent, supporting reconnects.
+6. After each reveal, both clients advance to the next question. After the final reveal, the server computes one shared match percentage and includes the full ordered reveal history in the room snapshot.
 7. The host can close the room. Otherwise the room expires automatically.
 
-Offline play and the existing manual MM1 sharing flow remain available when the network is absent or the live-room service is disabled.
+The previous batch-answer protocol remains supported for older clients and rooms created with a legacy host answer set. New Flutter room creation uses the answer-free synchronized protocol.
 
 ## Infrastructure
 
-A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Durable Object per room. The source is in `backend/mindmatch-rooms`. It is isolated from `x12o-match` and Pubget resources.
+A dedicated Cloudflare Worker named `mindmatch-rooms`, with one SQLite-backed Durable Object per room. The source is in `backend/mindmatch-rooms`. It is isolated from X12O and Pubget resources.
 
 - Worker: HTTP bootstrap, room-code routing, request bounds, and WebSocket upgrade.
-- Durable Object: authoritative room state, membership, WebSocket fan-out, answer validation, score calculation, and expiry alarm.
-- SQLite storage: ordered question IDs, host answer key, participant names, credential hashes, submitted answer sets, and room status.
-- Hibernatable WebSockets retain their per-connection participant identity in socket attachments; reconnect remains supported if a client disconnects.
-- No global Durable Object or external SQL database is required for this milestone.
+- Durable Object: authoritative room state, membership, per-question answer locking, reveal fan-out, scoring, and expiry alarm.
+- SQLite storage: ordered question IDs, participant names, credential hashes, per-question answer rows, legacy batch answers where applicable, and room status.
+- Hibernatable WebSockets retain per-connection participant identity in socket attachments; reconnect state is recovered from SQLite.
+- No global Durable Object or external SQL database is required.
 
 ## Security and privacy
 
 - A room code is an invitation locator, not an authorization credential.
 - Generate independent 256-bit host/participant tokens. Store only SHA-256 token hashes; return raw tokens once.
-- Never log tokens, submitted answers, or host answer keys.
-- Enforce room capacity, name bounds, payload-size limits, room state checks, and request throttling.
-- Scoring is server-authoritative. Clients cannot submit a score or room status.
-- WebSocket snapshots expose names, completion state, and calculated scores only; never answer keys or raw answers.
+- Never log tokens or submitted answers.
+- Enforce a strict 1v1 capacity, name bounds, payload-size limits, room-state checks, and request throttling.
+- Scoring is server-authoritative. Clients cannot submit scores or room status.
+- A question's two choices are not sent to either client until both players have answered that question. Reconnect snapshots include only already revealed pairs.
 - Rooms expire after 24 hours; host-closed rooms are purged after 60 seconds.
-- Before creating or joining a live room, Flutter obtains explicit consent to transmit answers for scoring. Declining or being offline leaves the local/offline path available.
+- Before creating or joining a live room, Flutter obtains explicit consent to transmit answers for synchronization and scoring.
 - No registration, analytics, permanent answer history, or cloud profile sync.
 
 Create/join throttling uses a dedicated SQLite-backed Durable Object limiter. The caller IP is SHA-256 hashed before it is used as the Durable Object name; raw IP addresses are not persisted. Each IP receives 8 room creations and 30 joins per fixed 60-second window.
 
-## Flutter integration boundary
+## Flutter integration
 
-The current app's GroupChallengeStore and MM1 codec remain untouched. The optional remote service is wired into the app behind an explicit HTTPS build-time configuration gate. Consent copy is available in EN/AR/FR. Reconnect credentials are stored with flutter_secure_storage, never in ordinary preferences or logs. The UI supports create/join/lobby/answer/results and manual reconnect; the client restores a non-expired room session after app restart.
+The optional mobile client lives in `lib/features/realtime`. It uses platform HTTP/WebSocket APIs and `flutter_secure_storage` for credentials and local in-progress answer drafts. Both host and participant answer through the same quiz screen. The quiz waits for the server's pair reveal before moving to the next question. On reconnect, the snapshot restores the revealed history and the local secure draft restores the current unsent answer.
+
+Offline Mind Duel sessions also persist their in-progress state securely, including solo rounds, invitation creation, and invite-response rounds. The MD2 invitation code remains Base64URL, not encryption, and contains the creator's answer set; it is a manual offline sharing path and does not synchronize a result back to the creator's device.
 
 ## Verification and deployment gates
 
-1. Worker unit and Durable Object integration tests, including socket eviction/reconnect and expiry alarms, must pass.
+1. Worker unit and Durable Object integration tests must pass, including per-question reveal gating, duplicate/out-of-order answer handling, socket eviction/reconnect, and expiry alarms.
 2. Provision a separate namespace and deploy a staging Worker only; do not alter X12O or Pubget resources.
 3. Review Cloudflare quotas and expected usage; do not promise unlimited or permanently free usage.
 4. Run two-device staging tests before configuring any Flutter remote endpoint.
-5. Live rooms remain opt-in; offline play remains fully usable.
+5. Live rooms remain opt-in and disabled by default until those gates are completed.
 
-## Out of scope
-
-Accounts, public matchmaking, global leaderboards, cloud history sync, public profiles, chat, image uploads, and long-term answer storage.
-
-
-## Flutter integration status
-
-The optional mobile client lives in `lib/features/realtime` and uses the platform HTTP/WebSocket APIs; it adds no third-party networking dependency. Configure the service with:
+The build-time configuration template is:
 
 ```sh
 flutter build appbundle --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.<account-subdomain>.workers.dev
 ```
 
-The URL above is a deployment template, not a live endpoint. Until the dedicated Worker is deployed and its health endpoint verified, leave the define unset. The UI then remains hidden and the existing offline/MM1 flows are unchanged.
+This is a deployment template, not a live URL.
 
-The current protocol still submits a complete answer set at the end of the round; it does not yet synchronize one question at a time or reveal a question immediately after both players answer. That remains a separate protocol milestone. The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round. Reconnect snapshots include participant submission state so a player who already submitted is not sent back through the quiz.
+## Out of scope
+
+Accounts, public matchmaking, global leaderboards, cloud history sync, public profiles, chat, image uploads, and long-term answer storage.
