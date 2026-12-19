@@ -591,7 +591,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                       ),
                     ],
                   ],
-                  if (snapshot?.finalReport != null) ...[
+                  if (snapshot != null && snapshot.finalReport != null) ...[
                     const SizedBox(height: 10),
                     Text(
                       '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot!.finalReport!['score']}%',
