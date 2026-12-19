@@ -140,6 +140,13 @@ class MindMatchJourney {
 
   Future<void> load() async {
     if (_loaded) return;
+    // Widget tests can opt into a fully in-memory store; do not touch
+    // path_provider or a platform channel in that mode.
+    if (disablePersistenceForTesting) {
+      snapshot.value = const MindJourneySnapshot();
+      _loaded = true;
+      return;
+    }
     try {
       final file = await _file();
       if (await file.exists()) {
