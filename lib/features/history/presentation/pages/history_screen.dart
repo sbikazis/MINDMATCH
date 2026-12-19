@@ -203,7 +203,7 @@ class HistoryScreen extends StatelessWidget {
                                     Expanded(child: ClipRRect(
                                       borderRadius: BorderRadius.circular(5),
                                       child: LinearProgressIndicator(
-                                        value: (dimension.value / 100).clamp(0, 1),
+                                        value: (dimension.value / 100).clamp(0, 1).toDouble(),
                                         minHeight: 5,
                                         backgroundColor: mindSurfaceRaised,
                                         valueColor: const AlwaysStoppedAnimation<Color>(mindLilac),
