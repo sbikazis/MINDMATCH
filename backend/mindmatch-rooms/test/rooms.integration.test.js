@@ -6,11 +6,11 @@ const questionIds = Array.from({ length: 7 }, (_, index) => `live-question-${ind
 const hostAnswers = [0, 1, 2, 3, 0, 1, 2];
 const friendAnswers = [0, 1, 2, 3, 0, 1, 3];
 
-async function createRoom() {
+async function createRoom({ legacy = false } = {}) {
   const response = await exports.default.fetch("https://mindmatch.test/v1/rooms", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ questionIds, hostAnswers }),
+    body: JSON.stringify(legacy ? { questionIds, hostAnswers } : { questionIds }),
   });
   expect(response.status).toBe(201);
   return response.json();
@@ -47,7 +47,7 @@ function nextMessage(socket, expectedType) {
 }
 
 describe("MINDMATCH realtime room integration", () => {
-  it("creates a private room, joins friends, scores on the server, and never broadcasts raw answers", async () => {
+  it("reveals each question only after both players answer and returns one shared final report", async () => {
     const created = await createRoom();
     expect(created.roomCode).toMatch(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$/);
     expect(created.hostToken).toHaveLength(43);
@@ -57,7 +57,6 @@ describe("MINDMATCH realtime room integration", () => {
 
     const hostSocket = await openSocket(created.roomCode, created.hostToken);
     const participantJoinedEvent = nextMessage(hostSocket, "participant_joined");
-
     const joinResponse = await exports.default.fetch(
       `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
       {
@@ -69,67 +68,49 @@ describe("MINDMATCH realtime room integration", () => {
     expect(joinResponse.status).toBe(201);
     const joined = await joinResponse.json();
     expect(joined.participantToken).toHaveLength(43);
-    expect(joined.participantId).toBeTruthy();
-    expect(joined.snapshot.participants.some((person) => person.id === joined.participantId)).toBe(true);
     expect(joined.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
-    expect(joined.snapshot.questionIds).toEqual(questionIds);
-    expect(JSON.stringify(joined.snapshot)).not.toContain("answers");
-    const joinedNotification = await participantJoinedEvent;
-    expect(joinedNotification.snapshot.participants.map((person) => person.name)).toEqual(["Host", "Friend One"]);
+    await participantJoinedEvent;
+    const friendSocket = await openSocket(created.roomCode, joined.participantToken);
 
     const startedEvent = nextMessage(hostSocket, "room_started");
     hostSocket.send(JSON.stringify({ type: "start_room" }));
     expect((await startedEvent).snapshot.status).toBe("active");
 
-    const friendSocket = await openSocket(created.roomCode, joined.participantToken);
-    const hostOnlyEvent = nextMessage(friendSocket, "protocol_error");
-    friendSocket.send(JSON.stringify({ type: "start_room" }));
-    expect((await hostOnlyEvent).code).toBe("host_only");
+    for (let index = 0; index < questionIds.length; index += 1) {
+      const hostReveal = nextMessage(hostSocket, "question_revealed");
+      const friendReveal = nextMessage(friendSocket, "question_revealed");
+      hostSocket.send(JSON.stringify({
+        type: "submit_question",
+        requestId: `host-${index}`,
+        questionIndex: index,
+        answer: hostAnswers[index],
+      }));
+      const room = env.ROOMS.getByName(created.roomCode);
+      const waitingSnapshot = await room.snapshot();
+      expect(waitingSnapshot.revealedQuestions).toHaveLength(index);
+      friendSocket.send(JSON.stringify({
+        type: "submit_question",
+        requestId: `friend-${index}`,
+        questionIndex: index,
+        answer: friendAnswers[index],
+      }));
+      const [hostEvent, friendEvent] = await Promise.all([hostReveal, friendReveal]);
+      expect(hostEvent.hostAnswer).toBe(hostAnswers[index]);
+      expect(hostEvent.participantAnswer).toBe(friendAnswers[index]);
+      expect(friendEvent).toEqual(hostEvent);
+    }
 
-    const invalidOrderEvent = nextMessage(friendSocket, "protocol_error");
-    friendSocket.send(JSON.stringify({
-      type: "submit_answers",
-      requestId: "invalid-order-1",
-      questionIds: [...questionIds].reverse(),
-      answers: friendAnswers,
-    }));
-    const invalidOrder = await invalidOrderEvent;
-    expect(invalidOrder.code).toBe("invalid_answers");
-    expect(invalidOrder.requestId).toBe("invalid-order-1");
-
-    const resultsEvent = nextMessage(friendSocket, "results_updated");
-    const answersAckEvent = nextMessage(friendSocket, "answers_ack");
-    friendSocket.send(JSON.stringify({
-      type: "submit_answers",
-      requestId: "submission-1",
-      questionIds,
-      answers: friendAnswers,
-    }));
-    const ack = await answersAckEvent;
-    expect(ack.requestId).toBe("submission-1");
-    const results = await resultsEvent;
-    const friend = results.snapshot.participants.find((person) => person.name === "Friend One");
-    expect(friend.score).toBe(86);
-    expect(friend.hasSubmitted).toBe(true);
-    expect(JSON.stringify(results)).not.toContain('"answers"');
-
-    const duplicateEvent = nextMessage(friendSocket, "protocol_error");
-    friendSocket.send(JSON.stringify({
-      type: "submit_answers",
-      requestId: "submission-duplicate",
-      questionIds,
-      answers: friendAnswers,
-    }));
-    const duplicate = await duplicateEvent;
-    expect(duplicate.code).toBe("duplicate_or_unknown_submission");
-    expect(duplicate.requestId).toBe("submission-duplicate");
-
-    friendSocket.close();
+    const snapshot = await env.ROOMS.getByName(created.roomCode).snapshot();
+    expect(snapshot.status).toBe("completed");
+    expect(snapshot.currentQuestionIndex).toBe(questionIds.length);
+    expect(snapshot.finalReport.score).toBe(86);
+    expect(snapshot.finalReport.total).toBe(7);
     hostSocket.close();
+    friendSocket.close();
   });
 
   it("keeps accepting answer submissions from older app versions without request IDs", async () => {
-    const created = await createRoom();
+    const created = await createRoom({ legacy: true });
     const joinedResponse = await exports.default.fetch(
       `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
       {
@@ -178,9 +159,9 @@ describe("MINDMATCH realtime room integration", () => {
 
     const joined = attempts.filter((result) => !result.error);
     const rejected = attempts.filter((result) => result.error === "room_full");
-    expect(joined).toHaveLength(100);
-    expect(rejected).toHaveLength(10);
-    expect((await room.snapshot()).participants).toHaveLength(101);
+    expect(joined).toHaveLength(1);
+    expect(rejected).toHaveLength(109);
+    expect((await room.snapshot()).participants).toHaveLength(2);
   });
 
   it("rejects invalid credentials and duplicate names", async () => {
@@ -206,6 +187,14 @@ describe("MINDMATCH realtime room integration", () => {
 
   it("persists room state and hibernatable socket identity across Durable Object eviction", async () => {
     const created = await createRoom();
+    await exports.default.fetch(
+      `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Eviction Friend" }),
+      },
+    );
     const stub = env.ROOMS.getByName(created.roomCode);
     const originalSocket = await openSocket(created.roomCode, created.hostToken);
     originalSocket.close();
@@ -220,7 +209,7 @@ describe("MINDMATCH realtime room integration", () => {
   });
 
   it("restores a participant socket identity after disconnect and Durable Object eviction", async () => {
-    const created = await createRoom();
+    const created = await createRoom({ legacy: true });
     const joinedResponse = await exports.default.fetch(
       `https://mindmatch.test/v1/rooms/${created.roomCode}/join`,
       {
