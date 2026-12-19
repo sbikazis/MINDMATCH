@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -133,6 +134,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     _creator = true;
     _soloMode = false;
     setState(() { _stage = 'answer'; _error = null; });
+    unawaited(_saveDraft());
   }
 
   void _beginPredictor() {
