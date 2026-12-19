@@ -412,6 +412,40 @@ class AssessmentEngine {
     return evaluate(definition, responses, completedAt: completedAt);
   }
 
+  static AssessmentResult evaluateCompatibility({
+    required String assessmentId,
+    required String title,
+    required List<QuizQuestion> questions,
+    required List<int> answers,
+    required List<int> otherAnswers,
+    DateTime? completedAt,
+  }) {
+    if (questions.length != answers.length ||
+        answers.length != otherAnswers.length ||
+        questions.isEmpty) {
+      throw ArgumentError('Both players must answer the same question set.');
+    }
+    final dimensions = {
+      for (final question in questions) question.id: 'compatibility',
+    };
+    final scores = <String, Map<int, double>>{};
+    for (var index = 0; index < questions.length; index++) {
+      scores[questions[index].id] = {
+        for (var option = 0; option < questions[index].options.length; option++)
+          option: option == otherAnswers[index] ? 100 : 0,
+      };
+    }
+    return evaluateLegacyChoices(
+      assessmentId: assessmentId,
+      title: title,
+      questions: questions,
+      answers: answers,
+      dimensionByQuestionId: dimensions,
+      optionScoresByQuestionId: scores,
+      completedAt: completedAt,
+    );
+  }
+
   static double? compatibilityPercent(List<int> first, List<int> second) {
     if (first.isEmpty || first.length != second.length ||
         first.any((value) => value < 0) || second.any((value) => value < 0)) {
