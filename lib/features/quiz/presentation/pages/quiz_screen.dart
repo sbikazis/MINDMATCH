@@ -15,17 +15,26 @@ import 'package:mindmatch/features/results/presentation/pages/result_screen.dart
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
   final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
+  final List<int> initialAnswers;
+  final int initialQuestionIndex;
+  final Future<void> Function(int currentIndex, List<int> answers)? onLiveProgressChanged;
   @override
   State<QuizScreen> createState()=>_QuizScreenState();
 }
 class _QuizScreenState extends State<QuizScreen>{
-  final List<int> _answers=[];
+  late final List<int> _answers;
+  @override
+  void initState() {
+    super.initState();
+    _answers = List<int>.of(widget.initialAnswers);
+    _current = widget.initialQuestionIndex.clamp(0, _questions.length - 1);
+  }
   List<QuizQuestion> get _questions {
     final ids = widget.incomingChallenge?.questionIds;
     if (ids != null && ids.isNotEmpty) {
@@ -38,11 +47,11 @@ class _QuizScreenState extends State<QuizScreen>{
         : supplied;
   }
   int _current=0;
-  void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});}
+  void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));}
   Future<void> _next() async {
     if(_answers.length<=_current)return;
     HapticFeedback.lightImpact();
-    if(_current<_questions.length-1){setState(()=>_current++);return;}
+    if(_current<_questions.length-1){setState(()=>_current++);final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));return;}
     if (widget.onLiveAnswersSubmitted != null) {
       try {
         await widget.onLiveAnswersSubmitted!(List<int>.unmodifiable(_answers));
