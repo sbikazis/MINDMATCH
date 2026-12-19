@@ -163,6 +163,34 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                     ),
                   );
                 }),
+                const SizedBox(height: 22),
+                Text(_copy('JOURNEY REWARDS', 'مكافآت الرحلة', 'RÉCOMPENSES DU PARCOURS'),
+                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                const SizedBox(height: 9),
+                _rewardCard(
+                  _copy('Explorer frame', 'إطار المستكشف', 'Cadre explorateur'),
+                  _copy('A profile frame for reaching Mind Explorer.', 'إطار للملف الشخصي عند بلوغ مستوى مستكشف العقل.', 'Un cadre de profil obtenu au niveau Explorateur mental.'),
+                  Icons.crop_square_rounded,
+                  progress.level >= 2,
+                ),
+                _rewardCard(
+                  _copy('Perspective badge', 'شارة المنظور', 'Badge perspective'),
+                  _copy('A badge for reaching Perspective Seeker.', 'شارة عند بلوغ مستوى باحث المنظورات.', 'Un badge obtenu au niveau Chercheur de perspectives.'),
+                  Icons.military_tech_rounded,
+                  progress.level >= 3,
+                ),
+                _rewardCard(
+                  _copy('Violet accent palette', 'ألوان بنفسجية مميزة', 'Palette violette'),
+                  _copy('A visual accent unlocked at Deep Thinker.', 'لمسات بصرية تُفتح عند بلوغ مستوى المفكر العميق.', 'Des accents visuels débloqués au niveau Penseur profond.'),
+                  Icons.palette_outlined,
+                  progress.level >= 4,
+                ),
+                _rewardCard(
+                  _copy('Mind Master share theme', 'سمة مشاركة سيد العقل', 'Thème de partage Maître de l’esprit'),
+                  _copy('A special share-card theme for the highest level.', 'سمة خاصة لبطاقات المشاركة عند بلوغ أعلى مستوى.', 'Un thème de partage spécial pour le niveau maximal.'),
+                  Icons.auto_awesome_rounded,
+                  progress.level >= 5,
+                ),
                 const SizedBox(height: 14),
                 Text(_copy('YOUR JOURNEY', 'تقدمك', 'TA PROGRESSION'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
@@ -182,6 +210,37 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     );
   }
 
+
+  Widget _rewardCard(String title, String description, IconData icon, bool unlocked) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+    decoration: BoxDecoration(
+      color: mindSurface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: unlocked ? mindLilac.withOpacity(.55) : mindBorder),
+    ),
+    child: Row(children: [
+      Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: (unlocked ? mindGold : mindMuted).withOpacity(.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: unlocked ? mindGold : mindMuted, size: 20),
+      ),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 3),
+        Text(description, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.4)),
+      ])),
+      const SizedBox(width: 8),
+      Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+        color: unlocked ? mindSuccess : mindMuted, size: 18),
+    ]),
+  );
 
   Widget _constellation(MindJourneySnapshot progress, String language) {
     final themes = MindTheme.values;
