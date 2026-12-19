@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/reminders/data/mind_reminder_service.dart';
 
@@ -57,7 +58,11 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
 
   Future<void> _save(bool enabled) async {
     if (enabled) {
-      final allowed = await MindReminderService.instance.enableAt(hour: _time.hour, minute: _time.minute);
+      final allowed = await MindReminderService.instance.enableAt(
+        hour: _time.hour,
+        minute: _time.minute,
+        languageCode: mindLocale.value.languageCode,
+      );
       if (!mounted) return;
       if (!allowed) {
         setState(() => _enabled = false);
