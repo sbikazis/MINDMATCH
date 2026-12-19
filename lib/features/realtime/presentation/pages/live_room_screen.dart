@@ -39,7 +39,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   String? _error;
   String? _notice;
 
-  bool get _canHost => widget.hostQuestionIds != null && widget.hostAnswers != null;
+  bool get _canHost => widget.hostQuestionIds != null && widget.hostQuestionIds!.isNotEmpty;
 
   @override
   void initState() {
@@ -106,7 +106,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     try {
       final credentials = await LiveRoomClient.create(
         questionIds: widget.hostQuestionIds!,
-        hostAnswers: widget.hostAnswers!,
       );
       final session = await LiveRoomClient.connect(credentials);
       if (!mounted) {
@@ -192,7 +191,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     switch (event.type) {
       case 'room_started':
       case 'room_snapshot':
-        if (_shouldParticipantAnswer()) unawaited(_openQuiz());
+        if (_shouldCurrentPlayerAnswer()) unawaited(_openQuiz());
         break;
       case 'room_closed':
       case 'room_expired':
@@ -225,15 +224,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     });
   }
 
-  bool _shouldParticipantAnswer() {
+  bool _shouldCurrentPlayerAnswer() {
     final credentials = _credentials;
-    if (credentials == null || credentials.isHost || _snapshot?.status != 'active') {
-      return false;
-    }
+    if (credentials == null || _snapshot?.status != 'active') return false;
+    if (credentials.isHost) return true;
     final participantId = credentials.participantId;
     if (participantId == null) return false;
     final participant = _snapshot!.participants.where((item) => item.id == participantId);
-    return participant.isNotEmpty && !participant.first.hasSubmitted;
+    return participant.isNotEmpty;
   }
 
   Future<void> _openQuiz() async {
@@ -265,9 +263,15 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
           currentIndex: currentIndex,
           answers: answers,
         ),
-        onLiveAnswersSubmitted: (answers) async {
-          await _session?.submitAnswers(answers);
-          await LiveRoomCredentialStore.clearProgress();
+        onLiveQuestionSubmitted: (questionIndex, answer) async {
+          final session = _session;
+          if (session == null) {
+            throw const LiveRoomException('Reconnect before submitting this answer.');
+          }
+          return session.submitQuestionAnswer(
+            questionIndex: questionIndex,
+            answer: answer,
+          );
         },
       ),
     ));
@@ -559,7 +563,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                       ),
                     ),
                   ],
-                  if (snapshot?.status == 'active' && !isHost) ...[
+                  if (snapshot?.status == 'active' && _shouldCurrentPlayerAnswer()) ...[
                     Text(strings.t('liveRoomActive'), style: const TextStyle(color: mindGold, fontSize: 11)),
                     if (_shouldParticipantAnswer()) ...[
                       const SizedBox(height: 10),
@@ -579,6 +583,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                         ),
                       ),
                     ],
+                  ],
+                  if (snapshot?.finalReport != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot!.finalReport!['score']}%',
+                      style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900),
+                    ),
                   ],
                   if (isHost && snapshot?.status != 'closed') ...[
                     const SizedBox(height: 8),
