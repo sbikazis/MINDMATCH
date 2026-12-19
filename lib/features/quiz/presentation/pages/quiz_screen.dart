@@ -50,11 +50,12 @@ class _QuizScreenState extends State<QuizScreen>{
   }
   int _current=0;
   bool _isSubmittingLive = false;
+  bool _liveCurrentQuestionRevealed = false;
   void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));}
   Future<void> _next() async {
     if(_answers.length<=_current || _isSubmittingLive)return;
     HapticFeedback.lightImpact();
-    if (widget.onLiveQuestionSubmitted != null) {
+    if (widget.onLiveQuestionSubmitted != null && !_liveCurrentQuestionRevealed) {
       setState(() => _isSubmittingLive = true);
       try {
         final save = widget.onLiveProgressChanged;
@@ -108,6 +109,7 @@ class _QuizScreenState extends State<QuizScreen>{
           ),
         );
         if (!mounted) return;
+        _liveCurrentQuestionRevealed = true;
       } catch (error) {
         if (mounted) {
           setState(() => _isSubmittingLive = false);
@@ -117,7 +119,15 @@ class _QuizScreenState extends State<QuizScreen>{
       }
       if (mounted) setState(() => _isSubmittingLive = false);
     }
-    if(_current<_questions.length-1){setState(()=>_current++);final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));return;}
+    if(_current<_questions.length-1){
+      setState(() {
+        _current++;
+        _liveCurrentQuestionRevealed = false;
+      });
+      final save=widget.onLiveProgressChanged;
+      if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));
+      return;
+    }
     if (widget.onLiveQuestionSubmitted != null) {
       try {
         final onCompleted = widget.onLiveRoundCompleted;
