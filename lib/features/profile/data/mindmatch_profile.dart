@@ -22,6 +22,7 @@ class MindMatchProfileSnapshot {
   final bool hasCompletedOnboarding;
 
   Map<String, Object> toJson() => {
+        'schemaVersion': 1,
         'displayName': displayName,
         'bio': bio,
         'region': region,
@@ -48,7 +49,9 @@ class MindMatchProfileSnapshot {
       region: read('region', 48, ''),
       localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'ar',
       avatarPath: read('avatarPath', 512, ''),
-      hasCompletedOnboarding: value.containsKey('hasCompletedOnboarding')\n          ? value['hasCompletedOnboarding'] == true\n          : true, // Existing installations already completed their first launch.
+      hasCompletedOnboarding: value.containsKey('hasCompletedOnboarding')
+          ? value['hasCompletedOnboarding'] == true
+          : true, // Existing installations already completed their first launch.
     );
   }
 
