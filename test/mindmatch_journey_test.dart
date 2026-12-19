@@ -40,6 +40,32 @@ void main() {
     });
   });
 
+  group('MindMatchJourney completion', () {
+    test('discovers a theme from two distinct questions and prevents replay XP', () async {
+      MindMatchJourney.disablePersistenceForTesting = true;
+      addTearDown(() => MindMatchJourney.disablePersistenceForTesting = false);
+      await MindMatchJourney.instance.reset();
+
+      final first = await MindMatchJourney.instance.complete(
+        eventId: 'passport-test:first',
+        activity: MindJourneyActivity.dailyMoment,
+        questionIds: const ['hobby_learning', 'hobby_collect'],
+      );
+      expect(first, isTrue);
+      expect(MindMatchJourney.instance.snapshot.value.discoveredThemes,
+          contains(MindTheme.curiosity));
+      expect(MindMatchJourney.instance.snapshot.value.totalXp, 40);
+
+      final replay = await MindMatchJourney.instance.complete(
+        eventId: 'passport-test:first',
+        activity: MindJourneyActivity.dailyMoment,
+        questionIds: const ['read_genre', 'read_question'],
+      );
+      expect(replay, isFalse);
+      expect(MindMatchJourney.instance.snapshot.value.totalXp, 40);
+    });
+  });
+
   group('MindJourneyActivityXp', () {
     test('uses the blueprint activity values', () {
       expect(MindJourneyActivity.dailyMoment.xp, 20);
