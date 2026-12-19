@@ -44,6 +44,14 @@ void main() {
         await MindReminderService.instance.initialize(
           languageCode: MindMatchProfile.instance.snapshot.value.localeCode,
         );
+        mindLocale.addListener(() {
+          unawaited(_runStartupTask(
+            'localized daily reminder',
+            () => MindReminderService.instance.initialize(
+              languageCode: mindLocale.value.languageCode,
+            ),
+          ));
+        });
       },
     ));
     unawaited(_runStartupTask(
