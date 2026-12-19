@@ -43,18 +43,27 @@ class LiveRoomSnapshot {
     required this.expiresAt,
     required this.questionIds,
     required this.participants,
+    this.currentQuestionIndex = 0,
+    this.revealedQuestions = const [],
+    this.finalReport,
   });
   final String roomCode;
   final String status;
   final DateTime expiresAt;
   final List<String> questionIds;
   final List<LiveRoomParticipant> participants;
+  final int currentQuestionIndex;
+  final List<Map<String, dynamic>> revealedQuestions;
+  final Map<String, dynamic>? finalReport;
 
   Map<String, dynamic> toJson() => {
         'roomCode': roomCode,
         'status': status,
         'expiresAt': expiresAt.millisecondsSinceEpoch,
         'questionIds': questionIds,
+        'currentQuestionIndex': currentQuestionIndex,
+        'revealedQuestions': revealedQuestions,
+        'finalReport': finalReport,
         'participants': participants.map((person) => {
               'id': person.id,
               'name': person.name,
@@ -86,6 +95,17 @@ class LiveRoomSnapshot {
                       )),
             )
           : const [],
+      currentQuestionIndex: (json['currentQuestionIndex'] as num?)?.toInt() ?? 0,
+      revealedQuestions: json['revealedQuestions'] is List
+          ? List<Map<String, dynamic>>.unmodifiable(
+              (json['revealedQuestions'] as List).whereType<Map>().map(
+                (item) => Map<String, dynamic>.from(item),
+              ),
+            )
+          : const [],
+      finalReport: json['finalReport'] is Map
+          ? Map<String, dynamic>.from(json['finalReport'] as Map)
+          : null,
     );
   }
 }
@@ -318,15 +338,12 @@ class LiveRoomClient {
 
   static Future<LiveRoomCredentials> create({
     required List<String> questionIds,
-    required List<int> hostAnswers,
   }) async {
-    if (questionIds.length != hostAnswers.length ||
-        !const [7, 14, 28, 50].contains(questionIds.length)) {
+    if (!const [7, 14, 28, 50].contains(questionIds.length)) {
       throw const LiveRoomException('This round cannot be used for a live room.');
     }
     final json = await _post('/v1/rooms', {
       'questionIds': questionIds,
-      'hostAnswers': hostAnswers,
     });
     return LiveRoomCredentials(
       roomCode: json['roomCode'] as String,
@@ -404,15 +421,39 @@ class LiveRoomSession {
   Stream<Map<String, dynamic>> events;
   late final StreamSubscription<Map<String, dynamic>> _ackSubscription;
   final Map<String, Completer<void>> _pendingSubmissions = {};
+  final Map<String, Completer<Map<String, dynamic>>> _pendingQuestionAnswers = {};
+  final Map<int, Completer<Map<String, dynamic>>> _pendingReveals = {};
   int _requestSequence = 0;
 
   void _failPendingSubmissions(Object error) {
     for (final completer in _pendingSubmissions.values) {
       if (!completer.isCompleted) completer.completeError(error);
     }
+    for (final completer in _pendingQuestionAnswers.values) {
+      if (!completer.isCompleted) completer.completeError(error);
+    }
+    _pendingReveals.clear();
+  }
+
+  void _completeReveal(Map<String, dynamic> reveal) {
+    final index = reveal['questionIndex'];
+    if (index is! int) return;
+    final completer = _pendingReveals.remove(index);
+    if (completer != null && !completer.isCompleted) completer.complete(reveal);
   }
 
   void _handleProtocolEvent(Map<String, dynamic> message) {
+    if (message['type'] == 'question_revealed') {
+      _completeReveal(message);
+      return;
+    }
+    final rawSnapshot = message['snapshot'];
+    if (rawSnapshot is Map) {
+      final snapshot = LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot));
+      for (final reveal in snapshot.revealedQuestions) {
+        _completeReveal(reveal);
+      }
+    }
     final requestId = message['requestId'];
     if (requestId is! String) return;
     final completer = _pendingSubmissions[requestId];
@@ -422,6 +463,13 @@ class LiveRoomSession {
     } else if (message['type'] == 'protocol_error') {
       completer.completeError(
         LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
+      );
+    }
+    final questionCompleter = _pendingQuestionAnswers[requestId];
+    if (questionCompleter != null && !questionCompleter.isCompleted &&
+        message['type'] == 'protocol_error') {
+      questionCompleter.completeError(
+        LiveRoomException(message['code'] as String? ?? 'question_submission_rejected'),
       );
     }
   }
@@ -460,6 +508,32 @@ class LiveRoomSession {
     }
   }
 
+  Future<Map<String, dynamic>> submitQuestionAnswer({
+    required int questionIndex,
+    required int answer,
+  }) async {
+    final requestId = '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+    final completer = Completer<Map<String, dynamic>>();
+    _pendingQuestionAnswers[requestId] = completer;
+    _pendingReveals[questionIndex] = completer;
+    try {
+      _send({
+        'type': 'submit_question',
+        'requestId': requestId,
+        'questionIndex': questionIndex,
+        'answer': answer,
+      });
+      return await completer.future.timeout(const Duration(minutes: 10));
+    } on TimeoutException {
+      throw const LiveRoomException(
+        'Your answer was saved, but the other player has not answered yet. Reconnect to continue.',
+      );
+    } finally {
+      _pendingQuestionAnswers.remove(requestId);
+      _pendingReveals.remove(questionIndex);
+    }
+  }
+
   void closeRoom() => _send({'type': 'close_room'});
 
   void leaveRoom() => _send({'type': 'leave_room'});
@@ -477,6 +551,8 @@ class LiveRoomSession {
       const LiveRoomException('The live connection closed before your answers were confirmed.'),
     );
     _pendingSubmissions.clear();
+    _pendingQuestionAnswers.clear();
+    _pendingReveals.clear();
     await _socket.close();
   }
 }
