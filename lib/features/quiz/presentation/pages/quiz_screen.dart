@@ -33,7 +33,7 @@ class _QuizScreenState extends State<QuizScreen>{
   void initState() {
     super.initState();
     _answers = List<int>.of(widget.initialAnswers);
-    _current = widget.initialQuestionIndex.clamp(0, _questions.length - 1);
+    _current = widget.initialQuestionIndex.clamp(0, _questions.length - 1).toInt();
   }
   List<QuizQuestion> get _questions {
     final ids = widget.incomingChallenge?.questionIds;
