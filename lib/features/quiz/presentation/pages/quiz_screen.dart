@@ -15,13 +15,14 @@ import 'package:mindmatch/features/results/presentation/pages/result_screen.dart
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.onLiveRoundCompleted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
   final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
   final Future<Map<String, dynamic>> Function(int questionIndex, int answer)? onLiveQuestionSubmitted;
+  final Future<void> Function(List<int> answers)? onLiveRoundCompleted;
   final List<int> initialAnswers;
   final int initialQuestionIndex;
   final Future<void> Function(int currentIndex, List<int> answers)? onLiveProgressChanged;
@@ -54,6 +55,10 @@ class _QuizScreenState extends State<QuizScreen>{
     if(_answers.length<=_current || _isSubmittingLive)return;
     HapticFeedback.lightImpact();
     if (widget.onLiveQuestionSubmitted != null) {
+      final save = widget.onLiveProgressChanged;
+      if (save != null) {
+        await save(_current, List<int>.unmodifiable(_answers));
+      }
       setState(() => _isSubmittingLive = true);
       try {
         final reveal = await widget.onLiveQuestionSubmitted!(_current, _answers[_current]);
@@ -72,9 +77,20 @@ class _QuizScreenState extends State<QuizScreen>{
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${language == 'ar' ? 'إجابة المضيف' : language == 'fr' ? 'Réponse hôte' : 'Host answer'}: ${hostAnswer + 1}'),
-                const SizedBox(height: 8),
-                Text('${language == 'ar' ? 'إجابة اللاعب' : language == 'fr' ? 'Réponse joueur' : 'Player answer'}: ${participantAnswer + 1}'),
+                Builder(builder: (context) {
+                  final localized = localizedQuestion(_questions[_current], language);
+                  String answerLabel(int answer) => answer >= 0 && answer < localized.options.length
+                      ? localized.options[answer]
+                      : '—';
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${language == 'ar' ? 'إجابة المضيف' : language == 'fr' ? 'Réponse hôte' : 'Host answer'}: ${answerLabel(hostAnswer)}'),
+                      const SizedBox(height: 8),
+                      Text('${language == 'ar' ? 'إجابة اللاعب' : language == 'fr' ? 'Réponse joueur' : 'Player answer'}: ${answerLabel(participantAnswer)}'),
+                    ],
+                  );
+                }),
                 const SizedBox(height: 12),
                 Text(matched
                     ? (language == 'ar' ? 'تطابق!' : language == 'fr' ? 'Correspondance !' : 'Match!')
@@ -102,8 +118,20 @@ class _QuizScreenState extends State<QuizScreen>{
     }
     if(_current<_questions.length-1){setState(()=>_current++);final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));return;}
     if (widget.onLiveQuestionSubmitted != null) {
-      unawaited(_recordQuestionExploration());
-      if (mounted) Navigator.of(context).pop();
+      try {
+        final onCompleted = widget.onLiveRoundCompleted;
+        if (onCompleted != null) {
+          await onCompleted(List<int>.unmodifiable(_answers));
+        }
+        unawaited(_recordQuestionExploration());
+        if (mounted) Navigator.of(context).pop();
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())),
+          );
+        }
+      }
       return;
     }
     if (widget.onLiveAnswersSubmitted != null) {
