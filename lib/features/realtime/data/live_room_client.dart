@@ -254,7 +254,7 @@ class LiveRoomClient {
 
   static const _configuredUrl = String.fromEnvironment(
     'MINDMATCH_ROOMS_BASE_URL',
-    defaultValue: 'https://mindmatch-rooms.pubget.workers.dev',
+    defaultValue: '',
   );
 
   static Uri? get _baseUri {
