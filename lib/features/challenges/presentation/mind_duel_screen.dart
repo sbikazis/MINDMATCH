@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/challenges/data/mind_duel_codec.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
@@ -23,6 +24,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   String? _error;
   String _stage = 'choose';
   bool _creator = true;
+  bool _soloMode = false;
 
   String _copy(String en, String ar, String fr) {
     switch (Localizations.localeOf(context).languageCode) {
@@ -38,14 +40,25 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     super.dispose();
   }
 
-  void _beginCreator() {
-    final pool = dailyQuestions(DateTime.now());
-    _questions = pool.take(5).toList(growable: false);
+  void _beginSolo() {
+    _questions = mindDuelQuestions();
     _answers = [];
     _predictions = [];
     _invite = null;
     _current = 0;
     _creator = true;
+    _soloMode = true;
+    setState(() { _stage = 'answer'; _error = null; });
+  }
+
+  void _beginCreator() {
+    _questions = mindDuelQuestions();
+    _answers = [];
+    _predictions = [];
+    _invite = null;
+    _current = 0;
+    _creator = true;
+    _soloMode = false;
     setState(() { _stage = 'answer'; _error = null; });
   }
 
@@ -76,11 +89,22 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   void _next() {
     final selected = _creator ? _answers : _predictions;
     if (selected.length <= _current) return;
-    if (_current < 4) {
+    if (_current < _questions.length - 1) {
       setState(() => _current++);
       return;
     }
-    if (_creator) {
+    if (_creator && _soloMode) {
+      unawaited(MindMatchHistory.instance.record(
+        answers: _answers,
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+      ));
+      unawaited(MindMatchJourney.instance.complete(
+        eventId: 'mind-duel-solo:${DateTime.now().microsecondsSinceEpoch}',
+        activity: MindJourneyActivity.mindDuel,
+        questionIds: _questions.map((question) => question.id),
+      ));
+      setState(() { _stage = 'soloResult'; _current = 0; });
+    } else if (_creator) {
       setState(() {
         _invite = MindDuelCodec.encode(_questions, _answers);
         _stage = 'invite';
@@ -137,6 +161,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       case 'invite': return _inviteView();
       case 'enter': return _enterCode();
       case 'reveal': return _reveal(lang);
+      case 'soloResult': return _soloResult(lang);
       default: return const SizedBox.shrink();
     }
   }
@@ -148,16 +173,19 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     Text(_copy('Can you read your friend’s mind?', 'هل تستطيع توقّع اختيارات صديقك؟', 'Sauras-tu deviner les choix de ton ami ?'),
       style: const TextStyle(fontSize: 29, height: 1.12, fontWeight: FontWeight.w900)),
     const SizedBox(height: 10),
-    Text(_copy('Five questions. One prediction duel. A reveal you will want to share.',
-      'خمسة أسئلة. تحدٍ واحد. ونتيجة تستحق المشاركة.',
-      'Cinq questions. Un duel de prédiction. Une révélation à partager.'),
+    Text(_copy('50 questions. Play solo or challenge a friend with a code.',
+      '50 سؤالاً. العب منفرداً أو تحدَّ صديقاً برمز دعوة.',
+      '50 questions. Joue seul ou défie un ami avec un code.'),
       style: const TextStyle(color: mindMuted, fontSize: 14, height: 1.55)),
     const SizedBox(height: 28),
-    _actionCard(Icons.bolt_rounded, _copy('Create a duel', 'أنشئ مواجهة', 'Créer un duel'),
-      _copy('Answer first, then challenge a friend.', 'أجب أولاً ثم تحدَّ صديقاً.', 'Réponds, puis défie un ami.'), _beginCreator, mindPurple),
+    _actionCard(Icons.person_rounded, _copy('Play solo', 'العب منفرداً', 'Jouer seul'),
+      _copy('Complete a 50-question personal round.', 'أكمل جولة شخصية من 50 سؤالاً.', 'Termine une session personnelle de 50 questions.'), _beginSolo, mindCyan),
+    const SizedBox(height: 14),
+    _actionCard(Icons.bolt_rounded, _copy('Create an invite', 'أنشئ دعوة', 'Créer une invitation'),
+      _copy('Answer 50 questions, then share your code.', 'أجب عن 50 سؤالاً ثم شارك رمزك.', 'Réponds à 50 questions puis partage ton code.'), _beginCreator, mindPurple),
     const SizedBox(height: 14),
     _actionCard(Icons.auto_awesome_rounded, _copy('I have a code', 'لديّ رمز دعوة', 'J’ai un code'),
-      _copy('Predict their five answers.', 'توقّع إجاباتهم الخمس.', 'Devine ses cinq réponses.'), () => setState(() { _stage = 'enter'; }), const Color(0xFFF45BCB)),
+      _copy('Answer the same 50 questions and compare.', 'أجب عن الأسئلة الخمسين نفسها وقارنوا النتائج.', 'Réponds aux mêmes 50 questions et comparez.'), () => setState(() { _stage = 'enter'; }), const Color(0xFFF45BCB)),
     if (_stage == 'enter') const SizedBox.shrink(),
   ]);
 
@@ -169,9 +197,9 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     Text(_copy('Enter your friend’s code', 'أدخل رمز صديقك', 'Saisis le code de ton ami'),
       style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
     const SizedBox(height: 12),
-    Text(_copy('You will answer five predictions before the reveal.',
-      'ستتوقع خمس إجابات قبل كشف النتيجة.',
-      'Tu devineras cinq réponses avant la révélation.'),
+    Text(_copy('You will answer the same 50 questions before the comparison.',
+      'ستجيب عن الأسئلة الخمسين نفسها قبل المقارنة.',
+      'Tu répondras aux mêmes 50 questions avant la comparaison.'),
       style: const TextStyle(color: mindMuted, height: 1.5)),
     const SizedBox(height: 22),
     TextField(controller: _code, autocorrect: false, textCapitalization: TextCapitalization.characters,
@@ -232,16 +260,16 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     final selected = creator ? (_answers.length > _current ? _answers[_current] : -1)
       : (_predictions.length > _current ? _predictions[_current] : -1);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: List.generate(5, (i) => Expanded(child: AnimatedContainer(duration: const Duration(milliseconds: 220),
-        margin: const EdgeInsetsDirectional.only(end: 6), height: 5, decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(9), color: i <= _current ? mindPurple : mindBorder))))),
+      ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
+      value: (_current + 1) / _questions.length, minHeight: 6,
+      backgroundColor: mindBorder, valueColor: const AlwaysStoppedAnimation<Color>(mindPurple))),
       const SizedBox(height: 25),
       Text(creator ? _copy('YOUR ANSWER', 'إجابتك أنت', 'TA RÉPONSE') : _copy('YOUR PREDICTION', 'توقّعك', 'TA PRÉDICTION'),
         style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
       const SizedBox(height: 12),
       Text(localized.prompt, style: const TextStyle(fontSize: 25, height: 1.2, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
-      Text('${_current + 1} / 5', style: const TextStyle(color: mindMuted, fontWeight: FontWeight.w700)),
+      Text('${_current + 1} / ${_questions.length}', style: const TextStyle(color: mindMuted, fontWeight: FontWeight.w700)),
       const SizedBox(height: 22),
       ...List.generate(localized.options.length, (i) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
@@ -259,7 +287,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       const SizedBox(height: 16),
       SizedBox(width: double.infinity, height: 54, child: FilledButton(
         onPressed: selected < 0 ? null : _next,
-        child: Text(_current == 4 ? _copy('Finish', 'إنهاء', 'Terminer') : _copy('Continue', 'متابعة', 'Continuer')),
+        child: Text(_current == _questions.length - 1 ? _copy('Finish', 'إنهاء', 'Terminer') : _copy('Continue', 'متابعة', 'Continuer')),
       )),
     ]);
   }
@@ -269,9 +297,9 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     const SizedBox(height: 18),
     Text(_copy('Your duel is ready', 'مواجهتك جاهزة', 'Ton duel est prêt'), style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
     const SizedBox(height: 10),
-    Text(_copy('Send this code to your friend. Their answers stay hidden until they finish all five predictions.',
-      'أرسل هذا الرمز إلى صديقك. ستبقى إجاباتك مخفية في الواجهة حتى ينهي توقعاته الخمسة.',
-      'Envoie ce code à ton ami. Tes réponses restent masquées dans l’interface jusqu’à ses cinq prédictions.'),
+    Text(_copy('Send this code to your friend. They answer the same 50 questions, then both sets are compared.',
+      'أرسل الرمز إلى صديقك. سيجيب عن الأسئلة الخمسين نفسها ثم تُقارن الإجابتان.',
+      'Envoie ce code à ton ami. Il répond aux mêmes 50 questions, puis les réponses sont comparées.'),
       style: const TextStyle(color: mindMuted, height: 1.5)),
     const SizedBox(height: 24),
     Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(
@@ -290,6 +318,48 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     TextButton(onPressed: () => setState(() { _stage = 'choose'; }), child: Text(_copy('Back to Mind Duel', 'العودة', 'Retour'))),
   ]);
 
+
+  Widget _soloResult(String lang) {
+    final counts = <String, int>{};
+    for (var i = 0; i < _questions.length; i++) {
+      counts.update(_questions[i].category, (value) => value + 1, ifAbsent: () => 1);
+    }
+    final categories = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 22),
+      Center(child: Column(children: [
+        const Icon(Icons.psychology_alt_rounded, color: mindGold, size: 64),
+        const SizedBox(height: 12),
+        Text(_copy('50 QUESTIONS COMPLETED', 'أكملت 50 سؤالاً', '50 QUESTIONS TERMINÉES'),
+          style: const TextStyle(color: mindGold, fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 1)),
+        const SizedBox(height: 8),
+        Text(_copy('Your Mind Duel snapshot', 'ملخص جولتك', 'Aperçu de ta session'),
+          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
+      ])),
+      const SizedBox(height: 20),
+      Text(_copy('Topics in this round', 'المحاور التي ظهرت في جولتك', 'Thèmes de cette session'),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 10),
+      ...categories.take(10).map((entry) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(
+          color: mindSurface, borderRadius: BorderRadius.circular(14), border: Border.all(color: mindBorder)),
+          child: Row(children: [Expanded(child: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w700))),
+            Text('${entry.value}', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900))]),
+        ),
+      )),
+      const SizedBox(height: 8),
+      Text(_copy('Your answers are saved in Activity. This is a reflection snapshot, not a validated personality assessment.',
+        'حُفظت إجاباتك في قسم النشاط. هذا ملخص للتأمل وليس تقييماً علمياً معتمداً للشخصية.',
+        'Tes réponses sont enregistrées dans Activité. Cet aperçu invite à la réflexion, sans constituer une évaluation validée de la personnalité.'),
+        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+      const SizedBox(height: 16),
+      SizedBox(width: double.infinity, height: 52, child: FilledButton.icon(
+        onPressed: () => setState(() { _stage = 'choose'; _current = 0; _soloMode = false; }),
+        icon: const Icon(Icons.replay_rounded), label: Text(_copy('Play again', 'العب مجدداً', 'Rejouer')))),
+    ]);
+  }
+
   Widget _reveal(String lang) {
     final correct = MindDuelCodec.score(_answers, _predictions);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -297,21 +367,21 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
         decoration: BoxDecoration(shape: BoxShape.circle, gradient: const RadialGradient(colors: [Color(0xFF523B91), Color(0xFF17132A)]),
           boxShadow: [BoxShadow(color: mindPurple.withOpacity(.28), blurRadius: 40, spreadRadius: 5)]),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('$correct/5', style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: mindGold)),
+          Text('$correct/${_questions.length}', style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: mindGold)),
           Text(_copy('CORRECT', 'صحيح', 'JUSTES'), style: const TextStyle(fontSize: 10, letterSpacing: 1.4, color: mindLilac, fontWeight: FontWeight.w900)),
         ]))),
       const SizedBox(height: 24),
       Text(_copy('How well do you know them?', 'إلى أي حد تعرف صديقك؟', 'À quel point connais-tu ton ami ?'),
         style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
       const SizedBox(height: 16),
-      ...List.generate(5, (i) {
+      ...List.generate(_questions.length, (i) {
         final q = localizedQuestion(_questions[i], lang);
         final match = _answers[i] == _predictions[i];
         return Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(17),
             border: Border.all(color: match ? mindSuccess.withOpacity(.55) : mindBorder)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('0${i + 1} · ${q.prompt}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+            Text('${(i + 1).toString().padLeft(2, '0')} · ${q.prompt}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
             const SizedBox(height: 9),
             Row(children: [
               Expanded(child: Text('${_copy('THEIR PICK', 'اختياره', 'SON CHOIX')}: ${q.options[_answers[i]]}', style: const TextStyle(color: mindLilac, fontSize: 11))),
@@ -324,7 +394,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       }),
       const SizedBox(height: 12),
       SizedBox(width: double.infinity, height: 52, child: FilledButton.icon(
-        onPressed: () => setState(() { _stage = 'choose'; _current = 0; }),
+        onPressed: () => setState(() { _stage = 'choose'; _current = 0; _soloMode = false; }),
         icon: const Icon(Icons.replay_rounded), label: Text(_copy('Play another duel', 'ابدأ مواجهة أخرى', 'Nouveau duel')))),
     ]);
   }
