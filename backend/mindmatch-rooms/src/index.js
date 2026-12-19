@@ -508,6 +508,10 @@ export class MindMatchRoom extends DurableObject {
         }
         const ids = JSON.parse(room.question_ids);
         const hostAnswers = JSON.parse(room.host_answers);
+        if (!hostAnswers.length) {
+          rejectSubmission("per_question_protocol_required");
+          return;
+        }
         if (!validateAnswerSubmission(message, ids)) {
           rejectSubmission("invalid_answers");
           return;
