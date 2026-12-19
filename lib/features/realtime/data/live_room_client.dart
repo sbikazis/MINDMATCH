@@ -424,6 +424,8 @@ class LiveRoomSession {
   final Map<String, Completer<Map<String, dynamic>>> _pendingQuestionAnswers = {};
   final Map<int, Completer<Map<String, dynamic>>> _pendingReveals = {};
   LiveRoomSnapshot? latestSnapshot;
+  int? ownCurrentQuestionIndex;
+  int? ownCurrentAnswer;
   int _requestSequence = 0;
 
   void _failPendingSubmissions(Object error) {
@@ -444,6 +446,12 @@ class LiveRoomSession {
   }
 
   void _handleProtocolEvent(Map<String, dynamic> message) {
+    if (message['myCurrentQuestionIndex'] is int) {
+      ownCurrentQuestionIndex = message['myCurrentQuestionIndex'] as int;
+      ownCurrentAnswer = message['myCurrentAnswer'] is int
+          ? message['myCurrentAnswer'] as int
+          : null;
+    }
     final rawSnapshot = message['snapshot'];
     if (rawSnapshot is Map) {
       final snapshot = LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot));
