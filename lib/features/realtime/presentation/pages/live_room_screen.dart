@@ -152,8 +152,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _autoReconnectRunning = false;
     _subscription?.cancel();
     _session = session;
-    _credentials = credentials;
-    _snapshot = credentials.snapshot;
+    final latestSnapshot = session.latestSnapshot;
+    _credentials = latestSnapshot == null
+        ? credentials
+        : credentials.withSnapshot(latestSnapshot);
+    _snapshot = latestSnapshot ?? credentials.snapshot;
     _error = null;
     _notice = null;
     unawaited(LiveRoomCredentialStore.save(credentials));
