@@ -276,6 +276,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       final draftAnswers = (draft?['answers'] as List<int>?) ?? const <int>[];
       if (draftAnswers.length > currentIndex) {
         restoredAnswers.add(draftAnswers[currentIndex]);
+      } else if (_session?.ownCurrentQuestionIndex == currentIndex &&
+          _session?.ownCurrentAnswer != null) {
+        restoredAnswers.add(_session!.ownCurrentAnswer!);
       }
 
       await Navigator.of(context).push(MaterialPageRoute<void>(
