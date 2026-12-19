@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
@@ -29,12 +30,14 @@ class PersonalityResultScreen extends StatefulWidget {
 class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     with SingleTickerProviderStateMixin {
   late final PersonalityAssessmentOutcome outcome;
+  late final AssessmentResult assessmentReport;
   late final AnimationController _entrance;
 
   @override
   void initState() {
     super.initState();
     outcome = assessPersonalityLab(widget.assessmentId, widget.answers);
+    assessmentReport = _buildAssessmentReport();
     _entrance = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 850),
@@ -43,8 +46,78 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
         questionIds: widget.questions.map((question) => question.id).toList(growable: false),
+        assessmentId: widget.assessmentId,
+        assessmentTitle: widget.assessmentId,
+        overallScore: assessmentReport.overallScore,
+        dimensionScores: {
+          for (final dimension in assessmentReport.dimensions)
+            dimension.key: dimension.score,
+        },
       ));
     }
+  }
+
+  AssessmentResult _buildAssessmentReport() {
+    final dimensionByQuestionId = <String, String>{};
+    final scoresByQuestionId = <String, Map<int, double>>{};
+    if (widget.assessmentId == 'personality') {
+      const dimensionKeys = ['energy', 'information', 'decisions', 'structure'];
+      const firstPoles = ['E', 'S', 'T', 'J'];
+      for (var index = 0; index < widget.questions.length; index++) {
+        final dimensionIndex = index ~/ 4;
+        if (dimensionIndex >= dimensionKeys.length) continue;
+        final key = dimensionKeys[dimensionIndex];
+        dimensionByQuestionId[widget.questions[index].id] = key;
+        final prefersFirstPole = outcome.dimensions[dimensionIndex].preferredCode == firstPoles[dimensionIndex];
+        scoresByQuestionId[widget.questions[index].id] = {
+          for (var option = 0; option < 4; option++)
+            option: prefersFirstPole
+                ? (3 - option) / 3 * 100
+                : option / 3 * 100,
+        };
+      }
+    } else if (widget.assessmentId == 'logic') {
+      const correctById = {
+        'l_sequence': 2,
+        'l_deduction': 1,
+        'l_math': 2,
+        'l_order': 2,
+        'l_letters': 1,
+        'l_probability': 1,
+        'l_machines': 0,
+      };
+      for (final question in widget.questions) {
+        dimensionByQuestionId[question.id] = 'puzzle_accuracy';
+        final correct = correctById[question.id];
+        if (correct != null) {
+          scoresByQuestionId[question.id] = {
+            for (var option = 0; option < question.options.length; option++)
+              option: option == correct ? 100 : 0,
+          };
+        }
+      }
+    } else {
+      final expectedQuestions = widget.questions.length;
+      if (expectedQuestions > 0) {
+        for (final question in widget.questions) {
+          dimensionByQuestionId[question.id] = widget.assessmentId;
+          scoresByQuestionId[question.id] = {
+            for (var option = 0; option < question.options.length; option++)
+              option: question.options.length <= 1
+                  ? 0
+                  : option / (question.options.length - 1) * 100,
+          };
+        }
+      }
+    }
+    return AssessmentEngine.evaluateLegacyChoices(
+      assessmentId: widget.assessmentId,
+      title: widget.assessmentId,
+      questions: widget.questions,
+      answers: widget.answers,
+      dimensionByQuestionId: dimensionByQuestionId,
+      optionScoresByQuestionId: scoresByQuestionId,
+    );
   }
 
   @override
