@@ -182,7 +182,8 @@ class AssessmentEngine {
   ) {
     final errors = <String>[];
     final questionIds = definition.questions.map((question) => question.id).toList();
-    if (definition.id.trim().isEmpty || definition.questions.isEmpty) {
+    if (definition.id.trim().isEmpty || definition.title.trim().isEmpty ||
+        definition.version < 1 || definition.questions.isEmpty) {
       return const ['An assessment needs an ID and at least one question.'];
     }
     if (questionIds.any((id) => id.trim().isEmpty) ||
@@ -340,9 +341,11 @@ class AssessmentEngine {
     switch (question.type) {
       case AssessmentQuestionType.singleChoice:
       case AssessmentQuestionType.multipleChoice:
+        if (answer.selectedOptions.any((option) => !question.optionScores.containsKey(option))) {
+          return null;
+        }
         final values = answer.selectedOptions
-            .map((option) => question.optionScores[option])
-            .whereType<double>()
+            .map((option) => question.optionScores[option]!)
             .toList(growable: false);
         if (values.isEmpty) return null;
         return values.reduce((a, b) => a + b) / values.length;
