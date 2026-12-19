@@ -40,7 +40,7 @@ Branch: `release/mindmatch3-final`
 
 ## Validation boundary
 
-No tests, static analysis, Flutter build, emulator/device run, APK generation, or Worker deployment were intentionally run as part of STEP 03. The new test cases are source additions only; runtime correctness remains unverified until a separately authorized validation step.
+No tests, static analysis, emulator/device run, or Worker deployment were run as part of STEP 03. No build was started manually. However, an existing push-triggered GitHub Actions workflow unintentionally started a release APK build; that run is documented below and was still in progress at the last check. The new test cases are source additions only; runtime correctness remains unverified until a separately authorized validation step.
 
 ## Workflow safeguard
 
