@@ -47,8 +47,8 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         answers: widget.answers,
         questionIds: widget.questions.map((question) => question.id).toList(growable: false),
         assessmentId: widget.assessmentId,
-        assessmentTitle: widget.assessmentId,
-        overallScore: assessmentReport.overallScore,
+        assessmentTitle: _assessmentTitle,
+        overallScore: widget.assessmentId == 'personality' ? null : assessmentReport.overallScore,
         dimensionScores: {
           for (final dimension in assessmentReport.dimensions)
             dimension.key: dimension.score,
@@ -56,6 +56,17 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       ));
     }
   }
+
+  String get _assessmentTitle => switch (widget.assessmentId) {
+        'personality' => 'Personality Profile',
+        'thinking' => 'Thinking Style',
+        'emotional' => 'Emotional Reflection',
+        'logic' => 'Logic Puzzles',
+        'creative' => 'Creative Approach',
+        'hobbies' => 'Hobbies Discovery',
+        'reading' => 'Reading Discovery',
+        _ => 'Assessment',
+      };
 
   AssessmentResult _buildAssessmentReport() {
     final dimensionByQuestionId = <String, String>{};
@@ -112,7 +123,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     }
     return AssessmentEngine.evaluateLegacyChoices(
       assessmentId: widget.assessmentId,
-      title: widget.assessmentId,
+      title: _assessmentTitle,
       questions: widget.questions,
       answers: widget.answers,
       dimensionByQuestionId: dimensionByQuestionId,
