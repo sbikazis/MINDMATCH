@@ -25,6 +25,14 @@ test("accepts valid 7, 14, 28, and 50 question room payloads", () => {
   assert.equal(validateCreatePayload({ questionIds: ids, hostAnswers: [0, 1, 2, 3, 4, 1, 2] }), false);
 });
 
+test("accepts simultaneous room creation without pre-submitted host answers", () => {
+  for (const count of [7, 14, 28, 50]) {
+    assert.equal(validateCreatePayload({
+      questionIds: Array.from({ length: count }, (_, index) => `live-q-${index}`),
+    }), true);
+  }
+});
+
 test("room codes use ten characters from the unambiguous alphabet", () => {
   const code = generateRoomCode(new Uint8Array(10).fill(17));
   assert.equal(code.length, 10);
