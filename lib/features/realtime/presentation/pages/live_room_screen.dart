@@ -637,11 +637,23 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     ),
                   if (snapshot?.status == 'waiting' && isHost) ...[
                     const SizedBox(height: 8),
+                    if ((snapshot?.participants.length ?? 0) < 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          strings.languageCode == 'ar'
+                              ? 'بانتظار انضمام صديقك قبل بدء المواجهة.'
+                              : strings.languageCode == 'fr'
+                                  ? 'En attente de ton ami avant de commencer.'
+                                  : 'Waiting for your friend to join before starting.',
+                          style: const TextStyle(color: mindMuted, fontSize: 11),
+                        ),
+                      ),
                     SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: FilledButton.icon(
-                        onPressed: _busy ? null : _startRoom,
+                        onPressed: _busy || (snapshot?.participants.length ?? 0) < 2 ? null : _startRoom,
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(strings.t('liveRoomStart')),
                       ),
