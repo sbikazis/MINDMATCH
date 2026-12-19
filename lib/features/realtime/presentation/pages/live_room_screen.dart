@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
@@ -273,10 +274,17 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       final participantAnswers = snapshot.revealedQuestions
           .map((item) => item['participantAnswer'] as int)
           .toList(growable: false);
+      final ownAnswers = credentials.isHost ? hostAnswers : participantAnswers;
+      final otherAnswers = credentials.isHost ? participantAnswers : hostAnswers;
+      final compatibility = AssessmentEngine.compatibilityPercent(ownAnswers, otherAnswers);
       await MindMatchHistory.instance.record(
-        answers: credentials.isHost ? hostAnswers : participantAnswers,
+        answers: ownAnswers,
         questionIds: snapshot.questionIds,
-        friendAnswers: credentials.isHost ? participantAnswers : hostAnswers,
+        friendAnswers: otherAnswers,
+        assessmentId: 'mind_duel_live',
+        assessmentTitle: 'Mind Duel · Live match',
+        overallScore: compatibility,
+        dimensionScores: compatibility == null ? const {} : {'compatibility': compatibility},
       );
       await MindMatchJourney.instance.complete(
         eventId: 'mind-duel-live:${credentials.roomCode}',
