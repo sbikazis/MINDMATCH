@@ -28,7 +28,7 @@ Room creation accepts 7, 14, 28, or 50 question rounds and is strictly 1v1. New 
 - Participant: legacy `submit_answers` for pre-existing batch-mode rooms, or `leave_room` while the room is waiting.
 - Any connected client: `ping`
 
-Server events include `room_snapshot`, `room_started`, `question_waiting`, `question_revealed`, `question_advanced`, `round_completed`, legacy `answer_progress`/`results_updated`, `participant_left`, `room_closed`, `room_expired`, and `protocol_error`. Snapshot state includes the current question index, all already revealed pairs, and the final shared report so reconnecting clients can resume without exposing an unanswered choice.
+Server events include `room_snapshot`, `room_started`, `question_waiting`, `question_revealed`, `question_advanced`, `round_completed`, legacy `answer_progress`/`results_updated`, `participant_left`, `room_closed`, `room_expired`, and `protocol_error`. Reveal and advance events carry the authoritative snapshot, so the client can update progress without waiting for a reconnect. A reconnecting socket receives its own current locked answer as a private `myCurrentAnswer` field; that field is never broadcast to the opponent. Snapshot state includes the current question index, all already revealed pairs, and the final shared report.
 
 WebSockets use the Durable Object hibernation API. Participant identity is stored in each socket attachment, and room state is recovered from SQLite after eviction. Rooms expire after 24 hours. A host-closed room is purged after 60 seconds. Room state is held only in the room's SQLite-backed Durable Object.
 
