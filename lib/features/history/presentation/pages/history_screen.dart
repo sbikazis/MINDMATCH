@@ -8,6 +8,7 @@ import 'package:mindmatch/features/results/presentation/pages/personality_result
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/history/presentation/assessment_report_review_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
 import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
 import 'package:mindmatch/features/history/presentation/pages/weekly_wrapped_screen.dart';
@@ -109,6 +110,17 @@ class HistoryScreen extends StatelessWidget {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(18),
                   onTap: () {
+                    final savedReport = entry.assessmentReport;
+                    final rawDefinitions = savedReport?['questionDefinitions'];
+                    final hasExtendedQuestion = rawDefinitions is List &&
+                        rawDefinitions.any((item) =>
+                            item is Map && item['type'] != 'singleChoice');
+                    if (savedReport != null && (entry.answers.isEmpty || hasExtendedQuestion)) {
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => AssessmentReportReviewScreen(report: savedReport),
+                      ));
+                      return;
+                    }
                     final isPersonalityLab = entry.questionIds.isNotEmpty &&
                         entry.questionIds.every((id) => personalityLabQuestions.any((question) => question.id == id));
                     if (isPersonalityLab) {
@@ -189,7 +201,7 @@ class HistoryScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 5),
                               Text(
-                                '${entry.answers.length} ${strings.t('questionsShort')}  ·  $dateLabel  ·  $timeLabel',
+                                '${entry.questionIds.length} ${strings.t('questionsShort')}  ·  $dateLabel  ·  $timeLabel',
                                 style: const TextStyle(color: mindMuted, fontSize: 10),
                               ),
                               if (entry.dimensionScores.isNotEmpty) ...[
