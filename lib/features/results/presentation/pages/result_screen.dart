@@ -86,20 +86,32 @@ class _ResultScreenState extends State<ResultScreen>{
   void initState(){
     super.initState();
     if(widget.saveToHistory){
-      final compatibility = widget.incomingChallenge == null
-          ? null
-          : AssessmentEngine.compatibilityPercent(
-              widget.answers,
-              widget.incomingChallenge!.answers,
+      final report = widget.incomingChallenge == null
+          ? AssessmentEngine.evaluateLegacyChoices(
+              assessmentId: 'quiz_reflection',
+              title: 'Quiz reflection',
+              questions: widget.quizQuestions,
+              answers: widget.answers,
+            )
+          : AssessmentEngine.evaluateCompatibility(
+              assessmentId: 'friendship_match',
+              title: 'Friendship match',
+              questions: widget.quizQuestions,
+              answers: widget.answers,
+              otherAnswers: widget.incomingChallenge!.answers,
             );
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
         questionIds: widget.quizQuestions.map((question)=>question.id).toList(growable:false),
         friendAnswers: widget.incomingChallenge?.answers,
-        assessmentId: widget.incomingChallenge == null ? 'quiz_reflection' : 'friendship_match',
-        assessmentTitle: widget.incomingChallenge == null ? 'Quiz reflection' : 'Friendship match',
-        overallScore: compatibility,
-        dimensionScores: compatibility == null ? const {} : {'compatibility': compatibility},
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        overallScore: report.overallScore,
+        dimensionScores: {
+          for (final dimension in report.dimensions)
+            dimension.key: dimension.score,
+        },
+        assessmentReport: report.toJson(),
       ));
     }
   }
