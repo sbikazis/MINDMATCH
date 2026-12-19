@@ -245,10 +245,11 @@ class LiveRoomCredentialStore {
 }
 
 class LiveRoomEvent {
-  const LiveRoomEvent(this.type, {this.snapshot, this.code});
+  const LiveRoomEvent(this.type, {this.snapshot, this.code, this.answeredCount});
   final String type;
   final LiveRoomSnapshot? snapshot;
   final String? code;
+  final int? answeredCount;
 
   factory LiveRoomEvent.fromJson(Map<String, dynamic> json) {
     final rawSnapshot = json['snapshot'];
@@ -258,6 +259,7 @@ class LiveRoomEvent {
           ? LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot))
           : null,
       code: json['code'] as String?,
+      answeredCount: (json['answeredCount'] as num?)?.toInt(),
     );
   }
 }
