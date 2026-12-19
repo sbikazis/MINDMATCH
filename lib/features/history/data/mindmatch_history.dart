@@ -11,6 +11,10 @@ class QuizHistoryEntry {
     required this.answers,
     required this.questionIds,
     this.friendAnswers,
+    this.assessmentId,
+    this.assessmentTitle,
+    this.overallScore,
+    this.dimensionScores = const {},
   });
 
   final String id;
@@ -18,6 +22,10 @@ class QuizHistoryEntry {
   final List<int> answers;
   final List<String> questionIds;
   final List<int>? friendAnswers;
+  final String? assessmentId;
+  final String? assessmentTitle;
+  final double? overallScore;
+  final Map<String, double> dimensionScores;
 
   int? get matchPercent {
     final other = friendAnswers;
@@ -34,6 +42,10 @@ class QuizHistoryEntry {
         'answers': answers,
         'questionIds': questionIds,
         if (friendAnswers != null) 'friendAnswers': friendAnswers,
+        if (assessmentId != null) 'assessmentId': assessmentId,
+        if (assessmentTitle != null) 'assessmentTitle': assessmentTitle,
+        if (overallScore != null) 'overallScore': overallScore,
+        if (dimensionScores.isNotEmpty) 'dimensionScores': dimensionScores,
       };
 
   static QuizHistoryEntry? fromJson(Object? value) {
@@ -42,6 +54,7 @@ class QuizHistoryEntry {
     final rawIds = value['questionIds'];
     final rawFriend = value['friendAnswers'];
     final rawDate = value['completedAt'];
+    final rawDimensions = value['dimensionScores'];
     if (value['id'] is! String ||
         rawDate is! String ||
         rawAnswers is! List ||
@@ -53,7 +66,15 @@ class QuizHistoryEntry {
         (rawFriend != null &&
             (rawFriend is! List ||
                 rawFriend.length != rawAnswers.length ||
-                !rawFriend.every((item) => item is int && item >= 0 && item <= 3)))) {
+                !rawFriend.every((item) => item is int && item >= 0 && item <= 3))) ||
+        (value['assessmentId'] != null && value['assessmentId'] is! String) ||
+        (value['assessmentTitle'] != null && value['assessmentTitle'] is! String) ||
+        (value['overallScore'] != null &&
+            (value['overallScore'] is! num || (value['overallScore'] as num) < 0 || (value['overallScore'] as num) > 100)) ||
+        (rawDimensions != null &&
+            (rawDimensions is! Map || rawDimensions.entries.any((entry) =>
+                entry.key is! String || entry.value is! num ||
+                (entry.value as num) < 0 || (entry.value as num) > 100)))) {
       return null;
     }
     final date = DateTime.tryParse(rawDate);
@@ -66,6 +87,14 @@ class QuizHistoryEntry {
       friendAnswers: rawFriend == null
           ? null
           : List<int>.unmodifiable((rawFriend as List).cast<int>()),
+      assessmentId: value['assessmentId'] as String?,
+      assessmentTitle: value['assessmentTitle'] as String?,
+      overallScore: (value['overallScore'] as num?)?.toDouble(),
+      dimensionScores: rawDimensions is Map
+          ? Map<String, double>.unmodifiable(rawDimensions.map(
+              (key, score) => MapEntry(key as String, (score as num).toDouble()),
+            ))
+          : const {},
     );
   }
 }
@@ -110,6 +139,10 @@ class MindMatchHistory {
     required List<int> answers,
     required List<String> questionIds,
     List<int>? friendAnswers,
+    String? assessmentId,
+    String? assessmentTitle,
+    double? overallScore,
+    Map<String, double> dimensionScores = const {},
   }) async {
     if (answers.isEmpty ||
         answers.length != questionIds.length ||
@@ -126,6 +159,10 @@ class MindMatchHistory {
       friendAnswers: friendAnswers == null
           ? null
           : List<int>.unmodifiable(friendAnswers),
+      assessmentId: assessmentId,
+      assessmentTitle: assessmentTitle,
+      overallScore: overallScore,
+      dimensionScores: Map<String, double>.unmodifiable(dimensionScores),
     );
     entries.value = List<QuizHistoryEntry>.unmodifiable(
       <QuizHistoryEntry>[entry, ...entries.value].take(50),
@@ -154,7 +191,7 @@ class MindMatchHistory {
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(
         jsonEncode(<String, Object>{
-          'version': 1,
+          'version': 2,
           'entries': entries.value.map((entry) => entry.toJson()).toList(),
         }),
         flush: true,
