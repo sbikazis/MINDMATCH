@@ -52,6 +52,7 @@ void main() {
     expect(AssessmentEngine.chartData(result).map((point) => point.value),
         [result.dimensions.first.score, result.dimensions.last.score]);
     expect(result.toJson()['assessmentId'], 'sample');
+    expect((result.toJson()['questionDefinitions'] as List).length, 4);
   });
 
   test('supports optional unanswered questions and unscored free text', () {
@@ -129,6 +130,15 @@ void main() {
     expect(report.dimensions.single.key, 'focus');
     expect(report.questionCount, 2);
     expect(report.answeredCount, 2);
+  });
+
+  test('choice option counts are derived from authored options', () {
+    const question = AssessmentQuestionDefinition(
+      id: 'derived-options',
+      type: AssessmentQuestionType.singleChoice,
+      options: ['First', 'Second', 'Third'],
+    );
+    expect(question.optionCount, 3);
   });
 
   test('compatibility scoring is exact and rejects mismatched answer sets', () {
