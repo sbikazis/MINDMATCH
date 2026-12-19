@@ -9,6 +9,8 @@ import 'package:mindmatch/features/daily/presentation/daily_mind_moment_screen.d
 import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
+import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
@@ -301,7 +303,83 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+                      ValueListenableBuilder<MindJourneySnapshot>(
+                        valueListenable: MindMatchJourney.instance.snapshot,
+                        builder: (context, journey, _) {
+                          final next = switch (journey.level) {
+                            1 => 100, 2 => 300, 3 => 650, 4 => 1200, _ => 1200,
+                          };
+                          final previous = switch (journey.level) {
+                            1 => 0, 2 => 100, 3 => 300, 4 => 650, _ => 1200,
+                          };
+                          final fraction = journey.level == 5 ? 1.0 :
+                              ((journey.totalXp - previous) / (next - previous)).clamp(0.0, 1.0);
+                          final levelName = switch (journey.level) {
+                            1 => language == 'ar' ? 'العقل الفضولي' : language == 'fr' ? 'Esprit curieux' : 'Curious Mind',
+                            2 => language == 'ar' ? 'مستكشف العقل' : language == 'fr' ? 'Explorateur mental' : 'Mind Explorer',
+                            3 => language == 'ar' ? 'باحث المنظورات' : language == 'fr' ? 'Chercheur de perspectives' : 'Perspective Seeker',
+                            4 => language == 'ar' ? 'المفكر العميق' : language == 'fr' ? 'Penseur profond' : 'Deep Thinker',
+                            _ => language == 'ar' ? 'سيد العقل' : language == 'fr' ? 'Maître de l’esprit' : 'Mind Master',
+                          };
+                          return Material(
+                            color: mindSurface,
+                            borderRadius: BorderRadius.circular(18),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => const MindJourneyScreen(),
+                              )),
+                              child: Container(
+                                padding: const EdgeInsets.all(15),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: mindBorder),
+                                ),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Row(children: [
+                                    const Icon(Icons.auto_awesome_rounded, color: mindLilac, size: 18),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: Text(
+                                      language == 'ar' ? 'رحلة العقل' : language == 'fr' ? 'PARCOURS MENTAL' : 'MIND JOURNEY',
+                                      style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8),
+                                    )),
+                                    Text('${journey.discoveredThemes.length}/8',
+                                      style: const TextStyle(color: mindGold, fontSize: 11, fontWeight: FontWeight.w900)),
+                                    const SizedBox(width: 5),
+                                    const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 12),
+                                  ]),
+                                  const SizedBox(height: 8),
+                                  Row(children: [
+                                    Expanded(child: Text(levelName,
+                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900))),
+                                    Text('${journey.totalXp} XP',
+                                      style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900)),
+                                  ]),
+                                  const SizedBox(height: 9),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: LinearProgressIndicator(
+                                      value: fraction,
+                                      minHeight: 5,
+                                      backgroundColor: mindBorder,
+                                      valueColor: const AlwaysStoppedAnimation<Color>(mindPurple),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(language == 'ar'
+                                      ? 'اكتشف موضوعات جديدة مع كل تجربة'
+                                      : language == 'fr'
+                                          ? 'Découvre de nouveaux thèmes à chaque expérience'
+                                          : 'Discover new themes as you play',
+                                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                                ]),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
                       ValueListenableBuilder<RetentionSnapshot>(
                         valueListenable: MindMatchRetention.instance.snapshot,
                         builder: (context, retention, _) => Container(

@@ -7,6 +7,8 @@ import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/app/app_locale.dart';
+import 'package:mindmatch/features/reminders/data/mind_reminder_service.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 Future<void> _runStartupTask(
   String name,
@@ -40,7 +42,22 @@ void main() {
       () async {
         await MindMatchProfile.instance.load();
         mindLocale.value = Locale(MindMatchProfile.instance.snapshot.value.localeCode);
+        await MindReminderService.instance.initialize(
+          languageCode: MindMatchProfile.instance.snapshot.value.localeCode,
+        );
+        mindLocale.addListener(() {
+          unawaited(_runStartupTask(
+            'localized daily reminder',
+            () => MindReminderService.instance.initialize(
+              languageCode: mindLocale.value.languageCode,
+            ),
+          ));
+        });
       },
+    ));
+    unawaited(_runStartupTask(
+      'local Mind Journey progress',
+      MindMatchJourney.instance.load,
     ));
     unawaited(_runStartupTask(
       'daily challenge history',
