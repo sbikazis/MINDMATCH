@@ -76,7 +76,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/v1/health") {
-      return json({ ok: true, service: "mindmatch-rooms", protocol: 1 });
+      return json({ ok: true, service: "mindmatch-rooms", protocol: 2 });
     }
 
     if (request.method === "POST" && url.pathname === "/v1/rooms") {
@@ -426,7 +426,7 @@ export class MindMatchRoom extends DurableObject {
           index
         ).toArray();
         const currentIndex = this.ctx.storage.sql.exec(
-          "SELECT COUNT(*) AS count FROM (SELECT question_index FROM round_answers GROUP BY question_index HAVING COUNT(DISTINCT participant_id) = 2)"
+          "SELECT COUNT(*) AS count FROM (SELECT question_index FROM round_answers GROUP BY question_index HAVING COUNT(DISTINCT participant_id) = 2) AS completed_questions"
         ).one().count;
         if (index < currentIndex) {
           const oldPair = this.ctx.storage.sql.exec(
@@ -537,6 +537,10 @@ export class MindMatchRoom extends DurableObject {
       }
 
       if (message.type === "leave_room") {
+        if (room.status === "active") {
+          this.send(socket, { type: "protocol_error", code: "cannot_leave_active_round" });
+          return;
+        }
         if (participant.role === "host") {
           this.send(socket, { type: "protocol_error", code: "host_must_close_room" });
           return;
