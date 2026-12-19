@@ -105,24 +105,41 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       ));
       setState(() { _stage = 'soloResult'; _current = 0; });
     } else if (_creator) {
+      unawaited(MindMatchHistory.instance.record(
+        answers: _answers,
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+      ));
+      unawaited(MindMatchJourney.instance.complete(
+        eventId: 'mind-duel-host:${DateTime.now().microsecondsSinceEpoch}',
+        activity: MindJourneyActivity.mindDuel,
+        questionIds: _questions.map((question) => question.id),
+      ));
       setState(() {
         _invite = MindDuelCodec.encode(_questions, _answers);
         _stage = 'invite';
         _current = 0;
       });
     } else {
-      setState(() { _stage = 'reveal'; _current = 0; });
-      unawaited(MindMatchHistory.instance.record(
-        answers: _predictions,
-        questionIds: _questions.map((question) => question.id).toList(growable: false),
-        friendAnswers: _answers,
-      ));
-      unawaited(MindMatchJourney.instance.complete(
-        eventId: 'mind-duel:${_code.text.trim()}',
-        activity: MindJourneyActivity.mindDuel,
-        questionIds: _questions.map((question) => question.id),
-      ));
+      setState(() { _stage = 'questionReveal'; });
     }
+  }
+
+  void _continueAfterQuestionReveal() {
+    if (_current < _questions.length - 1) {
+      setState(() { _current++; _stage = 'predict'; });
+      return;
+    }
+    unawaited(MindMatchHistory.instance.record(
+      answers: _predictions,
+      questionIds: _questions.map((question) => question.id).toList(growable: false),
+      friendAnswers: _answers,
+    ));
+    unawaited(MindMatchJourney.instance.complete(
+      eventId: 'mind-duel:${_code.text.trim()}',
+      activity: MindJourneyActivity.mindDuel,
+      questionIds: _questions.map((question) => question.id),
+    ));
+    setState(() { _stage = 'reveal'; _current = 0; });
   }
 
   @override
@@ -165,6 +182,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       case 'predict': return _questionFlow(lang, creator: false);
       case 'invite': return _inviteView();
       case 'enter': return _enterCode();
+      case 'questionReveal': return _questionReveal(lang);
       case 'reveal': return _reveal(lang);
       case 'soloResult': return _soloResult(lang);
       default: return const SizedBox.shrink();
@@ -323,6 +341,45 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     TextButton(onPressed: () => setState(() { _stage = 'choose'; }), child: Text(_copy('Back to Mind Duel', 'العودة', 'Retour'))),
   ]);
 
+
+  Widget _questionReveal(String lang) {
+    final localized = localizedQuestion(_questions[_current], lang);
+    final actual = _answers[_current];
+    final guess = _predictions[_current];
+    final matched = actual == guess;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 24),
+      Text(_copy('QUESTION REVEAL', 'كشف الإجابة', 'RÉVÉLATION'),
+        style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
+      const SizedBox(height: 10),
+      Text('${_current + 1} / ${_questions.length}', style: const TextStyle(color: mindMuted, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 16),
+      Text(localized.prompt, style: const TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 18),
+      Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(
+        color: mindSurface, borderRadius: BorderRadius.circular(18), border: Border.all(color: mindBorder)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_copy('THEIR ANSWER', 'إجابة صديقك', 'SA RÉPONSE'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7), Text(localized.options[actual], style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 14),
+          Text(_copy('YOUR ANSWER', 'إجابتك', 'TA RÉPONSE'), style: const TextStyle(color: mindCyan, fontSize: 10, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7), Text(localized.options[guess], style: const TextStyle(fontWeight: FontWeight.w800)),
+        ])),
+      const SizedBox(height: 16),
+      Row(children: [Icon(matched ? Icons.check_circle_rounded : Icons.compare_arrows_rounded,
+        color: matched ? mindSuccess : mindGold), const SizedBox(width: 9), Expanded(child: Text(
+        matched ? _copy('You matched on this question.', 'تطابقتما في هذا السؤال.', 'Vos réponses concordent.')
+          : _copy('You chose differently. Keep going!', 'اخترتما إجابتين مختلفتين. تابع!', 'Vos choix diffèrent. Continue !'),
+        style: const TextStyle(fontWeight: FontWeight.w800))),]),
+      const SizedBox(height: 20),
+      SizedBox(width: double.infinity, height: 52, child: FilledButton(
+        onPressed: _continueAfterQuestionReveal,
+        child: Text(_current == _questions.length - 1
+          ? _copy('See final report', 'عرض التقرير النهائي', 'Voir le rapport final')
+          : _copy('Next question', 'السؤال التالي', 'Question suivante')),
+      )),
+    ]);
+  }
 
   Widget _soloResult(String lang) {
     final counts = <String, int>{};
