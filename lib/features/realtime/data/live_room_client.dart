@@ -423,6 +423,7 @@ class LiveRoomSession {
   final Map<String, Completer<void>> _pendingSubmissions = {};
   final Map<String, Completer<Map<String, dynamic>>> _pendingQuestionAnswers = {};
   final Map<int, Completer<Map<String, dynamic>>> _pendingReveals = {};
+  LiveRoomSnapshot? latestSnapshot;
   int _requestSequence = 0;
 
   void _failPendingSubmissions(Object error) {
@@ -450,6 +451,7 @@ class LiveRoomSession {
     final rawSnapshot = message['snapshot'];
     if (rawSnapshot is Map) {
       final snapshot = LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot));
+      latestSnapshot = snapshot;
       for (final reveal in snapshot.revealedQuestions) {
         _completeReveal(reveal);
       }
