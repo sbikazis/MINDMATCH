@@ -163,6 +163,7 @@ class LiveRoomCredentials {
 class LiveRoomCredentialStore {
   static const _key = 'mindmatch.live_room_credentials.v1';
   static const _draftKey = 'mindmatch.live_room_draft.v1';
+  static const _completedKey = 'mindmatch.live_room_completed.v1';
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   static Future<void> save(LiveRoomCredentials credentials) =>
@@ -190,6 +191,12 @@ class LiveRoomCredentialStore {
   }
 
   static Future<void> clear() => _storage.delete(key: _key);
+
+  static Future<bool> wasCompletionRecorded(String roomCode) async =>
+      await _storage.read(key: _completedKey) == roomCode;
+
+  static Future<void> markCompletionRecorded(String roomCode) =>
+      _storage.write(key: _completedKey, value: roomCode);
 
   static Future<void> saveProgress({
     required String roomCode,
