@@ -1,9 +1,7 @@
 name: MINDMATCH 3.0 Final APK
 
 on:
-  push:
-    branches:
-      - release/mindmatch3-final
+  workflow_dispatch:
 
 permissions:
   contents: read
