@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const questionIds = Array.from({ length: 7 }, (_, index) => `live-question-${index + 1}`);
 const hostAnswers = [0, 1, 2, 3, 0, 1, 2];
 const friendAnswers = [0, 1, 2, 3, 0, 1, 3];
+const initialSnapshots = new WeakMap();
 
 async function createRoom({ legacy = false } = {}) {
   const response = await exports.default.fetch("https://mindmatch.test/v1/rooms", {
@@ -26,6 +27,21 @@ async function openSocket(code, token) {
   const socket = response.webSocket;
   expect(socket).toBeDefined();
   socket.accept();
+  const initialSnapshot = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.removeEventListener("message", listener);
+      reject(new Error("Timed out waiting for initial room snapshot"));
+    }, 5_000);
+    const listener = (event) => {
+      const message = JSON.parse(event.data);
+      if (message.type !== "room_snapshot") return;
+      clearTimeout(timer);
+      socket.removeEventListener("message", listener);
+      resolve(message);
+    };
+    socket.addEventListener("message", listener);
+  });
+  initialSnapshots.set(socket, initialSnapshot);
   return socket;
 }
 
@@ -91,10 +107,8 @@ describe("MINDMATCH realtime room integration", () => {
       if (index === 0) {
         const hostReconnect = await openSocket(created.roomCode, created.hostToken);
         const friendReconnect = await openSocket(created.roomCode, joined.participantToken);
-        const [hostPrivateSnapshot, friendPrivateSnapshot] = await Promise.all([
-          nextMessage(hostReconnect, "room_snapshot"),
-          nextMessage(friendReconnect, "room_snapshot"),
-        ]);
+        const hostPrivateSnapshot = initialSnapshots.get(hostReconnect);
+        const friendPrivateSnapshot = initialSnapshots.get(friendReconnect);
         expect(hostPrivateSnapshot.myCurrentAnswer).toBe(hostAnswers[index]);
         expect(friendPrivateSnapshot.myCurrentAnswer).toBeNull();
         hostReconnect.close();
