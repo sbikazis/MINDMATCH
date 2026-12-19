@@ -10,6 +10,8 @@ import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/realtime/data/live_room_client.dart';
+import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
 
 class MindDuelScreen extends StatefulWidget {
   const MindDuelScreen({super.key});
@@ -291,8 +293,31 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     _actionCard(Icons.bolt_rounded, _copy('Create an invite', 'أنشئ دعوة', 'Créer une invitation'),
       _copy('Answer 50 questions, then share your code.', 'أجب عن 50 سؤالاً ثم شارك رمزك.', 'Réponds à 50 questions puis partage ton code.'), _beginCreator, mindPurple),
     const SizedBox(height: 14),
-    _actionCard(Icons.auto_awesome_rounded, _copy('I have a code', 'لديّ رمز دعوة', 'J’ai un code'),
-      _copy('Answer the same 50 questions and compare.', 'أجب عن الأسئلة الخمسين نفسها وقارنوا النتائج.', 'Réponds aux mêmes 50 questions et comparez.'), () => setState(() { _stage = 'enter'; }), const Color(0xFFF45BCB)),
+    _actionCard(Icons.auto_awesome_rounded, _copy('I have an offline code', 'لديّ رمز دعوة غير متصل', 'J’ai un code hors ligne'),
+      _copy('Answer the same 50 questions and compare on this device.', 'أجب عن الأسئلة الخمسين نفسها وقارن النتائج على هذا الجهاز.', 'Réponds aux mêmes 50 questions et compare sur cet appareil.'), () => setState(() { _stage = 'enter'; }), const Color(0xFFF45BCB)),
+    const SizedBox(height: 14),
+    _actionCard(Icons.groups_rounded, _copy('Live duel with a friend', 'مواجهة مباشرة مع صديق', 'Duel en direct avec un ami'),
+      LiveRoomClient.isConfigured
+          ? _copy('Invite by room code. Answer together and reveal each question.', 'ادعُ صديقك برمز غرفة، وأجيبا معاً واكشفا كل سؤال بعد الإجابتين.', 'Invite un ami avec un code. Répondez ensemble et révélez chaque question.')
+          : _copy('Live rooms are unavailable until the room server is configured.', 'المواجهات المباشرة غير متاحة حتى إعداد خادم الغرف.', 'Les duels en direct seront disponibles après la configuration du serveur.'),
+      () {
+        if (!LiveRoomClient.isConfigured) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(_copy(
+              'Live rooms are not configured yet.',
+              'خادم المواجهات المباشرة غير مُعدّ بعد.',
+              'Le serveur des duels en direct n’est pas encore configuré.',
+            )),
+          ));
+          return;
+        }
+        final questions = mindDuelQuestions();
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => LiveRoomScreen(
+            hostQuestionIds: questions.map((question) => question.id).toList(growable: false),
+          ),
+        ));
+      }, mindCyan),
     if (_stage == 'enter') const SizedBox.shrink(),
   ]);
 
