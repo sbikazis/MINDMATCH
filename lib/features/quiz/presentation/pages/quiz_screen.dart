@@ -61,6 +61,7 @@ class _QuizScreenState extends State<QuizScreen>{
         if (save != null) {
           await save(_current, List<int>.unmodifiable(_answers));
         }
+        if (!mounted) return;
         final reveal = await widget.onLiveQuestionSubmitted!(_current, _answers[_current]);
         if (!mounted) return;
         final hostAnswer = reveal['hostAnswer'] as int? ?? -1;
