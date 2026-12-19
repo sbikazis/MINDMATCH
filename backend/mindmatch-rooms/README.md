@@ -19,7 +19,7 @@ Tests include pure validation/scoring checks and Cloudflare's Workers Vitest int
 - `POST /v1/rooms/:code/join` with `{ "name": "Alex" }`
 - `GET /v1/rooms/:code/socket` with `Upgrade: websocket` and `Authorization: Bearer <hostToken|participantToken>`
 
-The room code is only a locator. Each device receives a separate 256-bit credential; only SHA-256 credential hashes are persisted. The server validates immutable question IDs and calculates scores. Raw answer sets and answer keys are never included in WebSocket snapshots or progress events.
+Room creation accepts 7, 14, 28, or 50 question rounds. The 50-question Mind Duel is submitted as one answer set per player; this version does not reveal each answer immediately after each question. The room code is only a locator. Each device receives a separate 256-bit credential; only SHA-256 credential hashes are persisted. The server validates immutable question IDs and calculates scores. Raw answer sets and answer keys are never included in WebSocket snapshots or progress events.
 
 ## WebSocket commands
 
