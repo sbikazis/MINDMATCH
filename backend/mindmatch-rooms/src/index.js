@@ -191,7 +191,8 @@ export class MindMatchRoom extends DurableObject {
   }
 
   async createRoom({ code, questionIds, hostAnswers }) {
-    if (!validateCreatePayload({ questionIds, hostAnswers })) return { error: "invalid_room_payload" };
+    hostAnswers = Array.isArray(hostAnswers) ? hostAnswers : [];
+    if (!validateCreatePayload({ questionIds, hostAnswers: hostAnswers.length ? hostAnswers : undefined })) return { error: "invalid_room_payload" };
     const token = randomToken();
     const tokenHash = await hashToken(token);
     // No await between the collision check and insert: concurrent creates cannot overwrite a room.
@@ -393,6 +394,11 @@ export class MindMatchRoom extends DurableObject {
           this.send(socket, { type: "protocol_error", code: "invalid_room_state" });
           return;
         }
+        const participantCount = this.ctx.storage.sql.exec("SELECT COUNT(*) AS count FROM participants").one().count;
+        if (participantCount !== 2) {
+          this.send(socket, { type: "protocol_error", code: "waiting_for_opponent" });
+          return;
+        }
         this.ctx.storage.sql.exec("UPDATE room SET status = 'active' WHERE singleton = 1");
         this.broadcast({ type: "room_started", snapshot: this.snapshot() });
         return;
@@ -422,7 +428,21 @@ export class MindMatchRoom extends DurableObject {
         const currentIndex = this.ctx.storage.sql.exec(
           "SELECT COUNT(*) AS count FROM (SELECT question_index FROM round_answers GROUP BY question_index HAVING COUNT(DISTINCT participant_id) = 2)"
         ).one().count;
-        if (index !== currentIndex) { reject("out_of_order_question"); return; }
+        if (index < currentIndex) {
+          const oldPair = this.ctx.storage.sql.exec(
+            "SELECT participant_id, answer FROM round_answers WHERE question_index = ?",
+            index
+          ).toArray();
+          const oldHost = oldPair.find((item) => item.participant_id === "host");
+          const oldGuest = oldPair.find((item) => item.participant_id !== "host");
+          if (oldHost && oldGuest) {
+            this.send(socket, { type: "question_revealed", questionIndex: index, hostAnswer: oldHost.answer, participantAnswer: oldGuest.answer });
+            this.send(socket, { type: "question_answer_ack", requestId, questionIndex: index });
+            return;
+          }
+          reject("out_of_order_question"); return;
+        }
+        if (index > currentIndex) { reject("out_of_order_question"); return; }
         const existing = rows.find((row) => row.participant_id === participant.participantId);
         if (existing && existing.answer !== answer) { reject("answer_already_locked"); return; }
         if (!existing) {
