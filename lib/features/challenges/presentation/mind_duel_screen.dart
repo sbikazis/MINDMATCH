@@ -98,16 +98,16 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       }
       final answerCount = answers.length;
       final predictionCount = predictions.length;
-      final validState = switch (stage) {
-        'answer' => isCreator && answerCount >= restoredIndex && answerCount <= restoredIndex + 1,
-        'predict' => !isCreator && answerCount == 50 &&
-            predictionCount >= restoredIndex && predictionCount <= restoredIndex + 1,
-        'questionReveal' => !isCreator && answerCount == 50 &&
-            predictionCount == restoredIndex + 1,
-        'invite' => isCreator && answerCount == 50 &&
-            invite != null && invite.startsWith(MindDuelCodec.prefix),
-        _ => false,
-      };
+      final validState = stage == 'answer'
+          ? isCreator && answerCount >= restoredIndex && answerCount <= restoredIndex + 1
+          : stage == 'predict'
+              ? !isCreator && answerCount == 50 &&
+                  predictionCount >= restoredIndex && predictionCount <= restoredIndex + 1
+              : stage == 'questionReveal'
+                  ? !isCreator && answerCount == 50 &&
+                      predictionCount == restoredIndex + 1
+                  : stage == 'invite' && isCreator && answerCount == 50 &&
+                      invite != null && invite.startsWith(MindDuelCodec.prefix);
       if (!validState) throw const FormatException('Inconsistent Mind Duel draft state');
       if (!mounted) return;
       setState(() {
