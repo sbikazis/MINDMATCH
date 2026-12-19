@@ -4,11 +4,11 @@ Status: isolated Worker source, Durable Object integration tests, and an optiona
 
 ## Product behavior
 
-1. The host completes a supported 7, 14, or 28-question round and chooses **Create live room**.
+1. The host completes a supported 7, 14, 28, or 50-question round and chooses **Create live room**.
 2. The server creates a private room and returns a short, high-entropy room code plus a host reconnect credential.
 3. Friends enter the room code and choose a display name. Each device receives its own participant reconnect credential.
 4. The host sees the live participant list and starts the round when ready.
-5. Participants answer the same immutable question-ID sequence. The server accepts one final answer set per participant and validates its shape and question IDs.
+5. Participants answer the same immutable question-ID sequence. The server accepts one final answer set per participant (including 50-question Mind Duel rounds) and validates its shape and question IDs.
 6. The server calculates match percentages. Clients receive progress and results, but never receive other participants' raw answers.
 7. The host can close the room. Otherwise the room expires automatically.
 
@@ -65,4 +65,4 @@ flutter build appbundle --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch
 
 The URL above is a deployment template, not a live endpoint. Until the dedicated Worker is deployed and its health endpoint verified, leave the define unset. The UI then remains hidden and the existing offline/MM1 flows are unchanged.
 
-The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round. Reconnect snapshots include participant submission state so a player who already submitted is not sent back through the quiz.
+The current protocol still submits a complete answer set at the end of the round; it does not yet synchronize one question at a time or reveal a question immediately after both players answer. That remains a separate protocol milestone. The room snapshot exposes the immutable ordered question IDs (not answers) so joining clients can select the matching local question content. If a client does not contain that exact question set, it refuses to start the round. Reconnect snapshots include participant submission state so a player who already submitted is not sent back through the quiz.
