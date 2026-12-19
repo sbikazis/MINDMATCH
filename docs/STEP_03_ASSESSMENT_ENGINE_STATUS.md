@@ -45,7 +45,7 @@ No tests, static analysis, Flutter build, emulator/device run, APK generation, o
 ## Workflow safeguard
 
 - The final APK workflow was changed from automatic push-triggered execution to manual `workflow_dispatch` only. This prevents ordinary source commits during STEP 03 from starting an APK build.
-- One previously queued automatic run was already created before that safeguard was applied; the available repository connector did not expose a workflow-cancellation action. Its final state must be checked separately in GitHub Actions.
+- One previously queued automatic run was already created before that safeguard was applied. At the last inspection it was still running the `Build release-mode APK` step (run ID `50526563758`). The available repository connector did not expose a workflow-cancellation action. This is an unintended automatic build; no tests or emulator steps are part of that workflow.
 
 ## Remaining follow-up
 - Review whether every assessment's scoring rubric and dimension mapping matches the final product specification.
