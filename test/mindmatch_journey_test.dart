@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 
 void main() {
   group('MindJourneySnapshot', () {
@@ -23,6 +25,15 @@ void main() {
       expect(restored.completedEventIds, original.completedEventIds);
       expect(restored.discoveredQuestionIds, original.discoveredQuestionIds);
       expect(restored.discoveredThemes, original.discoveredThemes);
+    });
+
+    test('covers every current quiz and personality-lab question ID', () {
+      final catalogIds = {
+        ...mindMatchQuestions.map((question) => question.id),
+        ...personalityLabQuestions.map((question) => question.id),
+      };
+      expect(mindThemeByQuestionId.keys, containsAll(catalogIds));
+      expect(catalogIds, hasLength(168));
     });
 
     test('does not infer themes from untagged questions', () {
