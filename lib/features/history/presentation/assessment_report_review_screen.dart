@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 /// Read-only review of a saved, versioned assessment report snapshot.
 class AssessmentReportReviewScreen extends StatelessWidget {
@@ -10,6 +11,9 @@ class AssessmentReportReviewScreen extends StatelessWidget {
   });
 
   final Map<String, Object?> report;
+
+  String _copy(String en, String ar, String fr, String language) =>
+      language == 'ar' ? ar : language == 'fr' ? fr : en;
 
   String _string(Object? value, [String fallback = '']) =>
       value is String ? value : fallback;
@@ -30,7 +34,8 @@ class AssessmentReportReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _string(report['assessmentTitle'], 'Assessment report');
+    final language = AppStrings.of(context).languageCode;
+    final title = _string(report['assessmentTitle'], _copy('Assessment report', 'تقرير الاختبار', 'Rapport du questionnaire', language));
     final dimensions = _list(report['dimensions']).map(_map).toList(growable: false);
     final questions = _list(report['questionDefinitions']).map(_map).toList(growable: false);
     final answers = _list(report['answers']).map(_map).toList(growable: false);
@@ -57,7 +62,7 @@ class AssessmentReportReviewScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('OVERALL RESULT',
+                  Text(_copy('OVERALL RESULT', 'النتيجة العامة', 'RÉSULTAT GLOBAL', language),
                       style: TextStyle(color: mindMuted, fontSize: 10, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 6),
                   Text('${score.round()}%',
@@ -72,7 +77,7 @@ class AssessmentReportReviewScreen extends StatelessWidget {
             ),
           if (dimensions.isNotEmpty) ...[
             const SizedBox(height: 18),
-            const Text('DIMENSIONS',
+            Text(_copy('DIMENSIONS', 'الأبعاد', 'DIMENSIONS', language),
                 style: TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
             const SizedBox(height: 9),
             ...dimensions.map((dimension) {
@@ -111,7 +116,7 @@ class AssessmentReportReviewScreen extends StatelessWidget {
             }),
           ],
           const SizedBox(height: 18),
-          const Text('ANSWER REVIEW',
+          Text(_copy('ANSWER REVIEW', 'مراجعة الإجابات', 'RÉVISION DES RÉPONSES', language),
               style: TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
           const SizedBox(height: 9),
           ...questions.asMap().entries.map((entry) {
@@ -134,7 +139,7 @@ class AssessmentReportReviewScreen extends StatelessWidget {
                     ? scale.toString()
                     : text.isNotEmpty
                         ? text
-                        : 'No response saved';
+                        : _copy('No response saved', 'لم تُحفظ إجابة', 'Aucune réponse enregistrée', language);
             return Container(
               margin: const EdgeInsets.only(bottom: 9),
               padding: const EdgeInsets.all(14),
