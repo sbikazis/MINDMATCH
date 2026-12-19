@@ -138,7 +138,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   final language = Localizations.localeOf(context).languageCode;
                   return Semantics(
                     button: true,
-                    label: '${_themeName(theme, language)}. $found of 2 questions explored. ${unlocked ? 'Discovered' : 'Not yet discovered'}.',
+                    label: '${_themeName(theme, language)}. ${_copy('$found of 2 distinct questions explored', 'تم استكشاف $found من سؤالين مختلفين', '$found questions distinctes explorées')}. ${_copy(unlocked ? 'Discovered' : 'Not yet discovered', unlocked ? 'تم اكتشافه' : 'لم يُكتشف بعد', unlocked ? 'Découvert' : 'Pas encore découvert')}.',
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 7),
                       decoration: BoxDecoration(
@@ -154,7 +154,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                         subtitle: Text(_copy('$found of 2 distinct questions explored',
                           'تم استكشاف $found من سؤالين مختلفين',
-                          ' $found questions distinctes explorées'.trim()),
+                          '$found questions distinctes explorées'),
                           style: const TextStyle(color: mindMuted, fontSize: 10)),
                         trailing: Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
                           color: unlocked ? mindSuccess : mindMuted, size: 17),
