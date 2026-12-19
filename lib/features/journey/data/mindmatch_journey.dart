@@ -200,7 +200,7 @@ const Map<String, Set<MindTheme>> mindThemeByQuestionId = {
   'c_object': {MindTheme.creativity, MindTheme.curiosity},
   'c_inspire': {MindTheme.creativity, MindTheme.curiosity},
   'c_finish': {MindTheme.creativity, MindTheme.planning},
-};enum MindJourneyActivity { dailyMoment, story, mindDuel, newPassportTheme, alternateStoryEnding }
+};enum MindJourneyActivity { dailyMoment, story, mindDuel, newPassportTheme, alternateStoryEnding, questionExploration }
 
 extension MindJourneyActivityXp on MindJourneyActivity {
   int get xp => switch (this) {
@@ -209,6 +209,7 @@ extension MindJourneyActivityXp on MindJourneyActivity {
     MindJourneyActivity.mindDuel => 40,
     MindJourneyActivity.newPassportTheme => 20,
     MindJourneyActivity.alternateStoryEnding => 10,
+    MindJourneyActivity.questionExploration => 0,
   };
 }
 
