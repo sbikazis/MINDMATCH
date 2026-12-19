@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
@@ -85,10 +86,20 @@ class _ResultScreenState extends State<ResultScreen>{
   void initState(){
     super.initState();
     if(widget.saveToHistory){
+      final compatibility = widget.incomingChallenge == null
+          ? null
+          : AssessmentEngine.compatibilityPercent(
+              widget.answers,
+              widget.incomingChallenge!.answers,
+            );
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
         questionIds: widget.quizQuestions.map((question)=>question.id).toList(growable:false),
         friendAnswers: widget.incomingChallenge?.answers,
+        assessmentId: widget.incomingChallenge == null ? 'quiz_reflection' : 'friendship_match',
+        assessmentTitle: widget.incomingChallenge == null ? 'Quiz reflection' : 'Friendship match',
+        overallScore: compatibility,
+        dimensionScores: compatibility == null ? const {} : {'compatibility': compatibility},
       ));
     }
   }
