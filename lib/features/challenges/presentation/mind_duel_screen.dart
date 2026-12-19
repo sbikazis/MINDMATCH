@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/challenges/data/mind_duel_codec.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
@@ -201,6 +202,8 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       unawaited(MindMatchHistory.instance.record(
         answers: _answers,
         questionIds: _questions.map((question) => question.id).toList(growable: false),
+        assessmentId: 'mind_duel_solo',
+        assessmentTitle: 'Mind Duel · Solo',
       ));
       unawaited(MindMatchJourney.instance.complete(
         eventId: 'mind-duel-solo:${DateTime.now().microsecondsSinceEpoch}',
@@ -213,6 +216,8 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       unawaited(MindMatchHistory.instance.record(
         answers: _answers,
         questionIds: _questions.map((question) => question.id).toList(growable: false),
+        assessmentId: 'mind_duel_invitation',
+        assessmentTitle: 'Mind Duel · Invitation creator',
       ));
       unawaited(MindMatchJourney.instance.complete(
         eventId: 'mind-duel-host:${DateTime.now().microsecondsSinceEpoch}',
@@ -241,6 +246,12 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       answers: _predictions,
       questionIds: _questions.map((question) => question.id).toList(growable: false),
       friendAnswers: _answers,
+      assessmentId: 'mind_duel_invitation',
+      assessmentTitle: 'Mind Duel · Invitation match',
+      overallScore: AssessmentEngine.compatibilityPercent(_predictions, _answers),
+      dimensionScores: {
+        'compatibility': AssessmentEngine.compatibilityPercent(_predictions, _answers)!,
+      },
     ));
     unawaited(MindMatchJourney.instance.complete(
       eventId: 'mind-duel:${_code.text.trim()}',
