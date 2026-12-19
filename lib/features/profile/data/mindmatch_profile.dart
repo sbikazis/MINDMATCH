@@ -11,6 +11,7 @@ class MindMatchProfileSnapshot {
     this.region = '',
     this.localeCode = 'ar',
     this.avatarPath = '',
+    this.hasCompletedOnboarding = false,
   });
 
   final String displayName;
@@ -18,6 +19,7 @@ class MindMatchProfileSnapshot {
   final String region;
   final String localeCode;
   final String avatarPath;
+  final bool hasCompletedOnboarding;
 
   Map<String, Object> toJson() => {
         'displayName': displayName,
@@ -25,6 +27,7 @@ class MindMatchProfileSnapshot {
         'region': region,
         'localeCode': localeCode,
         'avatarPath': avatarPath,
+        'hasCompletedOnboarding': hasCompletedOnboarding,
       };
 
   static MindMatchProfileSnapshot fromJson(Object? value) {
@@ -45,6 +48,7 @@ class MindMatchProfileSnapshot {
       region: read('region', 48, ''),
       localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'ar',
       avatarPath: read('avatarPath', 512, ''),
+      hasCompletedOnboarding: value['hasCompletedOnboarding'] == true,
     );
   }
 
@@ -54,6 +58,7 @@ class MindMatchProfileSnapshot {
     String? region,
     String? localeCode,
     String? avatarPath,
+    bool? hasCompletedOnboarding,
   }) =>
       MindMatchProfileSnapshot(
         displayName: displayName ?? this.displayName,
@@ -61,6 +66,7 @@ class MindMatchProfileSnapshot {
         region: region ?? this.region,
         localeCode: localeCode ?? this.localeCode,
         avatarPath: avatarPath ?? this.avatarPath,
+        hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       );
 }
 
@@ -91,7 +97,6 @@ class MindMatchProfile {
         );
       }
     } catch (_) {
-      // A damaged profile must never prevent the user from opening the game.
       snapshot.value = const MindMatchProfileSnapshot();
     }
     _loaded = true;
@@ -121,6 +126,12 @@ class MindMatchProfile {
     if (!const {'en', 'ar', 'fr'}.contains(localeCode)) return;
     await load();
     snapshot.value = snapshot.value.copyWith(localeCode: localeCode);
+    await _persist();
+  }
+
+  Future<void> markOnboardingComplete() async {
+    await load();
+    snapshot.value = snapshot.value.copyWith(hasCompletedOnboarding: true);
     await _persist();
   }
 
