@@ -1,3 +1,5 @@
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+
 /// Supported response shapes shared by all assessment experiences.
 enum AssessmentQuestionType {
   singleChoice,
@@ -330,6 +332,49 @@ class AssessmentEngine {
               dimensionKey: dimension.key,
             )),
       );
+
+  /// Adapts the current four-option quiz format to the shared engine.
+  /// A question without an explicit option score remains reflective and unscored.
+  static AssessmentResult evaluateLegacyChoices({
+    required String assessmentId,
+    required String title,
+    required List<QuizQuestion> questions,
+    required List<int> answers,
+    Map<String, String> dimensionByQuestionId = const {},
+    Map<String, Map<int, double>> optionScoresByQuestionId = const {},
+    DateTime? completedAt,
+  }) {
+    if (questions.length != answers.length || questions.isEmpty) {
+      throw ArgumentError('Every legacy question must have exactly one answer.');
+    }
+    final definition = AssessmentDefinition(
+      id: assessmentId,
+      title: title,
+      questions: questions.map((question) {
+        final dimension = dimensionByQuestionId[question.id];
+        return AssessmentQuestionDefinition(
+          id: question.id,
+          type: AssessmentQuestionType.singleChoice,
+          optionCount: question.options.length,
+          dimensionWeights: dimension == null ? const {} : {dimension: 1},
+          optionScores: optionScoresByQuestionId[question.id] ?? const {},
+        );
+      }).toList(growable: false),
+      dimensionLabels: {
+        for (final entry in dimensionByQuestionId.entries)
+          entry.value: entry.value.replaceAll('_', ' '),
+      },
+    );
+    final responses = List<AssessmentAnswer>.generate(
+      answers.length,
+      (index) => AssessmentAnswer(
+        questionId: questions[index].id,
+        selectedOptions: [answers[index]],
+      ),
+      growable: false,
+    );
+    return evaluate(definition, responses, completedAt: completedAt);
+  }
 
   static double? compatibilityPercent(List<int> first, List<int> second) {
     if (first.isEmpty || first.length != second.length ||
