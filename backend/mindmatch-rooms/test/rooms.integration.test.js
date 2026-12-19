@@ -89,6 +89,16 @@ describe("MINDMATCH realtime room integration", () => {
       const waitingSnapshot = await room.snapshot();
       expect(waitingSnapshot.revealedQuestions).toHaveLength(index);
       if (index === 0) {
+        const hostReconnect = await openSocket(created.roomCode, created.hostToken);
+        const friendReconnect = await openSocket(created.roomCode, joined.participantToken);
+        const [hostPrivateSnapshot, friendPrivateSnapshot] = await Promise.all([
+          nextMessage(hostReconnect, "room_snapshot"),
+          nextMessage(friendReconnect, "room_snapshot"),
+        ]);
+        expect(hostPrivateSnapshot.myCurrentAnswer).toBe(hostAnswers[index]);
+        expect(friendPrivateSnapshot.myCurrentAnswer).toBeNull();
+        hostReconnect.close();
+        friendReconnect.close();
         const retryAck = nextMessage(hostSocket, "question_answer_ack");
         hostSocket.send(JSON.stringify({
           type: "submit_question",
@@ -126,6 +136,27 @@ describe("MINDMATCH realtime room integration", () => {
       expect(hostEvent.hostAnswer).toBe(hostAnswers[index]);
       expect(hostEvent.participantAnswer).toBe(friendAnswers[index]);
       expect(friendEvent).toEqual(hostEvent);
+      if (index === 0) {
+        const replayReveal = nextMessage(hostSocket, "question_revealed");
+        const replayAck = nextMessage(hostSocket, "question_answer_ack");
+        hostSocket.send(JSON.stringify({
+          type: "submit_question",
+          requestId: "host-replay-after-reveal",
+          questionIndex: 0,
+          answer: hostAnswers[0],
+        }));
+        expect((await replayReveal).questionIndex).toBe(0);
+        expect((await replayAck).questionIndex).toBe(0);
+
+        const replayConflict = nextMessage(hostSocket, "protocol_error");
+        hostSocket.send(JSON.stringify({
+          type: "submit_question",
+          requestId: "host-conflict-after-reveal",
+          questionIndex: 0,
+          answer: (hostAnswers[0] + 1) % 4,
+        }));
+        expect((await replayConflict).code).toBe("answer_already_locked");
+      }
     }
 
     const snapshot = await env.ROOMS.getByName(created.roomCode).snapshot();
