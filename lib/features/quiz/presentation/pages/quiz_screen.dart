@@ -90,7 +90,7 @@ class _QuizScreenState extends State<QuizScreen>{
     ));
   }
   Future<void> _recordQuestionExploration() async {
-    final eventId = 'quiz:${widget.assessmentId ?? 'standard'}:${DateTime.now().microsecondsSinceEpoch}';
+    final eventId = 'quiz:${widget.assessmentId ?? "standard"}:${DateTime.now().microsecondsSinceEpoch}';
     await MindMatchJourney.instance.complete(
       eventId: eventId,
       activity: MindJourneyActivity.questionExploration,
