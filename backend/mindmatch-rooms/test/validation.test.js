@@ -13,8 +13,8 @@ import {
 const ids = Array.from({ length: 7 }, (_, index) => `question-${index + 1}`);
 const answers = [0, 1, 2, 3, 0, 1, 2];
 
-test("accepts only valid 7, 14, and 28 question room payloads", () => {
-  for (const count of [7, 14, 28]) {
+test("accepts valid 7, 14, 28, and 50 question room payloads", () => {
+  for (const count of [7, 14, 28, 50]) {
     assert.equal(validateCreatePayload({
       questionIds: Array.from({ length: count }, (_, index) => `q-${index}`),
       hostAnswers: Array.from({ length: count }, (_, index) => index % 4),
