@@ -62,3 +62,17 @@ List<QuizQuestion> dailyQuestions(DateTime date) {
   final start = (dayNumber * 11) % available.length;
   return List<QuizQuestion>.generate(14, (index) => available[(start + index) % available.length], growable: false);
 }
+
+
+/// A full 50-question Mind Duel round, sampled without repeating question IDs.
+/// A seed may be supplied to reproduce the same round on both devices.
+List<QuizQuestion> mindDuelQuestions({int? seed}) {
+  final available = mindMatchQuestions
+      .where((question) => !question.id.startsWith('df_'))
+      .toList(growable: false);
+  if (available.length < 50) {
+    throw StateError('Mind Duel requires at least 50 available questions.');
+  }
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
+  return List<QuizQuestion>.unmodifiable(shuffled.take(50));
+}
