@@ -237,7 +237,7 @@ export class MindMatchRoom extends DurableObject {
     if (currentRoom.status !== "waiting") return { error: "room_already_started" };
     const count = this.ctx.storage.sql.exec("SELECT COUNT(*) AS count FROM participants").one().count;
     // Mind Duel is strictly one host versus one guest.
-    if (count >= 2) return { error: "room_full" };
+    if (count >= MAX_ROOM_PARTICIPANTS + 1) return { error: "room_full" };
     const duplicate = this.ctx.storage.sql.exec(
       "SELECT id FROM participants WHERE lower(name) = lower(?) LIMIT 1", cleanName
     ).toArray()[0];
@@ -315,7 +315,7 @@ export class MindMatchRoom extends DurableObject {
       expiresAt: room.expires_at,
       participants,
       completedCount: participants.filter((participant) => participant.hasSubmitted).length,
-      participantLimit: 1,
+      participantLimit: MAX_ROOM_PARTICIPANTS,
     };
   }
 
