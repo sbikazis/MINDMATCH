@@ -241,70 +241,94 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   Future<void> _openQuiz() async {
     if (_openingQuiz || !mounted) return;
-    final ids = _snapshot?.questionIds ?? _credentials?.snapshot.questionIds ?? const [];
-    final byId = {for (final question in mindMatchQuestions) question.id: question};
-    final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
-    if (questions.length != ids.length || !const [7, 14, 28, 50].contains(questions.length)) {
-      setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
-      return;
-    }
     final credentials = _credentials;
     if (credentials == null) return;
-    final draft = await LiveRoomCredentialStore.loadProgress(
-      roomCode: credentials.roomCode,
-      questionIds: ids,
-    );
-    if (!mounted) return;
     _openingQuiz = true;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => QuizScreen(
-        questions: questions,
-        initialAnswers: (draft?['answers'] as List<int>?) ?? const [],
-        initialQuestionIndex: (draft?['currentIndex'] as int?) ?? 0,
-        onLiveProgressChanged: (currentIndex, answers) =>
-            LiveRoomCredentialStore.saveProgress(
-          roomCode: credentials.roomCode,
-          questionIds: ids,
-          currentIndex: currentIndex,
-          answers: answers,
+    try {
+      final snapshot = _session?.latestSnapshot ?? _snapshot ?? credentials.snapshot;
+      final ids = snapshot.questionIds;
+      final byId = {for (final question in mindMatchQuestions) question.id: question};
+      final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
+      if (questions.length != ids.length || !const [7, 14, 28, 50].contains(questions.length)) {
+        if (mounted) {
+          setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
+        }
+        return;
+      }
+      final draft = await LiveRoomCredentialStore.loadProgress(
+        roomCode: credentials.roomCode,
+        questionIds: ids,
+      );
+      if (!mounted) return;
+
+      final currentIndex = snapshot.currentQuestionIndex
+          .clamp(0, questions.length - 1)
+          .toInt();
+      final revealedAnswers = snapshot.revealedQuestions
+          .map((item) => credentials.isHost
+              ? item['hostAnswer'] as int
+              : item['participantAnswer'] as int)
+          .toList(growable: false);
+      final restoredAnswers = List<int>.filled(currentIndex, -1);
+      for (var index = 0; index < currentIndex && index < revealedAnswers.length; index++) {
+        restoredAnswers[index] = revealedAnswers[index];
+      }
+      final draftAnswers = (draft?['answers'] as List<int>?) ?? const <int>[];
+      if (draftAnswers.length > currentIndex) {
+        restoredAnswers.add(draftAnswers[currentIndex]);
+      }
+
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => QuizScreen(
+          questions: questions,
+          initialAnswers: List<int>.unmodifiable(restoredAnswers),
+          initialQuestionIndex: currentIndex,
+          onLiveProgressChanged: (index, answers) =>
+              LiveRoomCredentialStore.saveProgress(
+            roomCode: credentials.roomCode,
+            questionIds: ids,
+            currentIndex: index,
+            answers: answers,
+          ),
+          onLiveQuestionSubmitted: (questionIndex, answer) async {
+            final session = _session;
+            if (session == null) {
+              throw const LiveRoomException('Reconnect before submitting this answer.');
+            }
+            return session.submitQuestionAnswer(
+              questionIndex: questionIndex,
+              answer: answer,
+            );
+          },
+          onLiveRoundCompleted: (ownAnswers) async {
+            final latest = _session?.latestSnapshot ?? _snapshot;
+            final reveals = latest?.revealedQuestions ?? const <Map<String, dynamic>>[];
+            if (latest?.finalReport == null || reveals.length != ids.length) {
+              throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
+            }
+            final hostAnswers = reveals.map((item) => item['hostAnswer'] as int).toList(growable: false);
+            final participantAnswers = reveals.map((item) => item['participantAnswer'] as int).toList(growable: false);
+            final friendAnswers = credentials.isHost ? participantAnswers : hostAnswers;
+            if (ownAnswers.length != ids.length) {
+              throw const LiveRoomException('The local answer set is incomplete.');
+            }
+            await MindMatchHistory.instance.record(
+              answers: ownAnswers,
+              questionIds: ids,
+              friendAnswers: friendAnswers,
+            );
+            await MindMatchJourney.instance.complete(
+              eventId: 'mind-duel-live:${credentials.roomCode}',
+              activity: MindJourneyActivity.mindDuel,
+              questionIds: ids,
+            );
+            await LiveRoomCredentialStore.clearProgress();
+          },
         ),
-        onLiveQuestionSubmitted: (questionIndex, answer) async {
-          final session = _session;
-          if (session == null) {
-            throw const LiveRoomException('Reconnect before submitting this answer.');
-          }
-          return session.submitQuestionAnswer(
-            questionIndex: questionIndex,
-            answer: answer,
-          );
-        },
-        onLiveRoundCompleted: (ownAnswers) async {
-          final latest = _session?.latestSnapshot ?? _snapshot;
-          final reveals = latest?.revealedQuestions ?? const <Map<String, dynamic>>[];
-          if (latest?.finalReport == null || reveals.length != ids.length) {
-            throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
-          }
-          final hostAnswers = reveals.map((item) => item['hostAnswer'] as int).toList(growable: false);
-          final participantAnswers = reveals.map((item) => item['participantAnswer'] as int).toList(growable: false);
-          final friendAnswers = credentials.isHost ? participantAnswers : hostAnswers;
-          if (ownAnswers.length != ids.length) {
-            throw const LiveRoomException('The local answer set is incomplete.');
-          }
-          await MindMatchHistory.instance.record(
-            answers: ownAnswers,
-            questionIds: ids,
-            friendAnswers: friendAnswers,
-          );
-          await MindMatchJourney.instance.complete(
-            eventId: 'mind-duel-live:${credentials.roomCode}',
-            activity: MindJourneyActivity.mindDuel,
-            questionIds: ids,
-          );
-          await LiveRoomCredentialStore.clearProgress();
-        },
-      ),
-    ));
-    _openingQuiz = false;
+      ));
+    } finally {
+      _openingQuiz = false;
+    }
   }
 
   void _scheduleAutoReconnect() {
