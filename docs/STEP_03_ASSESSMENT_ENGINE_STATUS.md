@@ -13,8 +13,9 @@ Branch: `release/mindmatch3-final`
 
 ### Unified evaluation and report model
 - Added a pure `AssessmentEngine` for validation, weighted dimension evaluation, normalized 0–100 dimension values, and optional overall scores.
-- Reports preserve the assessment ID/title, completion timestamp, answers, question counts, scored-question counts, dimension results, and chart-ready data.
+- Reports preserve the assessment ID/title, completion timestamp, typed answers, full question definitions/options, question counts, scored-question counts, dimension results, and chart-ready data.
 - Added a legacy adapter so existing four-option question packs can use the same evaluation path without rewriting the existing question catalogue.
+- Added a reusable assessment runner that renders single-choice, multiple-choice, rating-scale, and free-text questions, validates required responses, and opens the generated report on completion.
 - Added a shared compatibility percentage calculation used by friendship and Mind Duel results.
 - Reflective assessments without an explicit scoring key remain unscored. The engine does not pretend that a preference questionnaire has a correct answer.
 
@@ -25,10 +26,12 @@ Branch: `release/mindmatch3-final`
 - Existing specialized result screens and their content remain in place.
 
 ### History and review
-- Local quiz history now stores optional assessment ID/title, overall score, and per-dimension values.
+- Local quiz history now stores optional assessment ID/title, overall score, per-dimension values, and a complete versioned report snapshot.
+- Typed-only submissions can be saved without coercing multiple-choice, scale, or text answers into the legacy integer answer array.
 - Storage format advanced to version 2 while keeping version-1 entries readable.
 - Activity history cards show the assessment name, result percentage when a meaningful score exists, and compact dimension bars when dimensions are available.
 - History review routes restore the appropriate Personality Lab, Deep Friendship, or standard result screen without writing a duplicate history entry.
+- A generic report review screen can reopen typed report snapshots, show dimension bars, and display every saved response (including multi-select and free text).
 - Existing answer IDs and answer arrays remain the source for reopening old results.
 
 ### Added source tests
@@ -38,6 +41,11 @@ Branch: `release/mindmatch3-final`
 ## Validation boundary
 
 No tests, static analysis, Flutter build, emulator/device run, APK generation, or Worker deployment were intentionally run as part of STEP 03. The new test cases are source additions only; runtime correctness remains unverified until a separately authorized validation step.
+
+## Workflow safeguard
+
+- The final APK workflow was changed from automatic push-triggered execution to manual `workflow_dispatch` only. This prevents ordinary source commits during STEP 03 from starting an APK build.
+- One previously queued automatic run was already created before that safeguard was applied; the available repository connector did not expose a workflow-cancellation action. Its final state must be checked separately in GitHub Actions.
 
 ## Remaining follow-up
 - Review whether every assessment's scoring rubric and dimension mapping matches the final product specification.
