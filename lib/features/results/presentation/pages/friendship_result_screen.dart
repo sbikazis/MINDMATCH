@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -28,6 +32,24 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
   bool _copied = false;
   int? _predictedMatches;
   bool _guessSubmitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final otherAnswers = widget.incomingChallenge?.answers;
+    final compatibility = otherAnswers == null
+        ? null
+        : AssessmentEngine.compatibilityPercent(widget.answers, otherAnswers);
+    unawaited(MindMatchHistory.instance.record(
+      answers: widget.answers,
+      questionIds: widget.questions.map((question) => question.id).toList(growable: false),
+      friendAnswers: otherAnswers,
+      assessmentId: 'deep_friendship',
+      assessmentTitle: 'Deep Friendship',
+      overallScore: compatibility,
+      dimensionScores: compatibility == null ? const {} : {'perspective_match': compatibility},
+    ));
+  }
 
   String _t(String en, String ar, String fr, [String? language]) {
     final code = language ?? AppStrings.of(context).languageCode;
