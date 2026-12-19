@@ -155,6 +155,15 @@ describe("MINDMATCH realtime room integration", () => {
     hostSocket.send(JSON.stringify({ type: "start_room" }));
     expect((await started).snapshot.status).toBe("active");
 
+    const legacyProtocolError = nextMessage(hostSocket, "protocol_error");
+    hostSocket.send(JSON.stringify({
+      type: "submit_question",
+      requestId: "legacy-mix-attempt",
+      questionIndex: 0,
+      answer: hostAnswers[0],
+    }));
+    expect((await legacyProtocolError).code).toBe("legacy_batch_protocol_required");
+
     const results = nextMessage(friendSocket, "results_updated");
     friendSocket.send(JSON.stringify({
       type: "submit_answers",
