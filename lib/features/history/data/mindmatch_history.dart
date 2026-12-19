@@ -146,7 +146,15 @@ class MindMatchHistory {
   }) async {
     if (answers.isEmpty ||
         answers.length != questionIds.length ||
-        (friendAnswers != null && friendAnswers.length != answers.length)) {
+        questionIds.toSet().length != questionIds.length ||
+        answers.any((answer) => answer < 0 || answer > 3) ||
+        (friendAnswers != null &&
+            (friendAnswers.length != answers.length ||
+                friendAnswers.any((answer) => answer < 0 || answer > 3))) ||
+        (overallScore != null &&
+            (!overallScore.isFinite || overallScore < 0 || overallScore > 100)) ||
+        dimensionScores.values.any((score) =>
+            !score.isFinite || score < 0 || score > 100)) {
       return;
     }
     await load();
