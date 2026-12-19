@@ -275,7 +275,7 @@ class LiveRoomClient {
     required List<int> hostAnswers,
   }) async {
     if (questionIds.length != hostAnswers.length ||
-        !const [7, 14, 28].contains(questionIds.length)) {
+        !const [7, 14, 28, 50].contains(questionIds.length)) {
       throw const LiveRoomException('This round cannot be used for a live room.');
     }
     final json = await _post('/v1/rooms', {
