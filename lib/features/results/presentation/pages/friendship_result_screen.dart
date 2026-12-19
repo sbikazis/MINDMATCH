@@ -18,11 +18,13 @@ class FriendshipResultScreen extends StatefulWidget {
     required this.answers,
     required this.questions,
     this.incomingChallenge,
+    this.saveToHistory = true,
   });
 
   final List<int> answers;
   final List<QuizQuestion> questions;
   final ChallengeData? incomingChallenge;
+  final bool saveToHistory;
 
   @override
   State<FriendshipResultScreen> createState() => _FriendshipResultScreenState();
@@ -40,7 +42,7 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
     final compatibility = otherAnswers == null
         ? null
         : AssessmentEngine.compatibilityPercent(widget.answers, otherAnswers);
-    unawaited(MindMatchHistory.instance.record(
+    if (widget.saveToHistory) unawaited(MindMatchHistory.instance.record(
       answers: widget.answers,
       questionIds: widget.questions.map((question) => question.id).toList(growable: false),
       friendAnswers: otherAnswers,
