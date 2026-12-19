@@ -569,7 +569,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   ],
                   if (snapshot?.status == 'active' && _shouldCurrentPlayerAnswer()) ...[
                     Text(strings.t('liveRoomActive'), style: const TextStyle(color: mindGold, fontSize: 11)),
-                    if (_shouldParticipantAnswer()) ...[
+                    if (_shouldCurrentPlayerAnswer()) ...[
                       const SizedBox(height: 10),
                       SizedBox(
                         width: double.infinity,
@@ -594,12 +594,67 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                       '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot!.finalReport!['score']}%',
                       style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900),
                     ),
+                    const SizedBox(height: 12),
+                    for (final reveal in snapshot!.revealedQuestions) ...[
+                      Builder(builder: (context) {
+                        final index = reveal['questionIndex'] as int? ?? 0;
+                        final questionId = index < snapshot.questionIds.length
+                            ? snapshot.questionIds[index]
+                            : '';
+                        final matches = mindMatchQuestions.where((item) => item.id == questionId);
+                        final question = matches.isEmpty ? null : matches.first;
+                        final localized = question == null
+                            ? null
+                            : localizedQuestion(question, strings.languageCode);
+                        final hostAnswer = reveal['hostAnswer'] as int? ?? -1;
+                        final playerAnswer = reveal['participantAnswer'] as int? ?? -1;
+                        final matched = hostAnswer == playerAnswer;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: mindSurfaceRaised,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(color: const Color(0xFF493B60)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${index + 1}. ${localized?.prompt ?? questionId}',
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${strings.languageCode == 'ar' ? 'المضيف' : strings.languageCode == 'fr' ? 'Hôte' : 'Host'}: ${hostAnswer >= 0 && localized != null && hostAnswer < localized.options.length ? localized.options[hostAnswer] : hostAnswer + 1}',
+                                  style: const TextStyle(color: mindMuted, fontSize: 10),
+                                ),
+                                Text(
+                                  '${strings.languageCode == 'ar' ? 'اللاعب' : strings.languageCode == 'fr' ? 'Joueur' : 'Player'}: ${playerAnswer >= 0 && localized != null && playerAnswer < localized.options.length ? localized.options[playerAnswer] : playerAnswer + 1}',
+                                  style: const TextStyle(color: mindMuted, fontSize: 10),
+                                ),
+                                Text(
+                                  matched
+                                      ? (strings.languageCode == 'ar' ? 'تطابق' : strings.languageCode == 'fr' ? 'Correspondance' : 'Match')
+                                      : (strings.languageCode == 'ar' ? 'اختلاف' : strings.languageCode == 'fr' ? 'Différence' : 'Different'),
+                                  style: TextStyle(
+                                    color: matched ? mindGold : mindLilac,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ],
                   if (isHost && snapshot?.status != 'closed') ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _closeRoom, icon: const Icon(Icons.close_rounded), label: Text(strings.t('liveRoomClose'))),
                   ],
-                  if (!isHost && snapshot?.status != 'closed') ...[
+                  if (!isHost && (snapshot?.status == 'waiting' || snapshot?.status == 'completed')) ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _busy ? null : _leaveRoom, icon: const Icon(Icons.logout_rounded), label: Text(strings.t('liveRoomLeave'))),
                   ],
