@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -10,6 +12,7 @@ import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted});
@@ -43,6 +46,7 @@ class _QuizScreenState extends State<QuizScreen>{
     if (widget.onLiveAnswersSubmitted != null) {
       try {
         await widget.onLiveAnswersSubmitted!(List<int>.unmodifiable(_answers));
+        unawaited(_recordQuestionExploration());
         if (mounted) Navigator.of(context).pop();
       } catch (error) {
         if (mounted) {
@@ -53,6 +57,7 @@ class _QuizScreenState extends State<QuizScreen>{
       }
       return;
     }
+    unawaited(_recordQuestionExploration());
     await MindMatchAds.instance.showInterstitialBetweenRounds();
     if (!mounted) return;
     if (widget.isDaily) {
@@ -84,6 +89,15 @@ class _QuizScreenState extends State<QuizScreen>{
       transitionsBuilder:(_,animation,secondaryAnimation,child)=>FadeTransition(opacity:CurvedAnimation(parent:animation,curve:Curves.easeOut),child:child),
     ));
   }
+  Future<void> _recordQuestionExploration() async {
+    final eventId = 'quiz:${widget.assessmentId ?? "standard"}:${DateTime.now().microsecondsSinceEpoch}';
+    await MindMatchJourney.instance.complete(
+      eventId: eventId,
+      activity: MindJourneyActivity.questionExploration,
+      questionIds: _questions.map((question) => question.id),
+    );
+  }
+
   @override
   Widget build(BuildContext context){
     final s=AppStrings.of(context);

@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/daily/domain/daily_mind_moment.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class DailyMindMomentScreen extends StatefulWidget {
@@ -62,6 +63,11 @@ class _DailyMindMomentScreenState extends State<DailyMindMomentScreen> {
     setState(() => _outcome = outcome);
     // Showing the reveal must not wait on optional local storage I/O.
     unawaited(MindMatchRetention.instance.recordDailyCompletion(_date));
+    final dayKey = '${_date.year.toString().padLeft(4, '0')}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}';
+    unawaited(MindMatchJourney.instance.complete(
+      eventId: 'daily:${_scenario.id}:$dayKey',
+      activity: MindJourneyActivity.dailyMoment,
+    ));
   }
 
   String _shareText(String language) {

@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
+import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
+import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -143,6 +145,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ]),
               ),
             ),
+            const SizedBox(height: 14),
+            Container(
+              decoration: BoxDecoration(
+                color: mindSurface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: mindPurple.withOpacity(.55)),
+              ),
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                leading: Container(
+                  width: 42, height: 42,
+                  decoration: BoxDecoration(
+                    color: mindPurple.withOpacity(.16),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.auto_awesome_rounded, color: mindLilac),
+                ),
+                title: Text(
+                  language == 'ar' ? 'رحلة العقل وجواز العقل' : language == 'fr' ? 'Parcours et passeport mental' : 'Mind Journey & Passport',
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                ),
+                subtitle: Text(
+                  language == 'ar' ? 'اكتشف تقدمك والموضوعات التي فتحتها' : language == 'fr' ? 'Suis ta progression et tes découvertes' : 'Track your progress and discoveries',
+                  style: const TextStyle(color: mindMuted, fontSize: 10),
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: mindLilac),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MindJourneyScreen()),
+                ),
+              ),
+            ),
             const SizedBox(height: 24),
             Text(s.t('profileEditTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -187,6 +220,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                   ),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined, color: mindLilac),
+                  title: Text(language == 'ar' ? 'التذكيرات الاختيارية' : language == 'fr' ? 'Rappels facultatifs' : 'Optional reminders',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'اختر وقتاً مناسباً أو أوقفها تماماً' : language == 'fr' ? 'Choisis une heure ou désactive-les' : 'Choose a time or keep them turned off',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 16),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const ReminderSettingsScreen(),
+                  )),
                 ),
                 const Divider(height: 1, color: Color(0xFF352B4A)),
                 ListTile(

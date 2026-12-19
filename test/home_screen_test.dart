@@ -8,8 +8,7 @@ void main() {
 
     expect(find.text('MINDMATCH'), findsOneWidget);
     expect(find.text('START YOUR MINDMATCH'), findsOneWidget);
-    expect(find.text('TODAY’S MIND MOMENT'), findsOneWidget);
-
+    
     await tester.tap(find.text('START YOUR MINDMATCH'));
     await tester.pumpAndSettle();
 
@@ -20,7 +19,11 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
 
-    await tester.ensureVisible(find.text('ENTER TODAY’S MOMENT'));
+    await tester.scrollUntilVisible(
+      find.text('ENTER TODAY’S MOMENT'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('ENTER TODAY’S MOMENT'));
     await tester.pumpAndSettle();

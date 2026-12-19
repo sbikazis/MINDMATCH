@@ -9,6 +9,7 @@ import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/results/presentation/pages/result_screen.dart';
 import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
+import 'package:mindmatch/features/history/presentation/pages/weekly_wrapped_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -19,6 +20,13 @@ class HistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          IconButton(
+            tooltip: strings.languageCode == 'ar' ? 'ملخص الأسبوع' : strings.languageCode == 'fr' ? 'Récap de la semaine' : 'Weekly Wrapped',
+            icon: const Icon(Icons.auto_awesome_motion_rounded, color: mindLilac),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const WeeklyWrappedScreen(),
+            )),
+          ),
           IconButton(
             tooltip: strings.t('groupChallengesTitle'),
             icon: const Icon(Icons.groups_2_rounded),

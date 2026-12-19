@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mindmatch/app/app_locale.dart';
+import 'package:mindmatch/app/mindmatch_navigation.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/shell/presentation/pages/mindmatch_shell.dart';
 
@@ -12,6 +13,7 @@ class MindMatchApp extends StatelessWidget {
       valueListenable: mindLocale,
       builder: (context, locale, _) => MaterialApp(
         title: 'MINDMATCH',
+        navigatorKey: mindmatchNavigatorKey,
         debugShowCheckedModeBanner: false,
         locale: locale,
         supportedLocales: const [Locale('en'), Locale('ar'), Locale('fr')],
