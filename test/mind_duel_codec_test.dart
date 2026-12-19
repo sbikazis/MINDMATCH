@@ -62,7 +62,8 @@ void main() {
       () => MindDuelCodec.encode(duplicateQuestions, answers),
       throwsArgumentError,
     );
-    final invalidAnswers = List<int>.of(answers)..[49] = 4;
+    final invalidAnswers = List<int>.of(answers);
+    invalidAnswers[49] = 4;
     expect(
       () => MindDuelCodec.encode(questions, invalidAnswers),
       throwsArgumentError,
