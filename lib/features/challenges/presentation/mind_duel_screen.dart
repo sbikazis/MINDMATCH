@@ -31,6 +31,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   String _stage = 'choose';
   bool _creator = true;
   bool _soloMode = false;
+  bool _restoringDraft = true;
 
   String _copy(String en, String ar, String fr) {
     switch (Localizations.localeOf(context).languageCode) {
@@ -89,23 +90,41 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
         throw const FormatException('Mind Duel questions are unavailable');
       }
       final restoredIndex = (value['current'] as num?)?.toInt() ?? 0;
+      final isCreator = value['creator'] == true;
+      final soloMode = value['soloMode'] == true;
+      final invite = value['invite'] as String?;
       if (restoredIndex < 0 || restoredIndex >= 50) {
         throw const FormatException('Invalid Mind Duel position');
       }
+      final answerCount = answers.length;
+      final predictionCount = predictions.length;
+      final validState = switch (stage) {
+        'answer' => isCreator && answerCount >= restoredIndex && answerCount <= restoredIndex + 1,
+        'predict' => !isCreator && answerCount == 50 &&
+            predictionCount >= restoredIndex && predictionCount <= restoredIndex + 1,
+        'questionReveal' => !isCreator && answerCount == 50 &&
+            predictionCount == restoredIndex + 1,
+        'invite' => isCreator && answerCount == 50 &&
+            invite != null && invite.startsWith(MindDuelCodec.prefix),
+        _ => false,
+      };
+      if (!validState) throw const FormatException('Inconsistent Mind Duel draft state');
       if (!mounted) return;
       setState(() {
         _questions = restoredQuestions;
         _answers = answers.cast<int>();
         _predictions = predictions.cast<int>();
         _current = restoredIndex;
-        _creator = value['creator'] == true;
-        _soloMode = value['soloMode'] == true;
-        _invite = value['invite'] as String?;
+        _creator = isCreator;
+        _soloMode = soloMode;
+        _invite = invite;
         _code.text = value['code'] as String? ?? '';
         _stage = stage as String;
       });
     } catch (_) {
       await _draftStorage.delete(key: _draftKey);
+    } finally {
+      if (mounted) setState(() => _restoringDraft = false);
     }
   }
 
@@ -262,6 +281,12 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   }
 
   Widget _content(String lang) {
+    if (_restoringDraft) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 100),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
     switch (_stage) {
       case 'choose': return _choose();
       case 'answer': return _questionFlow(lang, creator: true);
