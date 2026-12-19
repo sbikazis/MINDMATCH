@@ -211,6 +211,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       case 'protocol_error':
         setState(() => _error = event.code ?? 'Room command rejected.');
         break;
+      case 'question_waiting':
+        setState(() => _notice = strings.languageCode == 'ar'
+            ? 'تم حفظ إجابة واحدة. ننتظر إجابة اللاعب الآخر.'
+            : strings.languageCode == 'fr'
+                ? 'Une réponse est enregistrée. En attente de l’autre joueur.'
+                : 'One answer is saved. Waiting for the other player.');
+        break;
       case 'results_updated':
         setState(() => _notice = AppStrings.of(context).t('liveRoomResultsNotice'));
         break;
