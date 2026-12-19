@@ -444,10 +444,6 @@ class LiveRoomSession {
   }
 
   void _handleProtocolEvent(Map<String, dynamic> message) {
-    if (message['type'] == 'question_revealed') {
-      _completeReveal(message);
-      return;
-    }
     final rawSnapshot = message['snapshot'];
     if (rawSnapshot is Map) {
       final snapshot = LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot));
@@ -455,6 +451,10 @@ class LiveRoomSession {
       for (final reveal in snapshot.revealedQuestions) {
         _completeReveal(reveal);
       }
+    }
+    if (message['type'] == 'question_revealed') {
+      _completeReveal(message);
+      return;
     }
     final requestId = message['requestId'];
     if (requestId is! String) return;
