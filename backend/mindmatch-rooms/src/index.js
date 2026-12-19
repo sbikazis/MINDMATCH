@@ -405,6 +405,10 @@ export class MindMatchRoom extends DurableObject {
       }
 
       if (message.type === "submit_question") {
+        if (JSON.parse(room.host_answers).length > 0) {
+          this.send(socket, { type: "protocol_error", code: "legacy_batch_protocol_required" });
+          return;
+        }
         const requestId = typeof message.requestId === "string" &&
           /^[A-Za-z0-9_-]{1,64}$/.test(message.requestId) ? message.requestId : null;
         const reject = (code) => this.send(socket, { type: "protocol_error", code, ...(requestId ? { requestId } : {}) });
