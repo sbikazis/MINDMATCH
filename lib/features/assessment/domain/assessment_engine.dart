@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 /// Supported response shapes shared by all assessment experiences.
 enum AssessmentQuestionType {
   singleChoice,
@@ -343,7 +341,4 @@ class AssessmentEngine {
         .length;
     return matches / first.length * 100;
   }
-
-  static double _clampScore(num value) =>
-      math.max(0, math.min(100, value.toDouble()));
 }
