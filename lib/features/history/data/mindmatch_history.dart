@@ -217,6 +217,7 @@ class MindMatchHistory {
 
   Future<void> recordReport(AssessmentResult report) async {
     final canUseLegacyAnswers = report.answers.length == report.questionDefinitions.length &&
+        report.questionDefinitions.every((question) => question.type == AssessmentQuestionType.singleChoice) &&
         report.answers.every((answer) =>
             answer.selectedOptions.length == 1 &&
             answer.scaleValue == null &&
