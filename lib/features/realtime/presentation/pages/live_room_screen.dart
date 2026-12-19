@@ -559,8 +559,27 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                       ),
                     ),
                   ],
-                  if (snapshot?.status == 'active' && !isHost)
+                  if (snapshot?.status == 'active' && !isHost) ...[
                     Text(strings.t('liveRoomActive'), style: const TextStyle(color: mindGold, fontSize: 11)),
+                    if (_shouldParticipantAnswer()) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy || _openingQuiz ? null : _openQuiz,
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: Text(
+                            strings.languageCode == 'ar'
+                                ? 'استئناف الجولة'
+                                : strings.languageCode == 'fr'
+                                    ? 'Reprendre la partie'
+                                    : 'Resume round',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                   if (isHost && snapshot?.status != 'closed') ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _closeRoom, icon: const Icon(Icons.close_rounded), label: Text(strings.t('liveRoomClose'))),
