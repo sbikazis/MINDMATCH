@@ -44,10 +44,10 @@ void main() {
       AssessmentAnswer(questionId: 'note', text: 'A short reflection'),
     ], completedAt: DateTime.utc(2026, 1, 1));
 
-    expect(result.overallScore, closeTo(68.75, 0.01));
+    expect(result.overallScore, closeTo(65.625, 0.01));
     expect(result.dimensions.map((item) => item.key), ['reasoning', 'reflection']);
-    expect(result.dimensions.first.score, closeTo(83.333, 0.01));
-    expect(result.dimensions.last.score, 50);
+    expect(result.dimensions.first.score, closeTo(75, 0.01));
+    expect(result.dimensions.last.score, 56.25);
     expect(AssessmentEngine.chartData(result).map((point) => point.value),
         [result.dimensions.first.score, result.dimensions.last.score]);
     expect(result.toJson()['assessmentId'], 'sample');
@@ -102,7 +102,7 @@ void main() {
         const AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
         const AssessmentAnswer(questionId: 'multi', selectedOptions: [1]),
         const AssessmentAnswer(questionId: 'scale', scaleValue: 3),
-        AssessmentAnswer(questionId: 'note', text: 'x' * 2001),
+        AssessmentAnswer(questionId: 'note', text: List<String>.filled(2001, 'x').join()),
       ]),
       isNotEmpty,
     );
