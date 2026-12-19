@@ -187,6 +187,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   void _handleEvent(Map<String, dynamic> json) {
     if (!mounted) return;
+    final strings = AppStrings.of(context);
     final event = LiveRoomEvent.fromJson(json);
     if (event.snapshot != null) {
       final next = event.snapshot!;
