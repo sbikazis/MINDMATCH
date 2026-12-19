@@ -135,6 +135,16 @@ void main() {
     expect(mindMatchQuestions, hasLength(124));
   });
 
+  test('Mind Duel is a repeatable fifty-question round with no duplicate IDs', () {
+    final first = mindDuelQuestions(seed: 120);
+    final second = mindDuelQuestions(seed: 120);
+    expect(first, hasLength(50));
+    expect(first.map((question) => question.id).toSet(), hasLength(50));
+    expect(first.map((question) => question.id).toList(),
+        second.map((question) => question.id).toList());
+    expect(first.every((question) => !question.id.startsWith('df_')), isTrue);
+  });
+
   test('marathon is a repeatable 28-question unique round', () {
     final first = marathonQuestions(seed: 84);
     final second = marathonQuestions(seed: 84);
