@@ -1,0 +1,134 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
+
+void main() {
+  const definition = AssessmentDefinition(
+    id: 'sample',
+    title: 'Sample assessment',
+    dimensionLabels: {'reasoning': 'Reasoning', 'reflection': 'Reflection'},
+    questions: [
+      AssessmentQuestionDefinition(
+        id: 'choice',
+        type: AssessmentQuestionType.singleChoice,
+        optionCount: 3,
+        dimensionWeights: {'reasoning': 1},
+        optionScores: {0: 0, 1: 50, 2: 100},
+      ),
+      AssessmentQuestionDefinition(
+        id: 'multi',
+        type: AssessmentQuestionType.multipleChoice,
+        optionCount: 4,
+        dimensionWeights: {'reasoning': 2, 'reflection': 1},
+        optionScores: {0: 0, 1: 25, 2: 75, 3: 100},
+      ),
+      AssessmentQuestionDefinition(
+        id: 'scale',
+        type: AssessmentQuestionType.ratingScale,
+        minimum: 1,
+        maximum: 5,
+        dimensionWeights: {'reflection': 1},
+      ),
+      AssessmentQuestionDefinition(
+        id: 'note',
+        type: AssessmentQuestionType.freeText,
+        required: false,
+      ),
+    ],
+  );
+
+  test('evaluates weighted dimensions and exposes chart-ready points', () {
+    final result = AssessmentEngine.evaluate(definition, const [
+      AssessmentAnswer(questionId: 'choice', selectedOptions: [2]),
+      AssessmentAnswer(questionId: 'multi', selectedOptions: [1, 3]),
+      AssessmentAnswer(questionId: 'scale', scaleValue: 3),
+      AssessmentAnswer(questionId: 'note', text: 'A short reflection'),
+    ], completedAt: DateTime.utc(2026, 1, 1));
+
+    expect(result.overallScore, closeTo(68.75, 0.01));
+    expect(result.dimensions.map((item) => item.key), ['reasoning', 'reflection']);
+    expect(result.dimensions.first.score, closeTo(83.333, 0.01));
+    expect(result.dimensions.last.score, 50);
+    expect(AssessmentEngine.chartData(result).map((point) => point.value),
+        [result.dimensions.first.score, result.dimensions.last.score]);
+    expect(result.toJson()['assessmentId'], 'sample');
+  });
+
+  test('supports optional unanswered questions and unscored free text', () {
+    final result = AssessmentEngine.evaluate(definition, const [
+      AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
+      AssessmentAnswer(questionId: 'multi', selectedOptions: [2]),
+      AssessmentAnswer(questionId: 'scale', scaleValue: 5),
+    ]);
+    expect(result.answeredCount, 3);
+    expect(result.scoredQuestionCount, 3);
+    expect(result.overallScore, isNotNull);
+  });
+
+  test('rejects missing required answers, duplicate answers and invalid choices', () {
+    expect(
+      () => AssessmentEngine.evaluate(definition, const [
+        AssessmentAnswer(questionId: 'choice', selectedOptions: [9]),
+        AssessmentAnswer(questionId: 'multi', selectedOptions: [1]),
+        AssessmentAnswer(questionId: 'scale', scaleValue: 3),
+      ]),
+      throwsArgumentError,
+    );
+    expect(
+      AssessmentEngine.validate(definition, const [
+        AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
+        AssessmentAnswer(questionId: 'choice', selectedOptions: [2]),
+      ]),
+      isNotEmpty,
+    );
+    expect(
+      AssessmentEngine.validate(definition, const [
+        AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
+      ]),
+      isNotEmpty,
+    );
+  });
+
+  test('validates rating bounds, multi-select duplicates and text length', () {
+    expect(
+      AssessmentEngine.validate(definition, const [
+        AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
+        AssessmentAnswer(questionId: 'multi', selectedOptions: [1, 1]),
+        AssessmentAnswer(questionId: 'scale', scaleValue: 8),
+      ]),
+      isNotEmpty,
+    );
+    expect(
+      AssessmentEngine.validate(definition, [
+        const AssessmentAnswer(questionId: 'choice', selectedOptions: [1]),
+        const AssessmentAnswer(questionId: 'multi', selectedOptions: [1]),
+        const AssessmentAnswer(questionId: 'scale', scaleValue: 3),
+        AssessmentAnswer(questionId: 'note', text: 'x' * 2001),
+      ]),
+      isNotEmpty,
+    );
+  });
+
+  test('compatibility scoring is exact and rejects mismatched answer sets', () {
+    expect(AssessmentEngine.compatibilityPercent([0, 1, 2, 3], [0, 3, 2, 1]), 50);
+    expect(AssessmentEngine.compatibilityPercent([0, 1], [0]), isNull);
+    expect(AssessmentEngine.compatibilityPercent([], []), isNull);
+  });
+
+  test('free-text-only assessments do not invent a numeric score', () {
+    const textOnly = AssessmentDefinition(
+      id: 'reflection',
+      title: 'Reflection',
+      questions: [
+        AssessmentQuestionDefinition(
+          id: 'thought',
+          type: AssessmentQuestionType.freeText,
+        ),
+      ],
+    );
+    final result = AssessmentEngine.evaluate(textOnly, const [
+      AssessmentAnswer(questionId: 'thought', text: 'A considered response'),
+    ]);
+    expect(result.overallScore, isNull);
+    expect(result.dimensions, isEmpty);
+  });
+}
