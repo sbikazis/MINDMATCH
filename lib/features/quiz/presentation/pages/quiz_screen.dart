@@ -48,11 +48,13 @@ class _QuizScreenState extends State<QuizScreen>{
         : supplied;
   }
   int _current=0;
+  bool _isSubmittingLive = false;
   void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));}
   Future<void> _next() async {
-    if(_answers.length<=_current)return;
+    if(_answers.length<=_current || _isSubmittingLive)return;
     HapticFeedback.lightImpact();
     if (widget.onLiveQuestionSubmitted != null) {
+      setState(() => _isSubmittingLive = true);
       try {
         final reveal = await widget.onLiveQuestionSubmitted!(_current, _answers[_current]);
         if (!mounted) return;
@@ -91,10 +93,12 @@ class _QuizScreenState extends State<QuizScreen>{
         if (!mounted) return;
       } catch (error) {
         if (mounted) {
+          setState(() => _isSubmittingLive = false);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
         }
         return;
       }
+      if (mounted) setState(() => _isSubmittingLive = false);
     }
     if(_current<_questions.length-1){setState(()=>_current++);final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));return;}
     if (widget.onLiveQuestionSubmitted != null) {
@@ -222,7 +226,7 @@ class _QuizScreenState extends State<QuizScreen>{
                   label: '$letter. ${localized.options[index]}',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(19),
-                    onTap: () => _select(index),
+                    onTap: _isSubmittingLive ? null : () => _select(index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 190),
                       curve: Curves.easeOut,
@@ -280,7 +284,13 @@ class _QuizScreenState extends State<QuizScreen>{
             ),
           ),
         ),
-        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:12,letterSpacing:isArabic?0:.4)),const SizedBox(width:8),Icon(isArabic?Icons.arrow_back_rounded:Icons.arrow_forward_rounded,size:17)]))),
+        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0 || _isSubmittingLive?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:_isSubmittingLive
+          ? Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+              const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2,color:mindMuted)),
+              const SizedBox(width:10),
+              Text(s.languageCode=='ar'?'بانتظار إجابة اللاعب الآخر':s.languageCode=='fr'?'En attente de l’autre joueur':'Waiting for the other player',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
+            ])
+          : Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:12,letterSpacing:isArabic?0:.4)),const SizedBox(width:8),Icon(isArabic?Icons.arrow_back_rounded:Icons.arrow_forward_rounded,size:17)]))),
       ]))),
     );
   }
