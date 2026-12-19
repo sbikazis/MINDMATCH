@@ -13,7 +13,8 @@ const mindText = Color(0xFFF7F4FF);
 const mindMuted = Color(0xFFB9B3CC);
 const mindBorder = Color(0xFF39314F);
 const mindSuccess = Color(0xFF62D6A4);
-const mindDanger = Color(0xFFFF8E9B);
+const mindWarning = Color(0xFFFFC66D);
+const mindDanger = Color(0xFFFF718B);
 
 const mindCardRadius = 22.0;
 const mindControlRadius = 17.0;
