@@ -241,7 +241,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     final ids = _snapshot?.questionIds ?? _credentials?.snapshot.questionIds ?? const [];
     final byId = {for (final question in mindMatchQuestions) question.id: question};
     final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
-    if (questions.length != ids.length || !const [7, 14, 28].contains(questions.length)) {
+    if (questions.length != ids.length || !const [7, 14, 28, 50].contains(questions.length)) {
       setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
       return;
     }
