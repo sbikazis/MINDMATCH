@@ -147,6 +147,22 @@ void main() {
     expect(AssessmentEngine.compatibilityPercent([], []), isNull);
   });
 
+  test('paired compatibility reports reject out-of-range opponent choices', () {
+    const questions = [
+      QuizQuestion(id: 'pair', prompt: 'Pair?', options: ['A', 'B', 'C', 'D'], category: 'PAIR'),
+    ];
+    expect(
+      () => AssessmentEngine.evaluateCompatibility(
+        assessmentId: 'pair',
+        title: 'Pair',
+        questions: questions,
+        answers: const [1],
+        otherAnswers: const [7],
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('free-text-only assessments do not invent a numeric score', () {
     const textOnly = AssessmentDefinition(
       id: 'reflection',
