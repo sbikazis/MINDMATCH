@@ -32,8 +32,7 @@ void main() {
         ...mindMatchQuestions.map((question) => question.id),
         ...personalityLabQuestions.map((question) => question.id),
       };
-      expect(mindThemeByQuestionId.keys, containsAll(catalogIds));
-      expect(catalogIds, hasLength(168));
+      expect(mindThemeByQuestionId.keys.toSet(), unorderedEquals(catalogIds));
     });
 
     test('does not infer themes from untagged questions', () {
