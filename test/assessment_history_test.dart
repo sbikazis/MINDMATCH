@@ -39,6 +39,37 @@ void main() {
     expect(restored.dimensionScores, isEmpty);
   });
 
+  test('typed-only assessment entries persist without lossy integer answer conversion', () {
+    final entry = QuizHistoryEntry(
+      id: 'typed-1',
+      completedAt: DateTime.utc(2026, 12, 19),
+      answers: const [],
+      questionIds: const ['multi', 'reflection'],
+      assessmentId: 'mixed-format',
+      assessmentTitle: 'Mixed format',
+      assessmentReport: {
+        'version': 1,
+        'assessmentId': 'mixed-format',
+        'assessmentTitle': 'Mixed format',
+        'questionDefinitions': [
+          {'id': 'multi', 'type': 'multipleChoice', 'prompt': 'Choose', 'options': ['A', 'B']},
+          {'id': 'reflection', 'type': 'freeText', 'prompt': 'Explain', 'options': []},
+        ],
+        'answers': [
+          {'questionId': 'multi', 'selectedOptions': [0, 1]},
+          {'questionId': 'reflection', 'text': 'A written answer'},
+        ],
+      },
+    );
+
+    final restored = QuizHistoryEntry.fromJson(entry.toJson());
+
+    expect(restored, isNotNull);
+    expect(restored!.answers, isEmpty);
+    expect(restored.questionIds, ['multi', 'reflection']);
+    expect(restored.assessmentReport?['assessmentId'], 'mixed-format');
+  });
+
   test('rejects corrupted report metadata instead of loading invalid scores', () {
     final restored = QuizHistoryEntry.fromJson({
       'id': 'bad-report',
