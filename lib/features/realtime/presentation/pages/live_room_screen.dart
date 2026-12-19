@@ -35,6 +35,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   StreamSubscription<Map<String, dynamic>>? _subscription;
   bool _busy = false;
   bool _openingQuiz = false;
+  bool _completionRecording = false;
   bool _autoReconnectRunning = false;
   int _autoReconnectAttempt = 0;
   Timer? _autoReconnectTimer;
@@ -162,6 +163,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _error = null;
     _notice = null;
     unawaited(LiveRoomCredentialStore.save(_credentials!));
+    final attachedSnapshot = _snapshot;
+    if (attachedSnapshot?.finalReport != null) {
+      unawaited(_recordCompletedRoom(attachedSnapshot!));
+    }
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
@@ -192,6 +197,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       });
       final credentials = _credentials;
       if (credentials != null) unawaited(LiveRoomCredentialStore.save(credentials));
+      if (next.finalReport != null) unawaited(_recordCompletedRoom(next));
     }
     switch (event.type) {
       case 'room_started':
@@ -237,6 +243,42 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     if (participantId == null) return false;
     final participant = _snapshot!.participants.where((item) => item.id == participantId);
     return participant.isNotEmpty;
+  }
+
+  Future<void> _recordCompletedRoom(LiveRoomSnapshot snapshot) async {
+    final credentials = _credentials;
+    if (_completionRecording || credentials == null ||
+        snapshot.finalReport == null ||
+        snapshot.revealedQuestions.length != snapshot.questionIds.length) {
+      return;
+    }
+    _completionRecording = true;
+    try {
+      if (await LiveRoomCredentialStore.wasCompletionRecorded(credentials.roomCode)) {
+        await LiveRoomCredentialStore.clearProgress();
+        return;
+      }
+      final hostAnswers = snapshot.revealedQuestions
+          .map((item) => item['hostAnswer'] as int)
+          .toList(growable: false);
+      final participantAnswers = snapshot.revealedQuestions
+          .map((item) => item['participantAnswer'] as int)
+          .toList(growable: false);
+      await MindMatchHistory.instance.record(
+        answers: credentials.isHost ? hostAnswers : participantAnswers,
+        questionIds: snapshot.questionIds,
+        friendAnswers: credentials.isHost ? participantAnswers : hostAnswers,
+      );
+      await MindMatchJourney.instance.complete(
+        eventId: 'mind-duel-live:${credentials.roomCode}',
+        activity: MindJourneyActivity.mindDuel,
+        questionIds: snapshot.questionIds,
+      );
+      await LiveRoomCredentialStore.markCompletionRecorded(credentials.roomCode);
+      await LiveRoomCredentialStore.clearProgress();
+    } finally {
+      _completionRecording = false;
+    }
   }
 
   Future<void> _openQuiz() async {
@@ -304,28 +346,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
             );
           },
           onLiveRoundCompleted: (ownAnswers) async {
-            final latest = _session?.latestSnapshot ?? _snapshot;
-            final reveals = latest?.revealedQuestions ?? const <Map<String, dynamic>>[];
-            if (latest?.finalReport == null || reveals.length != ids.length) {
-              throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
-            }
-            final hostAnswers = reveals.map((item) => item['hostAnswer'] as int).toList(growable: false);
-            final participantAnswers = reveals.map((item) => item['participantAnswer'] as int).toList(growable: false);
-            final friendAnswers = credentials.isHost ? participantAnswers : hostAnswers;
             if (ownAnswers.length != ids.length) {
               throw const LiveRoomException('The local answer set is incomplete.');
             }
-            await MindMatchHistory.instance.record(
-              answers: ownAnswers,
-              questionIds: ids,
-              friendAnswers: friendAnswers,
-            );
-            await MindMatchJourney.instance.complete(
-              eventId: 'mind-duel-live:${credentials.roomCode}',
-              activity: MindJourneyActivity.mindDuel,
-              questionIds: ids,
-            );
-            await LiveRoomCredentialStore.clearProgress();
+            final latest = _session?.latestSnapshot ?? _snapshot;
+            if (latest == null || latest.finalReport == null) {
+              throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
+            }
+            await _recordCompletedRoom(latest);
           },
         ),
       ));
