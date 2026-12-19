@@ -69,6 +69,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       _answers = invitation.answers;
       _predictions = [];
       _creator = false;
+      _soloMode = false;
       setState(() { _stage = 'predict'; _error = null; });
     } on FormatException catch (e) {
       setState(() => _error = e.message);
