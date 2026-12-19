@@ -12,6 +12,8 @@ class AssessmentQuestionDefinition {
   const AssessmentQuestionDefinition({
     required this.id,
     required this.type,
+    this.prompt = '',
+    this.options = const [],
     this.optionCount = 0,
     this.minimum = 0,
     this.maximum = 100,
@@ -22,6 +24,8 @@ class AssessmentQuestionDefinition {
 
   final String id;
   final AssessmentQuestionType type;
+  final String prompt;
+  final List<String> options;
   final int optionCount;
   final int minimum;
   final int maximum;
@@ -111,6 +115,7 @@ class AssessmentResult {
     required this.assessmentTitle,
     required this.completedAt,
     required this.answers,
+    required this.questionDefinitions,
     required this.dimensions,
     required this.questionCount,
     required this.answeredCount,
@@ -122,6 +127,7 @@ class AssessmentResult {
   final String assessmentTitle;
   final DateTime completedAt;
   final List<AssessmentAnswer> answers;
+  final List<AssessmentQuestionDefinition> questionDefinitions;
   final List<AssessmentDimensionResult> dimensions;
   final int questionCount;
   final int answeredCount;
@@ -134,6 +140,18 @@ class AssessmentResult {
         'assessmentTitle': assessmentTitle,
         'completedAt': completedAt.toUtc().toIso8601String(),
         'answers': answers.map((answer) => answer.toJson()).toList(),
+        'questionDefinitions': questionDefinitions.map((question) => {
+          'id': question.id,
+          'type': question.type.name,
+          'prompt': question.prompt,
+          'options': question.options,
+          'optionCount': question.optionCount,
+          'minimum': question.minimum,
+          'maximum': question.maximum,
+          'required': question.required,
+          'dimensionWeights': question.dimensionWeights,
+          'optionScores': question.optionScores.map((key, value) => MapEntry(key.toString(), value)),
+        }).toList(),
         'dimensions': dimensions.map((dimension) => dimension.toJson()).toList(),
         'questionCount': questionCount,
         'answeredCount': answeredCount,
@@ -305,6 +323,7 @@ class AssessmentEngine {
       assessmentTitle: definition.title,
       completedAt: completedAt ?? DateTime.now(),
       answers: List<AssessmentAnswer>.unmodifiable(answers),
+      questionDefinitions: List<AssessmentQuestionDefinition>.unmodifiable(definition.questions),
       dimensions: List<AssessmentDimensionResult>.unmodifiable(dimensions),
       questionCount: definition.questions.length,
       answeredCount: answers.length,
@@ -370,6 +389,8 @@ class AssessmentEngine {
         return AssessmentQuestionDefinition(
           id: question.id,
           type: AssessmentQuestionType.singleChoice,
+          prompt: question.prompt,
+          options: question.options,
           optionCount: question.options.length,
           dimensionWeights: dimension == null ? const {} : {dimension: 1},
           optionScores: optionScoresByQuestionId[question.id] ?? const {},
