@@ -15,12 +15,13 @@ import 'package:mindmatch/features/results/presentation/pages/result_screen.dart
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
   final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
+  final Future<Map<String, dynamic>> Function(int questionIndex, int answer)? onLiveQuestionSubmitted;
   final List<int> initialAnswers;
   final int initialQuestionIndex;
   final Future<void> Function(int currentIndex, List<int> answers)? onLiveProgressChanged;
@@ -51,7 +52,56 @@ class _QuizScreenState extends State<QuizScreen>{
   Future<void> _next() async {
     if(_answers.length<=_current)return;
     HapticFeedback.lightImpact();
+    if (widget.onLiveQuestionSubmitted != null) {
+      try {
+        final reveal = await widget.onLiveQuestionSubmitted!(_current, _answers[_current]);
+        if (!mounted) return;
+        final hostAnswer = reveal['hostAnswer'] as int? ?? -1;
+        final participantAnswer = reveal['participantAnswer'] as int? ?? -1;
+        final matched = hostAnswer == participantAnswer;
+        final language = AppStrings.of(context).languageCode;
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: mindSurfaceRaised,
+            title: Text(language == 'ar' ? 'انكشفت الإجابتان' : language == 'fr' ? 'Réponses révélées' : 'Both answers revealed'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${language == 'ar' ? 'إجابة المضيف' : language == 'fr' ? 'Réponse hôte' : 'Host answer'}: ${hostAnswer + 1}'),
+                const SizedBox(height: 8),
+                Text('${language == 'ar' ? 'إجابة اللاعب' : language == 'fr' ? 'Réponse joueur' : 'Player answer'}: ${participantAnswer + 1}'),
+                const SizedBox(height: 12),
+                Text(matched
+                    ? (language == 'ar' ? 'تطابق!' : language == 'fr' ? 'Correspondance !' : 'Match!')
+                    : (language == 'ar' ? 'اختلاف' : language == 'fr' ? 'Différence' : 'Different answers'),
+                  style: TextStyle(fontWeight: FontWeight.w900, color: matched ? mindGold : mindLilac)),
+              ],
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(language == 'ar' ? 'متابعة' : language == 'fr' ? 'Continuer' : 'Continue'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        }
+        return;
+      }
+    }
     if(_current<_questions.length-1){setState(()=>_current++);final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));return;}
+    if (widget.onLiveQuestionSubmitted != null) {
+      unawaited(_recordQuestionExploration());
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     if (widget.onLiveAnswersSubmitted != null) {
       try {
         await widget.onLiveAnswersSubmitted!(List<int>.unmodifiable(_answers));
