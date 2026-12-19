@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/app/mindmatch_navigation.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
-import 'package:mindmatch/features/shell/presentation/pages/mindmatch_shell.dart';
+import 'package:mindmatch/features/onboarding/presentation/mindmatch_entry_gate.dart';
 
 class MindMatchApp extends StatelessWidget {
   const MindMatchApp({super.key});
@@ -122,7 +122,7 @@ class MindMatchApp extends StatelessWidget {
             selectionHandleColor: mindLilac,
           ),
         ),
-        home: const MindMatchShell(),
+        home: const MindMatchEntryGate(),
       ),
     );
   }
