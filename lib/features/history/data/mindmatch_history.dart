@@ -85,9 +85,14 @@ class QuizHistoryEntry {
     }
     if (rawAnswers.isEmpty && rawReport is Map<String, dynamic>) {
       final reportAnswers = rawReport['answers'];
-      if (reportAnswers is! List || reportAnswers.length != rawIds.length ||
+      final definitions = rawReport['questionDefinitions'];
+      if (reportAnswers is! List || definitions is! List ||
+          definitions.length != rawIds.length ||
+          !definitions.every((item) => item is Map && item['id'] is String) ||
+          definitions.map((item) => (item as Map)['id']).join('|') != rawIds.join('|') ||
           !reportAnswers.every((item) => item is Map && item['questionId'] is String) ||
-          reportAnswers.map((item) => (item as Map)['questionId']).join('|') != rawIds.join('|')) {
+          reportAnswers.map((item) => (item as Map)['questionId']).toSet().length != reportAnswers.length ||
+          reportAnswers.any((item) => !rawIds.contains((item as Map)['questionId']))) {
         return null;
       }
     }
@@ -162,8 +167,13 @@ class MindMatchHistory {
     Map<String, double> dimensionScores = const {},
     Map<String, Object?>? assessmentReport,
   }) async {
-    final hasTypedReport = assessmentReport != null && assessmentReport['answers'] is List &&
-        (assessmentReport['answers'] as List).length == questionIds.length;
+    final hasTypedReport = assessmentReport != null &&
+        assessmentReport['answers'] is List &&
+        assessmentReport['questionDefinitions'] is List &&
+        (assessmentReport['questionDefinitions'] as List).length == questionIds.length &&
+        (assessmentReport['questionDefinitions'] as List)
+                .map((item) => item is Map ? item['id'] : null)
+                .join('|') == questionIds.join('|');
     final typedOnly = answers.isEmpty && hasTypedReport && questionIds.isNotEmpty;
     if ((!typedOnly && (answers.isEmpty || answers.length != questionIds.length)) ||
         questionIds.isEmpty ||
@@ -205,10 +215,12 @@ class MindMatchHistory {
   }
 
   Future<void> recordReport(AssessmentResult report) async {
-    final legacyAnswers = report.answers.every((answer) =>
+    final canUseLegacyAnswers = report.answers.length == report.questionDefinitions.length &&
+        report.answers.every((answer) =>
             answer.selectedOptions.length == 1 &&
             answer.scaleValue == null &&
-            answer.text == null)
+            answer.text == null);
+    final legacyAnswers = canUseLegacyAnswers
         ? report.answers.map((answer) => answer.selectedOptions.single).toList(growable: false)
         : const <int>[];
     await record(
