@@ -174,6 +174,15 @@ export class MindMatchRoom extends DurableObject {
       ctx.storage.sql.exec(
         "CREATE UNIQUE INDEX IF NOT EXISTS participants_unique_name ON participants(lower(name))"
       );
+      ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS round_answers (
+          question_index INTEGER NOT NULL,
+          participant_id TEXT NOT NULL,
+          answer INTEGER NOT NULL CHECK (answer BETWEEN 0 AND 3),
+          submitted_at INTEGER NOT NULL,
+          PRIMARY KEY (question_index, participant_id)
+        )
+      `);
     });
   }
 
@@ -193,9 +202,11 @@ export class MindMatchRoom extends DurableObject {
       "INSERT INTO room (singleton, code, status, question_ids, host_answers, created_at, expires_at) VALUES (1, ?, 'waiting', ?, ?, ?, ?)",
       code, JSON.stringify(questionIds), JSON.stringify(hostAnswers), now, expiresAt
     );
+    const legacyHostAnswers = Array.isArray(hostAnswers) ? hostAnswers : [];
     this.ctx.storage.sql.exec(
-      "INSERT INTO participants (id, name, role, token_hash, answers, score, joined_at) VALUES ('host', 'Host', 'host', ?, ?, 100, ?)",
-      tokenHash, JSON.stringify(hostAnswers), now
+      "INSERT INTO participants (id, name, role, token_hash, answers, score, joined_at) VALUES ('host', 'Host', 'host', ?, ?, ?, ?)",
+      tokenHash, legacyHostAnswers.length ? JSON.stringify(legacyHostAnswers) : null,
+      legacyHostAnswers.length ? 100 : null, now
     );
     await this.ctx.storage.setAlarm(expiresAt);
     return { token, expiresAt, snapshot: this.snapshot() };
@@ -224,7 +235,8 @@ export class MindMatchRoom extends DurableObject {
     if (!currentRoom || currentRoom.expires_at <= Date.now()) return { error: "room_expired" };
     if (currentRoom.status !== "waiting") return { error: "room_already_started" };
     const count = this.ctx.storage.sql.exec("SELECT COUNT(*) AS count FROM participants").one().count;
-    if (count >= MAX_ROOM_PARTICIPANTS + 1) return { error: "room_full" };
+    // Mind Duel is strictly one host versus one guest.
+    if (count >= 2) return { error: "room_full" };
     const duplicate = this.ctx.storage.sql.exec(
       "SELECT id FROM participants WHERE lower(name) = lower(?) LIMIT 1", cleanName
     ).toArray()[0];
@@ -252,19 +264,57 @@ export class MindMatchRoom extends DurableObject {
       id: participant.id,
       name: participant.name,
       role: participant.role,
-      hasSubmitted: participant.role === "host" || participant.answers !== null,
+      hasSubmitted: participant.answers !== null,
       score: participant.score,
       joinedAt: participant.joined_at,
     }));
+    const questionIds = JSON.parse(room.question_ids);
+    const revealed = this.ctx.storage.sql.exec(
+      "SELECT question_index, participant_id, answer FROM round_answers ORDER BY question_index ASC"
+    ).toArray();
+    const byQuestion = new Map();
+    for (const item of revealed) {
+      const group = byQuestion.get(item.question_index) || {};
+      group[item.participant_id] = item.answer;
+      byQuestion.set(item.question_index, group);
+    }
+    const revealedQuestions = [];
+    for (let index = 0; index < questionIds.length; index += 1) {
+      const pair = byQuestion.get(index);
+      if (!pair || pair.host === undefined || !Object.keys(pair).some((key) => key !== "host")) break;
+      const guestId = Object.keys(pair).find((key) => key !== "host");
+      revealedQuestions.push({
+        questionIndex: index,
+        hostAnswer: pair.host,
+        participantAnswer: pair[guestId],
+      });
+    }
+    const currentQuestionIndex = revealedQuestions.length;
+    const finalAnswers = currentQuestionIndex === questionIds.length
+      ? this.ctx.storage.sql.exec(
+          "SELECT participant_id, answer FROM round_answers ORDER BY question_index ASC"
+        ).toArray()
+      : [];
+    const scores = {};
+    if (currentQuestionIndex === questionIds.length) {
+      const host = finalAnswers.filter((item) => item.participant_id === "host").map((item) => item.answer);
+      const guest = finalAnswers.filter((item) => item.participant_id !== "host").map((item) => item.answer);
+      const score = calculateMatchPercent(host, guest);
+      scores.host = score;
+      scores.participant = score;
+    }
     return {
       roomCode: room.code,
       status: room.status,
-      questionIds: JSON.parse(room.question_ids),
+      questionIds,
+      currentQuestionIndex,
+      revealedQuestions,
+      finalReport: currentQuestionIndex === questionIds.length ? { score: scores.host, total: questionIds.length } : null,
       createdAt: room.created_at,
       expiresAt: room.expires_at,
       participants,
       completedCount: participants.filter((participant) => participant.hasSubmitted).length,
-      participantLimit: MAX_ROOM_PARTICIPANTS,
+      participantLimit: 1,
     };
   }
 
@@ -345,6 +395,70 @@ export class MindMatchRoom extends DurableObject {
         }
         this.ctx.storage.sql.exec("UPDATE room SET status = 'active' WHERE singleton = 1");
         this.broadcast({ type: "room_started", snapshot: this.snapshot() });
+        return;
+      }
+
+      if (message.type === "submit_question") {
+        const requestId = typeof message.requestId === "string" &&
+          /^[A-Za-z0-9_-]{1,64}$/.test(message.requestId) ? message.requestId : null;
+        const reject = (code) => this.send(socket, { type: "protocol_error", code, ...(requestId ? { requestId } : {}) });
+        if (!requestId) { reject("invalid_request_id"); return; }
+        if (room.status !== "active") { reject("room_not_active"); return; }
+        const ids = JSON.parse(room.question_ids);
+        const index = message.questionIndex;
+        const answer = message.answer;
+        if (!Number.isInteger(index) || index < 0 || index >= ids.length ||
+            !Number.isInteger(answer) || answer < 0 || answer > 3) {
+          reject("invalid_question_answer"); return;
+        }
+        const count = this.ctx.storage.sql.exec(
+          "SELECT COUNT(*) AS count FROM participants"
+        ).one().count;
+        if (count !== 2) { reject("waiting_for_opponent"); return; }
+        const rows = this.ctx.storage.sql.exec(
+          "SELECT participant_id, answer FROM round_answers WHERE question_index = ?",
+          index
+        ).toArray();
+        const currentIndex = this.ctx.storage.sql.exec(
+          "SELECT COUNT(*) AS count FROM (SELECT question_index FROM round_answers GROUP BY question_index HAVING COUNT(DISTINCT participant_id) = 2)"
+        ).one().count;
+        if (index !== currentIndex) { reject("out_of_order_question"); return; }
+        const existing = rows.find((row) => row.participant_id === participant.participantId);
+        if (existing && existing.answer !== answer) { reject("answer_already_locked"); return; }
+        if (!existing) {
+          this.ctx.storage.sql.exec(
+            "INSERT INTO round_answers (question_index, participant_id, answer, submitted_at) VALUES (?, ?, ?, ?)",
+            index, participant.participantId, answer, Date.now()
+          );
+        }
+        this.send(socket, { type: "question_answer_ack", requestId, questionIndex: index });
+        const pair = this.ctx.storage.sql.exec(
+          "SELECT participant_id, answer FROM round_answers WHERE question_index = ?",
+          index
+        ).toArray();
+        if (pair.length === 2) {
+          const host = pair.find((item) => item.participant_id === "host");
+          const guest = pair.find((item) => item.participant_id !== "host");
+          if (!host || !guest) { reject("invalid_round_state"); return; }
+          const reveal = { type: "question_revealed", questionIndex: index, hostAnswer: host.answer, participantAnswer: guest.answer };
+          this.broadcast(reveal);
+          const nextIndex = index + 1;
+          if (nextIndex === ids.length) {
+            this.ctx.storage.sql.exec("UPDATE room SET status = 'completed' WHERE singleton = 1");
+            const answers = this.ctx.storage.sql.exec(
+              "SELECT participant_id, answer FROM round_answers ORDER BY question_index ASC"
+            ).toArray();
+            const hostAnswers = answers.filter((item) => item.participant_id === "host").map((item) => item.answer);
+            const guestAnswers = answers.filter((item) => item.participant_id !== "host").map((item) => item.answer);
+            const score = calculateMatchPercent(hostAnswers, guestAnswers);
+            this.ctx.storage.sql.exec("UPDATE participants SET score = ?, answers = '[]' WHERE role IN ('host','participant')", score);
+            this.broadcast({ type: "round_completed", snapshot: this.snapshot() });
+          } else {
+            this.broadcast({ type: "question_advanced", currentQuestionIndex: nextIndex });
+          }
+        } else {
+          this.broadcast({ type: "question_waiting", questionIndex: index, answeredCount: 1 });
+        }
         return;
       }
 
