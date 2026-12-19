@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
@@ -276,15 +277,27 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
           .toList(growable: false);
       final ownAnswers = credentials.isHost ? hostAnswers : participantAnswers;
       final otherAnswers = credentials.isHost ? participantAnswers : hostAnswers;
-      final compatibility = AssessmentEngine.compatibilityPercent(ownAnswers, otherAnswers);
+      final questions = snapshot.questionIds.map((id) =>
+          mindMatchQuestions.firstWhere((question) => question.id == id)).toList(growable: false);
+      final report = AssessmentEngine.evaluateCompatibility(
+        assessmentId: 'mind_duel_live',
+        title: 'Mind Duel · Live match',
+        questions: questions,
+        answers: ownAnswers,
+        otherAnswers: otherAnswers,
+      );
       await MindMatchHistory.instance.record(
         answers: ownAnswers,
         questionIds: snapshot.questionIds,
         friendAnswers: otherAnswers,
-        assessmentId: 'mind_duel_live',
-        assessmentTitle: 'Mind Duel · Live match',
-        overallScore: compatibility,
-        dimensionScores: compatibility == null ? const {} : {'compatibility': compatibility},
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        overallScore: report.overallScore,
+        dimensionScores: {
+          for (final dimension in report.dimensions)
+            dimension.key: dimension.score,
+        },
+        assessmentReport: report.toJson(),
       );
       await MindMatchJourney.instance.complete(
         eventId: 'mind-duel-live:${credentials.roomCode}',
