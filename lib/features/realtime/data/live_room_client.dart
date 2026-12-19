@@ -142,6 +142,7 @@ class LiveRoomCredentials {
 
 class LiveRoomCredentialStore {
   static const _key = 'mindmatch.live_room_credentials.v1';
+  static const _draftKey = 'mindmatch.live_room_draft.v1';
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   static Future<void> save(LiveRoomCredentials credentials) =>
@@ -169,6 +170,51 @@ class LiveRoomCredentialStore {
   }
 
   static Future<void> clear() => _storage.delete(key: _key);
+
+  static Future<void> saveProgress({
+    required String roomCode,
+    required List<String> questionIds,
+    required int currentIndex,
+    required List<int> answers,
+  }) => _storage.write(key: _draftKey, value: jsonEncode({
+        'roomCode': roomCode,
+        'questionIds': questionIds,
+        'currentIndex': currentIndex,
+        'answers': answers,
+      }));
+
+  static Future<Map<String, dynamic>?> loadProgress({
+    required String roomCode,
+    required List<String> questionIds,
+  }) async {
+    final raw = await _storage.read(key: _draftKey);
+    if (raw == null) return null;
+    try {
+      final value = jsonDecode(raw);
+      if (value is! Map<String, dynamic> ||
+          value['roomCode'] != roomCode ||
+          value['questionIds'] is! List ||
+          value['answers'] is! List ||
+          !(value['questionIds'] as List).every((id) => id is String) ||
+          !(value['answers'] as List).every((answer) => answer is int && answer >= 0 && answer <= 3)) {
+        return null;
+      }
+      final ids = (value['questionIds'] as List).cast<String>();
+      final answers = (value['answers'] as List).cast<int>();
+      if (ids.length != questionIds.length ||
+          !List.generate(ids.length, (index) => ids[index] == questionIds[index]).every((same) => same) ||
+          answers.length > ids.length) return null;
+      final currentIndex = (value['currentIndex'] as num?)?.toInt() ?? answers.length;
+      return {
+        'currentIndex': currentIndex.clamp(0, ids.length - 1),
+        'answers': List<int>.unmodifiable(answers),
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> clearProgress() => _storage.delete(key: _draftKey);
 }
 
 class LiveRoomEvent {
