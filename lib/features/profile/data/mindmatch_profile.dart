@@ -48,7 +48,7 @@ class MindMatchProfileSnapshot {
       region: read('region', 48, ''),
       localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'ar',
       avatarPath: read('avatarPath', 512, ''),
-      hasCompletedOnboarding: value['hasCompletedOnboarding'] == true,
+      hasCompletedOnboarding: value.containsKey('hasCompletedOnboarding')\n          ? value['hasCompletedOnboarding'] == true\n          : true, // Existing installations already completed their first launch.
     );
   }
 
