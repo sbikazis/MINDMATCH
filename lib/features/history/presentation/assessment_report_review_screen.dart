@@ -20,8 +20,13 @@ class AssessmentReportReviewScreen extends StatelessWidget {
   List<dynamic> _list(Object? value) =>
       value is List ? value : const [];
 
-  Map<String, dynamic> _map(Object? value) =>
-      value is Map<String, dynamic> ? value : const {};
+  Map<String, dynamic> _map(Object? value) {
+    if (value is! Map) return const {};
+    return {
+      for (final entry in value.entries)
+        if (entry.key is String) entry.key as String: entry.value,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
