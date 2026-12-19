@@ -31,14 +31,13 @@ Server events include `room_snapshot`, `room_started`, `answer_progress`, `resul
 
 WebSockets use the Durable Object hibernation API. Participant identity is stored in each socket attachment, and room state is recovered from SQLite after eviction. Rooms expire after 24 hours. A host-closed room is purged after 60 seconds. Room state is held only in the room's SQLite-backed Durable Object.
 
-## Deployed endpoint
+## Deployment status
 
-The dedicated `mindmatch-rooms` Worker is deployed at `https://mindmatch-rooms.pubget.workers.dev`.
+The Worker source and deployment configuration are present in this repository. The live endpoint was not independently verified during the Mind Duel implementation pass, so the mobile app now keeps live rooms disabled by default. Set `MINDMATCH_ROOMS_BASE_URL` only after the dedicated Worker has been deployed and its health endpoint has been checked. Do not assume that the endpoint is available or that Cloudflare usage will remain within a free quota.
 
-- Health check: `GET /v1/health`
+- Health route: `GET /v1/health`
 - Durable Object namespaces: `MindMatchRoom` and `MindMatchRateLimiter` (SQLite-backed)
-- Flutter uses this endpoint by default; `MINDMATCH_ROOMS_BASE_URL` remains available as a build-time override.
 
-The Worker is isolated from the X12O Worker and namespaces. Deployment itself does not upload app data. When a user explicitly creates or joins a live room, that round's answers are sent to the Worker for scoring and synchronization. Room data is scheduled for deletion when the host closes the room (after a 60-second cleanup delay) or when the room reaches its 24-hour expiry.
+When a user explicitly creates or joins a live room, that round's answers are sent to the Worker for scoring and synchronization. Room data is scheduled for deletion when the host closes the room (after a 60-second cleanup delay) or when the room reaches its 24-hour expiry.
 
 Create/join requests use a dedicated SQLite-backed Durable Object limiter (8 creates and 30 joins per IP per fixed 60-second window). The IP is SHA-256 hashed before it is used as the limiter object's name; raw IPs are not persisted.
