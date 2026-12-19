@@ -14,6 +14,7 @@ import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/features/quick_play/presentation/quick_choice_modes_screen.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -224,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Text(
-                                strings.t('eyebrow'),
+                                language == 'ar' ? 'اكتشاف اليوم' : language == 'fr' ? 'DÉCOUVERTE DU JOUR' : "TODAY'S DISCOVERY",
                                 style: const TextStyle(
                                   color: mindLilac,
                                   fontSize: 9,
@@ -235,7 +236,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 18),
                             Text(
-                              strings.t('heroTitle'),
+                              language == 'ar'
+                                  ? 'قصة تتغير باختياراتك'
+                                  : language == 'fr'
+                                      ? 'Une histoire façonnée par tes choix'
+                                      : 'A story shaped by your choices',
                               style: const TextStyle(
                                 fontSize: 29,
                                 height: 1.12,
@@ -245,7 +250,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: 11),
                             Text(
-                              strings.t('heroBody'),
+                              language == 'ar'
+                                  ? 'ثلاثة قرارات قصيرة، ومسار تكتشفه من خلال اختياراتك.'
+                                  : language == 'fr'
+                                      ? 'Trois décisions courtes et un parcours révélé par tes choix.'
+                                      : 'Three short decisions. A new perspective revealed through your choices.',
                               style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.55),
                             ),
                             const SizedBox(height: 20),
@@ -253,9 +262,13 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: double.infinity,
                               height: 54,
                               child: FilledButton.icon(
-                                onPressed: () => _startQuiz(),
-                                icon: const Icon(Icons.bolt_rounded),
-                                label: Text(strings.t('start')),
+                                onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const DailyMindMomentScreen(),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.auto_awesome_rounded),
+                                label: Text(language == 'ar' ? 'ادخل إلى اللحظة' : language == 'fr' ? 'ENTRER DANS LE MOMENT' : 'ENTER THE MOMENT'),
                               ),
                             ),
                           ],
@@ -299,6 +312,54 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: const TextStyle(color: mindMuted, fontSize: 11)),
                               ])),
                               const Icon(Icons.arrow_forward_ios_rounded, color: mindLilac, size: 16),
+                            ]),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Material(
+                        color: mindSurface,
+                        borderRadius: BorderRadius.circular(18),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const QuickChoiceModesScreen(),
+                            ),
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: mindCyan.withOpacity(.35)),
+                            ),
+                            child: Row(children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: mindCyan.withOpacity(.12),
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                child: const Icon(Icons.bolt_rounded, color: mindCyan),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    language == 'ar' ? 'العب الآن' : language == 'fr' ? 'JOUER MAINTENANT' : 'PLAY NOW',
+                                    style: const TextStyle(color: mindCyan, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    language == 'ar' ? 'ماذا تفضل؟ أو تحدي 10 ثوانٍ' : language == 'fr' ? 'Tu préfères ? ou Sprint 10 s' : 'Would You Rather or 10-Second Sprint',
+                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                                  ),
+                                ],
+                              )),
+                              const Icon(Icons.arrow_forward_ios_rounded, color: mindCyan, size: 14),
                             ]),
                           ),
                         ),
@@ -428,11 +489,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                 child: FilledButton.icon(
                                   onPressed: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
-                                      builder: (_) => const DailyMindMomentScreen(),
+                                      builder: (_) => const MindJourneyScreen(),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.play_arrow_rounded),
-                                  label: Text(strings.t('playDaily')),
+                                  icon: const Icon(Icons.insights_rounded),
+                                  label: Text(language == 'ar' ? 'عرض تقدمي اليومي' : language == 'fr' ? 'VOIR MA PROGRESSION' : 'VIEW DAILY PROGRESS'),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: mindGold,
                                     foregroundColor: const Color(0xFF211832),
