@@ -112,6 +112,11 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       });
     } else {
       setState(() { _stage = 'reveal'; _current = 0; });
+      unawaited(MindMatchHistory.instance.record(
+        answers: _predictions,
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+        friendAnswers: _answers,
+      ));
       unawaited(MindMatchJourney.instance.complete(
         eventId: 'mind-duel:${_code.text.trim()}',
         activity: MindJourneyActivity.mindDuel,
@@ -204,7 +209,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     const SizedBox(height: 22),
     TextField(controller: _code, autocorrect: false, textCapitalization: TextCapitalization.characters,
       decoration: InputDecoration(
-        hintText: 'MD1-…',
+        hintText: 'MD2-…',
         filled: true, fillColor: mindSurface,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: mindBorder)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: mindBorder)),
@@ -297,9 +302,9 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     const SizedBox(height: 18),
     Text(_copy('Your duel is ready', 'مواجهتك جاهزة', 'Ton duel est prêt'), style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
     const SizedBox(height: 10),
-    Text(_copy('Send this code to your friend. They answer the same 50 questions, then both sets are compared.',
-      'أرسل الرمز إلى صديقك. سيجيب عن الأسئلة الخمسين نفسها ثم تُقارن الإجابتان.',
-      'Envoie ce code à ton ami. Il répond aux mêmes 50 questions, puis les réponses sont comparées.'),
+    Text(_copy('Send this code to your friend. They answer the same 50 questions and see the comparison on their device. This offline code does not sync results back to you.',
+      'أرسل الرمز إلى صديقك. سيجيب عن الأسئلة الخمسين ويرى المقارنة على جهازه. هذا الرمز غير المتصل لا يعيد النتائج إليك.',
+      'Envoie ce code à ton ami. Il répond aux 50 questions et voit la comparaison sur son appareil. Ce code hors ligne ne synchronise pas les résultats vers toi.'),
       style: const TextStyle(color: mindMuted, height: 1.5)),
     const SizedBox(height: 24),
     Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(
