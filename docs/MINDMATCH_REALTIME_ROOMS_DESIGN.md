@@ -8,8 +8,8 @@ Status: the source now implements protocol v2 for synchronized 1v1 question roun
 2. One friend joins using the room code. A room is strictly 1v1; the host cannot start until the opponent has joined.
 3. The host starts the round. Both devices open the same local question sequence.
 4. Either player may answer the current question first. The server stores one answer per player and question index. The answer pair is revealed to both devices only after both submissions exist.
-5. The server rejects out-of-order answers and conflicting duplicate submissions. A retry of the same answer is idempotent, supporting reconnects.
-6. After each reveal, both clients advance to the next question. After the final reveal, the server computes one shared match percentage and includes the full ordered reveal history in the room snapshot.
+5. The server rejects out-of-order answers and conflicting duplicate submissions. A retry of the same answer is idempotent, supporting reconnects. If a player reconnects before the pair is revealed, the socket snapshot returns only that player's own locked answer in a private field; it is never sent to the opponent.
+6. Each reveal carries an authoritative snapshot. After the final reveal, the server computes one shared match percentage and includes the full ordered reveal history in the room snapshot.
 7. The host can close the room. Otherwise the room expires automatically.
 
 The previous batch-answer protocol remains supported for older clients and rooms created with a legacy host answer set. New Flutter room creation uses the answer-free synchronized protocol.
@@ -40,7 +40,7 @@ Create/join throttling uses a dedicated SQLite-backed Durable Object limiter. Th
 
 ## Flutter integration
 
-The optional mobile client lives in `lib/features/realtime`. It uses platform HTTP/WebSocket APIs and `flutter_secure_storage` for credentials and local in-progress answer drafts. Both host and participant answer through the same quiz screen. The quiz waits for the server's pair reveal before moving to the next question. On reconnect, the snapshot restores the revealed history and the local secure draft restores the current unsent answer.
+The mobile client is launched directly from the Mind Duel screen when a live endpoint is configured. It uses platform HTTP/WebSocket APIs and `flutter_secure_storage` for credentials and local in-progress answer drafts. Both host and participant answer through the same quiz screen. The quiz prevents duplicate taps, persists the selected answer before sending it, and waits for the server's pair reveal before moving to the next question. On reconnect, the authoritative snapshot restores completed pairs and the personalized socket snapshot restores that player's current locked answer. The final shared report is written to Activity and Journey on both devices, including if the app is reopened after the server has already completed the room.
 
 Offline Mind Duel sessions also persist their in-progress state securely, including solo rounds, invitation creation, and invite-response rounds. The MD2 invitation code remains Base64URL, not encryption, and contains the creator's answer set; it is a manual offline sharing path and does not synchronize a result back to the creator's device.
 
