@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
-const mindBackground = Color(0xFF090812);
-const mindSurface = Color(0xFF171326);
-const mindSurfaceRaised = Color(0xFF211A35);
-const mindPurple = Color(0xFF9B7BFF);
-const mindLilac = Color(0xFFD0C0FF);
+// MINDMATCH 3.0 visual tokens — aligned with the approved eight-page UI reference.
+const mindBackground = Color(0xFF090817);
+const mindSurface = Color(0xFF14112A);
+const mindSurfaceRaised = Color(0xFF201A3B);
+const mindPurple = Color(0xFF7957FF);
+const mindLilac = Color(0xFFB8A5FF);
 const mindMagenta = Color(0xFFF45BCB);
-const mindGold = Color(0xFFFFD58A);
-const mindMuted = Color(0xFFAAA2BC);
-const mindBorder = Color(0xFF403451);
-const mindSuccess = Color(0xFF83D9B7);
+const mindCyan = Color(0xFF53DDF2);
+const mindGold = Color(0xFFF5C76A);
+const mindText = Color(0xFFF7F4FF);
+const mindMuted = Color(0xFFB9B3CC);
+const mindBorder = Color(0xFF39314F);
+const mindSuccess = Color(0xFF62D6A4);
 const mindDanger = Color(0xFFFF8E9B);
-const mindCardRadius = 20.0;
-const mindControlRadius = 14.0;
+
+const mindCardRadius = 22.0;
+const mindControlRadius = 17.0;
