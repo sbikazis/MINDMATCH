@@ -457,13 +457,14 @@ class LiveRoomSession {
     final requestId = message['requestId'];
     if (requestId is! String) return;
     final completer = _pendingSubmissions[requestId];
-    if (completer == null || completer.isCompleted) return;
-    if (message['type'] == 'answers_ack') {
-      completer.complete();
-    } else if (message['type'] == 'protocol_error') {
-      completer.completeError(
-        LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
-      );
+    if (completer != null && !completer.isCompleted) {
+      if (message['type'] == 'answers_ack') {
+        completer.complete();
+      } else if (message['type'] == 'protocol_error') {
+        completer.completeError(
+          LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
+        );
+      }
     }
     final questionCompleter = _pendingQuestionAnswers[requestId];
     if (questionCompleter != null && !questionCompleter.isCompleted &&
