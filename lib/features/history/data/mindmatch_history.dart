@@ -64,6 +64,7 @@ class QuizHistoryEntry {
         rawDate is! String ||
         rawAnswers is! List ||
         rawIds is! List ||
+        rawIds.isEmpty ||
         (rawAnswers.isEmpty && rawReport == null) ||
         (rawAnswers.isNotEmpty && rawAnswers.length != rawIds.length) ||
         (rawAnswers.isNotEmpty && !rawAnswers.every((item) => item is int && item >= 0 && item <= 3)) ||
