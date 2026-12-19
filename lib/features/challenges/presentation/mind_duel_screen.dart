@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/challenges/data/mind_duel_codec.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
@@ -16,6 +17,8 @@ class MindDuelScreen extends StatefulWidget {
 }
 
 class _MindDuelScreenState extends State<MindDuelScreen> {
+  static const _draftKey = 'mindmatch.mind_duel_draft.v1';
+  static const FlutterSecureStorage _draftStorage = FlutterSecureStorage();
   final _code = TextEditingController();
   List<QuizQuestion> _questions = const [];
   List<int> _answers = [];
@@ -35,6 +38,75 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_restoreDraft());
+  }
+
+  Future<void> _saveDraft() async {
+    if (!mounted || !{'answer', 'predict', 'invite', 'questionReveal'}.contains(_stage)) {
+      await _draftStorage.delete(key: _draftKey);
+      return;
+    }
+    await _draftStorage.write(key: _draftKey, value: jsonEncode({
+      'stage': _stage,
+      'questionIds': _questions.map((question) => question.id).toList(),
+      'answers': _answers,
+      'predictions': _predictions,
+      'current': _current,
+      'creator': _creator,
+      'soloMode': _soloMode,
+      'code': _code.text,
+      'invite': _invite,
+    }));
+  }
+
+  Future<void> _restoreDraft() async {
+    try {
+      final raw = await _draftStorage.read(key: _draftKey);
+      if (raw == null || !mounted) return;
+      final value = jsonDecode(raw);
+      if (value is! Map<String, dynamic>) throw const FormatException('Invalid Mind Duel draft');
+      final ids = value['questionIds'];
+      final answers = value['answers'];
+      final predictions = value['predictions'];
+      final stage = value['stage'];
+      if (ids is! List || ids.length != 50 ||
+          !ids.every((id) => id is String) ||
+          answers is! List || predictions is! List ||
+          !answers.every((answer) => answer is int && answer >= 0 && answer <= 3) ||
+          !predictions.every((answer) => answer is int && answer >= 0 && answer <= 3) ||
+          !{'answer', 'predict', 'invite', 'questionReveal'}.contains(stage)) {
+        throw const FormatException('Invalid Mind Duel draft');
+      }
+      final byId = {for (final question in mindMatchQuestions) question.id: question};
+      final restoredQuestions = ids.cast<String>().map((id) => byId[id]).whereType<QuizQuestion>().toList();
+      if (restoredQuestions.length != 50 ||
+          answers.length > 50 || predictions.length > 50) {
+        throw const FormatException('Mind Duel questions are unavailable');
+      }
+      final restoredIndex = (value['current'] as num?)?.toInt() ?? 0;
+      if (restoredIndex < 0 || restoredIndex >= 50) {
+        throw const FormatException('Invalid Mind Duel position');
+      }
+      if (!mounted) return;
+      setState(() {
+        _questions = restoredQuestions;
+        _answers = answers.cast<int>();
+        _predictions = predictions.cast<int>();
+        _current = restoredIndex;
+        _creator = value['creator'] == true;
+        _soloMode = value['soloMode'] == true;
+        _invite = value['invite'] as String?;
+        _code.text = value['code'] as String? ?? '';
+        _stage = stage as String;
+      });
+    } catch (_) {
+      await _draftStorage.delete(key: _draftKey);
+    }
+  }
+
+  @override
   void dispose() {
     _code.dispose();
     super.dispose();
@@ -49,6 +121,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     _creator = true;
     _soloMode = true;
     setState(() { _stage = 'answer'; _error = null; });
+    unawaited(_saveDraft());
   }
 
   void _beginCreator() {
@@ -71,6 +144,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       _creator = false;
       _soloMode = false;
       setState(() { _stage = 'predict'; _error = null; });
+      unawaited(_saveDraft());
     } on FormatException catch (e) {
       setState(() => _error = e.message);
     }
@@ -84,6 +158,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
         if (_predictions.length == _current) { _predictions.add(value); } else { _predictions[_current] = value; }
       }
     });
+    unawaited(_saveDraft());
   }
 
   int _current = 0;
@@ -92,6 +167,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
     if (selected.length <= _current) return;
     if (_current < _questions.length - 1) {
       setState(() => _current++);
+      unawaited(_saveDraft());
       return;
     }
     if (_creator && _soloMode) {
@@ -105,6 +181,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
         questionIds: _questions.map((question) => question.id),
       ));
       setState(() { _stage = 'soloResult'; _current = 0; });
+      unawaited(_draftStorage.delete(key: _draftKey));
     } else if (_creator) {
       unawaited(MindMatchHistory.instance.record(
         answers: _answers,
@@ -120,14 +197,17 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
         _stage = 'invite';
         _current = 0;
       });
+      unawaited(_saveDraft());
     } else {
       setState(() { _stage = 'questionReveal'; });
+      unawaited(_saveDraft());
     }
   }
 
   void _continueAfterQuestionReveal() {
     if (_current < _questions.length - 1) {
       setState(() { _current++; _stage = 'predict'; });
+      unawaited(_saveDraft());
       return;
     }
     unawaited(MindMatchHistory.instance.record(
@@ -141,6 +221,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       questionIds: _questions.map((question) => question.id),
     ));
     setState(() { _stage = 'reveal'; _current = 0; });
+    unawaited(_draftStorage.delete(key: _draftKey));
   }
 
   @override
@@ -239,7 +320,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       onPressed: _beginPredictor,
       child: Text(_copy('Continue', 'متابعة', 'Continuer')),
     )),
-    TextButton(onPressed: () => setState(() { _stage = 'choose'; _error = null; }),
+    TextButton(onPressed: () { setState(() { _stage = 'choose'; _error = null; }); unawaited(_draftStorage.delete(key: _draftKey)); },
       child: Text(_copy('Back', 'رجوع', 'Retour'))),
   ]);
 
@@ -339,7 +420,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       'ملاحظة: هذا الرمز غير مشفّر؛ أي شخص يملكه قد يتمكن تقنياً من فحص محتواه.',
       'Important : ce code n’est pas chiffré ; toute personne qui le possède peut techniquement inspecter son contenu.'),
       style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
-    TextButton(onPressed: () => setState(() { _stage = 'choose'; }), child: Text(_copy('Back to Mind Duel', 'العودة', 'Retour'))),
+    TextButton(onPressed: () { setState(() { _stage = 'choose'; }); unawaited(_draftStorage.delete(key: _draftKey)); }, child: Text(_copy('Back to Mind Duel', 'العودة', 'Retour'))),
   ]);
 
 
