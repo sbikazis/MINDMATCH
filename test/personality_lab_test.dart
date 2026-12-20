@@ -4,7 +4,7 @@ import 'package:mindmatch/features/quiz/domain/models/personality_identity_quest
 import 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
 
 void main() {
-  test('Personality Lab contains five distinct original assessments', () {
+  test('Personality Lab contains the full assessment catalogue and 80 unique identity questions', () {
     expect(personalityLabQuestions, hasLength(108));
     expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(108));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(16));
@@ -12,7 +12,7 @@ void main() {
     expect(personalityLabQuestions.where((question) => question.id.startsWith('e_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('l_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('c_')), hasLength(7));
-    for (final question in personalityLabQuestions.where((question) => !question.id.startsWith('pi_'))) {
+    for (final question in personalityLabQuestions) {
       expect(question.options, hasLength(4), reason: question.id);
     }
   });
