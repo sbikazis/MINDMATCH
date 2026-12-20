@@ -7,6 +7,7 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
+import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
@@ -172,6 +173,18 @@ class _QuizScreenState extends State<QuizScreen>{
           answers: List<int>.unmodifiable(_answers),
           questions: _questions,
           incomingChallenge: widget.incomingChallenge,
+        ),
+      ));
+      return;
+    }
+    if (widget.assessmentId == 'emotional_intelligence' ||
+        widget.assessmentId == 'professional_interests' ||
+        widget.assessmentId == 'philosophy') {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => Step05ResultScreen(
+          assessmentId: widget.assessmentId!,
+          answers: List<int>.unmodifiable(_answers),
+          questions: _questions,
         ),
       ));
       return;
