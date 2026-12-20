@@ -520,6 +520,9 @@ class StoryLibrary {
       intro: intro,
       startNodeId: 'moment_1',
       nodes: nodes,
+      characters: [protagonistA, protagonistB],
+      illustrationPrompts: moments.map((moment) => 'Cinematic storybook frame for $title: $moment. Feature $protagonistA and $protagonistB, expressive faces, environmental storytelling, cohesive color script, no text or lettering.').toList(),
+      reportFocus: 'How the player balances listening, practical action, care and adaptation throughout $title.',
       endings: {
         'ending_reflect': StoryCopy(
           'The story closes with a choice to preserve what the characters learned. Your path emphasized care, responsibility and continuity. These are themes in this playthrough, not fixed traits.',
