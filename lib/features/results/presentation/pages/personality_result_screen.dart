@@ -628,6 +628,40 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               );
             }),
             ],
+            if (outcome.facets.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              _sectionTitle(_t('EIGHT FACETS IN YOUR ANSWERS', 'ثمانية جوانب في إجاباتك', 'HUIT FACETTES DE TES RÉPONSES', language)),
+              const SizedBox(height: 11),
+              ...outcome.facets.map((facet) {
+                final title = _facetTitle(facet.key, language);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: mindBorder),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
+                      Text('${facet.preferredCode} · ${facet.preferredPercent}%',
+                          style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+                    ]),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: facet.preferredPercent / 100,
+                        minHeight: 6,
+                        backgroundColor: mindSurfaceRaised,
+                        color: mindCyan,
+                      ),
+                    ),
+                  ]),
+                );
+              }),
+            ],
             if (outcome.dimensions.isEmpty) ...[
               _sectionTitle(_t('THREE CLUES IN YOUR ANSWERS', 'ثلاث إشارات من إجاباتك', 'TROIS INDICES DANS TES RÉPONSES', language)),
               const SizedBox(height: 12),
@@ -686,6 +720,21 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         ),
       ),
     );
+  }
+
+  String _facetTitle(String key, String language) {
+    const titles = {
+      'expression': ['Expression', 'التعبير الاجتماعي', 'Expression'],
+      'communication': ['Communication', 'التواصل', 'Communication'],
+      'observation': ['Observation', 'الملاحظة الواقعية', 'Observation'],
+      'patterns': ['Patterns & possibilities', 'الأنماط والاحتمالات', 'Motifs et possibilités'],
+      'analysis': ['Principles & analysis', 'المبادئ والتحليل', 'Principes et analyse'],
+      'empathy': ['Empathy & collaboration', 'التعاطف والتعاون', 'Empathie et coopération'],
+      'planning': ['Planning & closure', 'التخطيط والحسم', 'Planification et conclusion'],
+      'adaptability': ['Adaptability & exploration', 'التكيف والاستكشاف', 'Adaptation et exploration'],
+    };
+    final values = titles[key]!;
+    return language == 'ar' ? values[1] : language == 'fr' ? values[2] : values[0];
   }
 
   Widget _sectionTitle(String title) => Text(
