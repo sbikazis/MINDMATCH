@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
+import 'package:mindmatch/features/stories/data/story_library.dart';
 import 'package:mindmatch/features/stories/data/story_path_engine.dart';
 
 class StoryPathsScreen extends StatefulWidget {
@@ -10,6 +11,7 @@ class StoryPathsScreen extends StatefulWidget {
 }
 
 class _StoryPathsScreenState extends State<StoryPathsScreen> {
+  StoryDefinition? _story;
   StoryPathProgress? _progress;
   bool _loading = true;
   bool _busy = false;
@@ -21,29 +23,51 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
   @override
   void initState() {
     super.initState();
-    _restore();
+    _restoreLibrary();
   }
 
-  Future<void> _restore() async {
-    final value = await StoryPathEngine.instance.load(lastTrainStory.id);
+  Future<void> _restoreLibrary() async {
+    StoryPathProgress? latest;
+    for (final story in StoryLibrary.all) {
+      final value = await StoryPathEngine.instance.load(story.id);
+      if (value != null && (latest == null ||
+          (value.updatedAt?.isAfter(latest.updatedAt ?? DateTime(2000)) ?? false))) {
+        latest = value;
+      }
+    }
     if (!mounted) return;
-    setState(() { _progress = value; _loading = false; });
-    if (value?.completed == true) await _record(value!);
+    setState(() {
+      _progress = latest;
+      _story = latest == null ? null : StoryLibrary.byId(latest.storyId);
+      _loading = false;
+    });
+    if (latest?.completed == true) await _record(latest!);
+  }
+
+  Future<void> _openStory(StoryDefinition story) async {
+    setState(() { _loading = true; _story = story; _progress = null; });
+    final saved = await StoryPathEngine.instance.load(story.id);
+    if (!mounted) return;
+    setState(() { _progress = saved; _loading = false; _journeySaved = false; });
+    if (saved?.completed == true) await _record(saved!);
   }
 
   Future<void> _start({bool fresh = false}) async {
+    final story = _story;
+    if (story == null) return;
     setState(() => _busy = true);
-    if (fresh) await StoryPathEngine.instance.clear(lastTrainStory.id);
-    final value = await StoryPathEngine.instance.start(lastTrainStory);
+    if (fresh) await StoryPathEngine.instance.clear(story.id);
+    final value = await StoryPathEngine.instance.start(story);
     if (!mounted) return;
     setState(() { _progress = value; _journeySaved = false; _busy = false; });
   }
 
   Future<void> _choose(StoryChoice choice) async {
+    final story = _story;
     final current = _progress;
-    if (current == null || _busy) return;
+    if (story == null || current == null || _busy) return;
     setState(() => _busy = true);
-    final value = await StoryPathEngine.instance.choose(lastTrainStory, current, choice);
+    final value = await StoryPathEngine.instance.choose(story, current, choice);
     if (!mounted) return;
     setState(() { _progress = value; _busy = false; });
     if (value.completed) await _record(value);
@@ -53,7 +77,7 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
     final ending = value.endingId;
     if (ending == null) return;
     await MindMatchJourney.instance.complete(
-      eventId: 'story:${lastTrainStory.id}:$ending',
+      eventId: 'story:${value.storyId}:$ending',
       activity: MindJourneyActivity.story,
     );
     if (mounted) setState(() => _journeySaved = true);
@@ -68,139 +92,201 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
         backgroundColor: mindBackground,
         appBar: AppBar(
           backgroundColor: mindBackground,
-          title: Text(_copy('STORY PATHS', 'مسارات القصص', 'PARCOURS NARRATIFS'),
+          leading: _story == null ? null : IconButton(
+            onPressed: () => setState(() { _story = null; _progress = null; }),
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+          title: Text(_copy('STORY LIBRARY', 'مكتبة القصص', 'BIBLIOTHÈQUE'),
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
         ),
         body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _progress == null ? _intro()
+          : _story == null ? _library()
+          : _progress == null ? _storyIntro()
           : _progress!.completed ? _ending() : _scene(),
       ),
     );
   }
 
-  Widget _intro() => ListView(padding: const EdgeInsets.all(22), children: [
-    _hero(lastTrainStory.title.forLanguage(_lang), lastTrainStory.intro.forLanguage(_lang), Icons.train_rounded),
-    const SizedBox(height: 18),
-    _choice(_copy('Begin the story', 'ابدأ القصة', 'Commencer'),
-      _copy('Three decisions. Different consequences. More than one ending.', 'ثلاثة قرارات وعواقب مختلفة وأكثر من نهاية.', 'Trois décisions, des conséquences différentes et plusieurs fins.'),
-      Icons.play_arrow_rounded, () => _start()),
-  ]);
+  Widget _library() => ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      _hero(_copy('15 journeys. 315 turning points.', '15 رحلة و315 موقفاً مؤثراً', '15 récits. 315 moments décisifs.'),
+        _copy('Choose a story. Every one contains 21 moments, recurring characters, meaningful decisions and a story-specific reflection.',
+          'اختر قصة. تحتوي كل قصة على 21 موقفاً وشخصيات متكررة وقرارات مؤثرة وقراءة خاصة بقراراتك.',
+          'Choisis un récit. Chacun contient 21 moments, des personnages récurrents, des décisions et une réflexion dédiée.'),
+        Icons.auto_stories_rounded),
+      const SizedBox(height: 16),
+      for (var i = 0; i < StoryLibrary.all.length; i++) ...[
+        _choice(
+          '${i + 1}. ${StoryLibrary.all[i].title.forLanguage(_lang)}',
+          StoryLibrary.all[i].intro.forLanguage(_lang),
+          Icons.menu_book_rounded,
+          () => _openStory(StoryLibrary.all[i]),
+        ),
+        const SizedBox(height: 9),
+      ],
+    ],
+  );
+
+  Widget _storyIntro() {
+    final story = _story!;
+    return ListView(padding: const EdgeInsets.all(22), children: [
+      _hero(story.title.forLanguage(_lang), story.intro.forLanguage(_lang), Icons.auto_stories_rounded),
+      const SizedBox(height: 14),
+      _section(_copy('MAIN CHARACTERS', 'الشخصيات الرئيسية', 'PERSONNAGES PRINCIPAUX')),
+      for (final character in story.characters) _tag(character),
+      _section(_copy('ILLUSTRATION DIRECTION', 'التوجيه البصري', 'DIRECTION VISUELLE')),
+      Text(_copy('Each moment has a scene brief for the art pipeline. Visual assets can be produced from these descriptions.',
+        'لكل موقف وصف بصري مخصص يمكن استخدامه لإنتاج الرسوم لاحقاً.',
+        'Chaque moment possède un brief visuel destiné à la production des illustrations.'),
+        style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+      const SizedBox(height: 14),
+      _choice(_progress == null
+          ? _copy('Begin this story', 'ابدأ هذه القصة', 'Commencer')
+          : _copy('Resume story', 'استكمل القصة', 'Reprendre'),
+        _copy('21 story moments with decisions that shape your ending.',
+          '21 موقفاً قصصياً تتراكم اختياراتك فيها لتشكيل النهاية.',
+          '21 moments où tes choix façonnent la conclusion.'),
+        Icons.play_arrow_rounded,
+        () => _progress == null ? _start() : setState(() {}),
+      ),
+      if (_progress != null) ...[
+        const SizedBox(height: 8),
+        _choice(_copy('Restart from the beginning', 'أعد القصة من البداية', 'Recommencer'),
+          _copy('Clear this story progress and start again.', 'امسح تقدم هذه القصة وابدأ من جديد.', 'Effacer la progression et recommencer.'),
+          Icons.replay_rounded, () => _start(fresh: true)),
+      ],
+    ]);
+  }
 
   Widget _scene() {
+    final story = _story!;
     final progress = _progress!;
-    final node = lastTrainStory.nodes[progress.nodeId];
+    final node = story.nodes[progress.nodeId];
     if (node == null) return _recovery();
-    return ListView(key: ValueKey(node.id), padding: const EdgeInsets.all(22), children: [
-      Row(children: List.generate(3, (i) => Expanded(child: Container(
-        margin: EdgeInsetsDirectional.only(end: i == 2 ? 0 : 6), height: 5,
-        decoration: BoxDecoration(color: i < progress.choiceIds.length ? mindLilac : mindBorder,
-          borderRadius: BorderRadius.circular(8)),
-      )))),
-      const SizedBox(height: 16),
-      _hero(node.title.forLanguage(_lang), node.body.forLanguage(_lang), Icons.alt_route_rounded),
+    final momentIndex = progress.choiceIds.length;
+    final visual = momentIndex < story.illustrationPrompts.length
+        ? story.illustrationPrompts[momentIndex] : '';
+    return ListView(key: ValueKey('${story.id}:${node.id}'), padding: const EdgeInsets.all(22), children: [
+      Row(children: [
+        Expanded(child: Text(story.title.forLanguage(_lang),
+          style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900))),
+        Text('${progress.choiceIds.length + 1}/21',
+          style: const TextStyle(color: mindMuted, fontSize: 11, fontWeight: FontWeight.w800)),
+      ]),
+      const SizedBox(height: 8),
+      ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(
+        value: (progress.choiceIds.length + 1) / 21, minHeight: 5,
+        backgroundColor: mindBorder, valueColor: const AlwaysStoppedAnimation(mindLilac))),
+      const SizedBox(height: 15),
+      _hero(node.title.forLanguage(_lang), node.body.forLanguage(_lang), Icons.movie_filter_rounded),
+      if (visual.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Container(padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(14), border: Border.all(color: mindBorder)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_copy('SCENE ART BRIEF', 'وصف المشهد البصري', 'BRIEF VISUEL'),
+              style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(visual, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.5)),
+          ])),
+      ],
       const SizedBox(height: 18),
+      _section(_copy('WHAT WILL YOU DO?', 'ماذا ستفعل؟', 'QUE VAS-TU FAIRE ?')),
       for (final choice in node.choices) ...[
         _choice(choice.title.forLanguage(_lang), choice.detail.forLanguage(_lang),
           Icons.arrow_forward_rounded, () => _choose(choice)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 9),
       ],
-      Text(_copy('Progress is saved after every choice. You can leave and continue later.',
-        'يُحفظ تقدمك بعد كل اختيار، ويمكنك المغادرة والمتابعة لاحقاً.',
-        'La progression est enregistrée après chaque choix. Tu peux revenir plus tard.'),
-        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+      Text(_copy('Your progress is saved separately for this story after every choice.',
+        'يُحفظ تقدمك بشكل مستقل لهذه القصة بعد كل اختيار.',
+        'Ta progression est sauvegardée séparément pour ce récit après chaque choix.'),
+        style: const TextStyle(color: mindMuted, fontSize: 10)),
     ]);
   }
 
   Widget _ending() {
+    final story = _story!;
     final progress = _progress!;
-    final ending = lastTrainStory.endings[progress.endingId];
+    final ending = story.endings[progress.endingId];
     if (ending == null) return _recovery();
-    final labels = <String, List<String>>{
-      'curiosity':['Curiosity','الفضول','Curiosité'],
-      'personal_connection':['Personal connection','الارتباط الشخصي','Lien personnel'],
-      'caution':['Caution','الحذر','Prudence'],
-      'information_seeking':['Seeking information','البحث عن المعلومات','Recherche d’informations'],
-      'boldness':['Openness to the unknown','الانفتاح على المجهول','Ouverture à l’inconnu'],
-      'care':['Care and patience','العناية والصبر','Attention et patience'],
-      'trust':['Trust','الثقة','Confiance'],
-      'exploration':['Exploration','الاستكشاف','Exploration'],
-      'analysis':['Analysis','التحليل','Analyse'],
-      'empathy':['Empathy','التعاطف','Empathie'],
-      'responsibility':['Responsibility','المسؤولية','Responsabilité'],
-      'commitment':['Commitment','الالتزام','Engagement'],
-      'focus':['Focus','التركيز','Concentration'],
-    };
-    final index = _lang == 'ar' ? 1 : _lang == 'fr' ? 2 : 0;
+    final tags = progress.consequences.toList()..sort();
     return ListView(padding: const EdgeInsets.all(22), children: [
-      _hero(_copy('YOUR STORY ENDING', 'نهاية قصتك', 'LA FIN DE TON HISTOIRE'),
+      _hero(_copy('YOUR ENDING', 'نهايتك', 'TA CONCLUSION'),
         ending.forLanguage(_lang), Icons.auto_awesome_rounded),
-      const SizedBox(height: 18),
-      Text(_copy('DECISION REFLECTION', 'قراءة قراراتك', 'LECTURE DE TES DÉCISIONS'),
-        style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900, fontSize: 11)),
+      const SizedBox(height: 16),
+      _section(_copy('STORY-SPECIFIC REPORT', 'تقرير خاص بالقصة', 'RAPPORT DU RÉCIT')),
+      Text(story.reportFocus, style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
+      const SizedBox(height: 10),
+      Text(_copy('Decision themes from your actual choices:', 'الموضوعات المستخلصة من اختياراتك الفعلية:', 'Thèmes issus de tes choix réels :'),
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
       const SizedBox(height: 8),
-      Text(_copy('This reflection describes themes in the choices you made in this story. It is not a personality diagnosis or a permanent label.',
-        'تعرض هذه القراءة الموضوعات التي ظهرت في اختياراتك داخل القصة، وليست تشخيصاً للشخصية أو وصفاً ثابتاً لك.',
-        'Cette lecture décrit les thèmes de tes choix dans cette histoire. Ce n’est ni un diagnostic ni une étiquette définitive.'),
-        style: const TextStyle(color: mindMuted, fontSize: 12, height: 1.5)),
-      const SizedBox(height: 12),
-      for (final tag in progress.consequences)
-        Container(margin: const EdgeInsets.only(bottom: 7), padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(13), border: Border.all(color: mindBorder)),
-          child: Row(children: [
-            const Icon(Icons.check_circle_outline_rounded, color: mindLilac, size: 17),
-            const SizedBox(width: 9),
-            Expanded(child: Text(labels[tag]?[index] ?? tag, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
-          ])),
+      for (final tag in tags) _tag(tag.replaceAll('_', ' ')),
       const SizedBox(height: 10),
       Text(_journeySaved
-        ? _copy('Ending recorded in your Mind Journey.', 'سُجلت النهاية في رحلة العقل.', 'Fin enregistrée dans ton parcours mental.')
-        : _copy('Your story choices and ending are saved on this device.', 'اختياراتك ونهايتك محفوظة على هذا الجهاز.', 'Tes choix et ta fin sont enregistrés sur cet appareil.'),
-        style: const TextStyle(color: mindMuted, fontSize: 11)),
+        ? _copy('Ending recorded in Mind Journey.', 'سُجلت النهاية في رحلة العقل.', 'Fin enregistrée dans le parcours mental.')
+        : _copy('Choices and ending are saved on this device.', 'اختياراتك ونهايتك محفوظة على هذا الجهاز.', 'Tes choix et ta fin sont enregistrés sur cet appareil.'),
+        style: const TextStyle(color: mindMuted, fontSize: 10)),
       const SizedBox(height: 18),
-      _choice(_copy('Explore another path', 'استكشف مساراً آخر', 'Explorer un autre parcours'),
-        _copy('Start again and make different choices.', 'ابدأ من جديد واتخذ اختيارات مختلفة.', 'Recommence et fais des choix différents.'),
+      _choice(_copy('Replay this story', 'أعد هذه القصة', 'Rejouer ce récit'),
+        _copy('Make different decisions and explore another ending.', 'اتخذ قرارات مختلفة واكتشف نهاية أخرى.', 'Fais d’autres choix et découvre une autre fin.'),
         Icons.replay_rounded, () => _start(fresh: true)),
+      const SizedBox(height: 8),
+      _choice(_copy('Back to story library', 'العودة إلى مكتبة القصص', 'Retour à la bibliothèque'),
+        _copy('Choose another story.', 'اختر قصة أخرى.', 'Choisir un autre récit.'),
+        Icons.library_books_rounded, () => setState(() { _story = null; _progress = null; })),
     ]);
   }
 
-  Widget _recovery() => Center(child: Padding(
-    padding: const EdgeInsets.all(24),
-    child: FilledButton(onPressed: () => _start(fresh: true),
-      child: Text(_copy('Start a new story', 'ابدأ قصة جديدة', 'Commencer une nouvelle histoire'))),
+  Widget _recovery() => Center(child: FilledButton(
+    onPressed: () => _start(fresh: true),
+    child: Text(_copy('Restart story', 'أعد القصة', 'Recommencer')),
   ));
 
+  Widget _section(String value) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(value, style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .7)),
+  );
+
+  Widget _tag(String value) => Container(
+    margin: const EdgeInsets.only(bottom: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+    decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(11), border: Border.all(color: mindBorder)),
+    child: Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+  );
+
   Widget _hero(String title, String body, IconData icon) => Container(
-    padding: const EdgeInsets.all(22),
+    padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(25),
+      borderRadius: BorderRadius.circular(23),
       gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
         colors: [Color(0xFF49316F), Color(0xFF211832), Color(0xFF15121F)]),
       border: Border.all(color: const Color(0xFF8065B4)),
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: mindGold, size: 32),
-      const SizedBox(height: 16),
-      Text(title, style: const TextStyle(color: mindGold, fontSize: 11, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 10),
-      Text(body, style: const TextStyle(fontSize: 17, height: 1.6, fontWeight: FontWeight.w700)),
+      Icon(icon, color: mindGold, size: 30),
+      const SizedBox(height: 14),
+      Text(title, style: const TextStyle(color: mindGold, fontSize: 12, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 9),
+      Text(body, style: const TextStyle(fontSize: 15, height: 1.6, fontWeight: FontWeight.w700)),
     ]),
   );
 
   Widget _choice(String title, String subtitle, IconData icon, VoidCallback onTap) => Material(
-    color: mindSurface, borderRadius: BorderRadius.circular(18),
-    child: InkWell(onTap: _busy ? null : onTap, borderRadius: BorderRadius.circular(18),
-      child: Container(padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: mindBorder)),
+    color: mindSurface, borderRadius: BorderRadius.circular(16),
+    child: InkWell(onTap: _busy ? null : onTap, borderRadius: BorderRadius.circular(16),
+      child: Container(padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: mindBorder)),
         child: Row(children: [
-          Icon(icon, color: mindLilac, size: 23),
-          const SizedBox(width: 12),
+          Icon(icon, color: mindLilac, size: 21),
+          const SizedBox(width: 11),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
             const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+            Text(subtitle, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.45)),
           ])),
-          const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 14),
+          const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 13),
         ])),
     ),
   );
