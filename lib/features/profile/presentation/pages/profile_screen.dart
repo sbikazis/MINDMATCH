@@ -6,6 +6,7 @@ import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/history/presentation/pages/weekly_wrapped_screen.dart';
@@ -59,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadProfile() async {
-    await MindMatchProfile.instance.load();
+    await Future.wait([MindMatchProfile.instance.load(), MindMatchJourney.instance.load()]);
     if (!mounted) return;
     final profile = MindMatchProfile.instance.snapshot.value;
     _nameController.text = profile.displayName;
@@ -105,18 +106,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 22),
             ValueListenableBuilder<MindMatchProfileSnapshot>(
               valueListenable: MindMatchProfile.instance.snapshot,
-              builder: (context, profile, _) => Container(
+              builder: (context, profile, _) => ValueListenableBuilder<MindJourneySnapshot>(
+                valueListenable: MindMatchJourney.instance.snapshot,
+                builder: (context, journey, _) => Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(25),
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
-                  border: Border.all(color: const Color(0xFF725A9B)),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: journey.level >= 4
+                      ? const [Color(0xFF493B70), Color(0xFF1A1628)]
+                      : const [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
+                  border: Border.all(color: journey.level >= 2 ? mindGold.withOpacity(.7) : const Color(0xFF725A9B)),
                 ),
                 child: Column(children: [
                   Stack(alignment: Alignment.bottomRight, children: [
                     Container(
                       width: 84, height: 84, alignment: Alignment.center,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.65), width: 2)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18),
+                        border: Border.all(color: journey.level >= 2 ? mindGold : mindLilac.withOpacity(.65), width: journey.level >= 2 ? 3 : 2)),
                       clipBehavior: Clip.antiAlias,
                       child: profile.avatarPath.isNotEmpty && File(profile.avatarPath).existsSync()
                           ? Image.file(File(profile.avatarPath), width: 84, height: 84, fit: BoxFit.cover)
@@ -129,6 +136,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ]),
                   const SizedBox(height: 12),
                   Text(profile.displayName.isEmpty ? s.t('guestMode') : profile.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(language == 'ar' ? 'المستوى ${journey.level} · ${journey.totalXp} XP' : language == 'fr' ? 'Niveau ${journey.level} · ${journey.totalXp} XP' : 'Level ${journey.level} · ${journey.totalXp} XP',
+                    style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
                   if (profile.region.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 12)),
@@ -146,6 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(s.t('localPrivate'), style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900)),
                   ),
                 ]),
+              ),
               ),
             ),
             const SizedBox(height: 14),
