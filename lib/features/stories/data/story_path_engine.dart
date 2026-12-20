@@ -289,14 +289,14 @@ class StoryPathEngine {
     final current = await load(storyId);
     if (current == null) return;
     try {
-      final file = await _file(progress.storyId);
+      final file = await _file(storyId);
       if (await file.exists()) await file.delete();
     } catch (_) {}
   }
 
   Future<void> _save(StoryPathProgress progress) async {
     try {
-      final file = await _file();
+      final file = await _file(progress.storyId);
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(jsonEncode(progress.toJson()), flush: true);
       if (await file.exists()) await file.delete();
