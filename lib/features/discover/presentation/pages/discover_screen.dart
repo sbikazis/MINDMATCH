@@ -37,6 +37,13 @@ Widget _featureCard(BuildContext context, {required IconData icon, required Colo
   );
 }
 
+final _catalogGroups = <(String, String, String, List<dynamic>)>[
+  ('فهم الذات', 'Mieux se connaître', 'Understand yourself', quizPacks.where((p) => const {'personality','thinking','emotional','emotional_intelligence','philosophy'}.contains(p.id)).toList()),
+  ('العلاقات والتواصل', 'Relations et communication', 'Relationships & communication', quizPacks.where((p) => const {'friendship','social','connection','teamwork'}.contains(p.id)).toList()),
+  ('الخيال والتفكير', 'Imagination et réflexion', 'Imagination & thinking', quizPacks.where((p) => const {'creative','creativity','deep','chaos','imagination','logic'}.contains(p.id)).toList()),
+  ('الحياة والاهتمامات', 'Vie et centres d’intérêt', 'Life & interests', quizPacks.where((p) => const {'professional_interests','ambition','lifestyle','travel','digital','hobbies','reading'}.contains(p.id)).toList()),
+];
+
 class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
 
@@ -301,11 +308,17 @@ class DiscoverScreen extends StatelessWidget {
                 Text(s.t('discoverPacks'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
               ])),
             ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 0, screenWidth < 360 ? 16 : 22, 110),
-              sliver: SliverGrid(
+            ..._catalogGroups.map((group) => SliverPadding(
+              padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 0, screenWidth < 360 ? 16 : 22, 14),
+              sliver: SliverMainAxisGroup(slivers: [
+                SliverToBoxAdapter(child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12, top: 4),
+                  child: Text(isArabic ? group.$1 : s.languageCode == 'fr' ? group.$2 : group.$3,
+                    style: const TextStyle(color: mindLilac, fontSize: 12, fontWeight: FontWeight.w900)),
+                )),
+                SliverGrid(
                 delegate: SliverChildBuilderDelegate((context, index) {
-                  final pack = quizPacks[index];
+                  final pack = group.$4[index];
                   final color = _colors[index % _colors.length];
                   return Material(
                     color: Colors.transparent,
@@ -347,12 +360,13 @@ class DiscoverScreen extends StatelessWidget {
                       ),
                     ),
                   );
-                }, childCount: quizPacks.length),
+                }, childCount: group.$4.length),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
                 ),
-              ),
-            ),
+                ),
+              ]),
+            )),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 112),
