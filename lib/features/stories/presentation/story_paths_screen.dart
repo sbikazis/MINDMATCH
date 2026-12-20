@@ -181,6 +181,17 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
         backgroundColor: mindBorder, valueColor: const AlwaysStoppedAnimation(mindLilac))),
       const SizedBox(height: 15),
       _hero(node.title.forLanguage(_lang), node.body.forLanguage(_lang), Icons.movie_filter_rounded),
+      if (node.dialogue.forLanguage(_lang).isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Container(padding: const EdgeInsets.all(13),
+          decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(14), border: Border.all(color: mindBorder)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_copy('CHARACTER DIALOGUE', 'حوار الشخصيات', 'DIALOGUE'),
+              style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 7),
+            Text(node.dialogue.forLanguage(_lang), style: const TextStyle(fontSize: 11, height: 1.6)),
+          ])),
+      ],
       if (visual.isNotEmpty) ...[
         const SizedBox(height: 12),
         Container(padding: const EdgeInsets.all(13),
