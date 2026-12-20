@@ -1,4 +1,5 @@
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
 
 const personalityLabQuestions = <QuizQuestion>[
   QuizQuestion(id:'p_social1',category:'PERSONALITY · ENERGY',prompt:'After a busy week, what restores you most?',options:['A lively evening with friends','A shared activity with a small group','Quiet time on my own','A calm day with one close person']),
@@ -129,8 +130,8 @@ class PersonalityAssessmentOutcome {
 
 PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int> answers) {
   if (assessmentId == 'personality') {
-    if (answers.length != 16 || answers.any((answer) => answer < 0 || answer > 3)) {
-      throw ArgumentError('Personality assessment requires sixteen valid answers.');
+    if (answers.length != 80 || answers.any((answer) => answer < 0 || answer > 3)) {
+      throw ArgumentError('Personality assessment requires eighty valid answers.');
     }
     const pairs = <(String, String, String)>[
       ('energy', 'E', 'I'),
@@ -140,10 +141,10 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
     ];
     final dimensions = <PersonalityDimensionOutcome>[];
     for (var pair = 0; pair < pairs.length; pair++) {
-      final dimensionAnswers = answers.skip(pair * 4).take(4);
+      final dimensionAnswers = answers.skip(pair * 20).take(20);
       // Four answers contribute to each dimension, reducing the influence
       // of any single instinctive choice.
-      final firstPercent = ((dimensionAnswers.fold<int>(0, (sum, answer) => sum + 3 - answer)) / 12 * 100).round();
+      final firstPercent = ((dimensionAnswers.fold<int>(0, (sum, answer) => sum + 3 - answer)) / 60 * 100).round();
       final firstWins = firstPercent >= 50;
       dimensions.add(PersonalityDimensionOutcome(
         key: pairs[pair].$1,
