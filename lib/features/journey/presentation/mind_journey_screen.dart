@@ -88,8 +88,12 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(26),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                      colors: [Color(0xFF49336C), Color(0xFF211A35), Color(0xFF15121F)]),
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                      colors: progress.level >= 5
+                        ? const [Color(0xFF69508F), Color(0xFF34264E), Color(0xFF15121F)]
+                        : progress.level >= 4
+                          ? const [Color(0xFF554477), Color(0xFF29203D), Color(0xFF15121F)]
+                          : const [Color(0xFF49336C), Color(0xFF211A35), Color(0xFF15121F)]),
                     border: Border.all(color: const Color(0xFF725B9B)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
