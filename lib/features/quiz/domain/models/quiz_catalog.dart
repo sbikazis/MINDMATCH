@@ -24,9 +24,9 @@ class QuizPack {
 
 final quizPacks = <QuizPack>[
 
-  QuizPack(id:'emotional_intelligence',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'💠',questionIds:List<String>.generate(30,(i)=>'ei_${(i+1).toString().padLeft(2,'0')}')),
-  QuizPack(id:'professional_interests',titleKey:'packAmbition',descriptionKey:'packAmbitionDesc',icon:'🧭',questionIds:List<String>.generate(30,(i)=>'pi_${(i+1).toString().padLeft(2,'0')}')),
-  QuizPack(id:'philosophy',titleKey:'packDeep',descriptionKey:'packDeepDesc',icon:'📜',questionIds:List<String>.generate(30,(i)=>'ph_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'emotional_intelligence',titleKey:'packEI30',descriptionKey:'packEI30Desc',icon:'💠',questionIds:List<String>.generate(30,(i)=>'ei_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'professional_interests',titleKey:'packCareer30',descriptionKey:'packCareer30Desc',icon:'🧭',questionIds:List<String>.generate(30,(i)=>'pi_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'philosophy',titleKey:'packPhilosophy30',descriptionKey:'packPhilosophy30Desc',icon:'📜',questionIds:List<String>.generate(30,(i)=>'ph_${(i+1).toString().padLeft(2,'0')}')),
 
   QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:personalityIdentityQuestionIds),
   QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
