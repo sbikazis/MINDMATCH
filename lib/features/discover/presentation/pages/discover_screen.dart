@@ -46,8 +46,13 @@ Widget _featureCard(BuildContext context, {required IconData icon, required Colo
             child: Stack(alignment: Alignment.center, children: [
               Positioned(right: -12, top: -12, child: Container(width: 44, height: 44,
                 decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withOpacity(.35), width: 1.5)))),
-              Icon(icon, color: color, size: 31),
-              Positioned(bottom: 5, right: 6, child: Icon(Icons.auto_awesome_rounded, color: color.withOpacity(.8), size: 12)),
+              Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, color: color, size: 27),
+                const SizedBox(height: 2),
+                Text(action.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: color, fontSize: 7, fontWeight: FontWeight.w900)),
+              ]),
+              Positioned(bottom: 5, right: 6, child: Icon(Icons.auto_awesome_rounded, color: color.withOpacity(.8), size: 10)),
             ]),
           ),
         ]),
