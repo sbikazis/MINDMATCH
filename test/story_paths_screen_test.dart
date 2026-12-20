@@ -4,7 +4,7 @@ import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
 void main() {
-  testWidgets('three real choices determine an ending and journey progress', (tester) async {
+  testWidgets('a library story can reach its ending after 21 decisions', (tester) async {
     MindMatchJourney.disablePersistenceForTesting = true;
     addTearDown(() {
       MindMatchJourney.disablePersistenceForTesting = false;
@@ -16,20 +16,22 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: StoryPathsScreen()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Begin the story'));
+    await tester.tap(find.textContaining('The City That Forgot Tomorrow'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Inspect the envelope'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Board the train'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Help the traveller'));
+    await tester.tap(find.text('Begin this story'));
     await tester.pumpAndSettle();
 
-    expect(find.text('YOUR STORY ENDING'), findsOneWidget);
-    expect(find.text('DECISION REFLECTION'), findsOneWidget);
-    expect(find.text('Empathy'), findsOneWidget);
-    expect(MindMatchJourney.instance.snapshot.value.totalXp, 30);
+    for (var i = 0; i < 20; i++) {
+      await tester.tap(find.text('Listen and gather perspectives'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('21/21'), findsOneWidget);
+    await tester.tap(find.text('Protect what matters most'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('YOUR ENDING'), findsOneWidget);
+    expect(find.text('STORY-SPECIFIC REPORT'), findsOneWidget);
     expect(MindMatchJourney.instance.snapshot.value.completedEventIds,
-      contains('story:last_train_v2:ending_help'));
+      contains('story:story_01:ending_reflect'));
   });
 }
