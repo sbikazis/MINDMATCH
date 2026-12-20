@@ -3,12 +3,39 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
+import 'package:mindmatch/features/discover/presentation/pages/mind_mystery_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quick_play/presentation/quick_choice_modes_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
+
+Widget _featureCard(BuildContext context, {required IconData icon, required Color color, required String title, required String description, required String action, required VoidCallback onTap}) {
+  return Material(
+    color: mindSurface,
+    borderRadius: BorderRadius.circular(19),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(19),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(children: [
+          Container(width: 42, height: 42, alignment: Alignment.center,
+            decoration: BoxDecoration(color: color.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
+            child: Icon(icon, color: color)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            Text(description, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+          ])),
+          Icon(Icons.arrow_forward_rounded, color: color),
+        ]),
+      ),
+    ),
+  );
+}
 
 class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
@@ -114,6 +141,34 @@ class DiscoverScreen extends StatelessWidget {
                       icon: const Icon(Icons.arrow_forward_rounded, color: mindGold),
                     ),
                   ]),
+                ),
+                const SizedBox(height: 12),
+                _featureCard(
+                  context,
+                  icon: Icons.card_giftcard_rounded,
+                  color: mindGold,
+                  title: isArabic ? 'مفاجأة اليوم' : s.languageCode == 'fr' ? 'Surprise du jour' : 'Daily Surprise',
+                  description: isArabic ? 'تجربة مختارة تتغير كل يوم، دون تكرار مفاجئ داخل اليوم.' : s.languageCode == 'fr' ? 'Une expérience choisie pour aujourd’hui.' : 'A curated experience selected for today.',
+                  action: isArabic ? 'اكتشف' : s.languageCode == 'fr' ? 'Découvrir' : 'Discover',
+                  onTap: () {
+                    final day = DateTime.now().toLocal().difference(DateTime(DateTime.now().year, 1, 1)).inDays;
+                    switch (day % 4) {
+                      case 0: Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MindMysteryScreen()));
+                      case 1: Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuickChoiceModesScreen()));
+                      case 2: Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StoryPathsScreen()));
+                      default: Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: quickMixQuestions())));
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                _featureCard(
+                  context,
+                  icon: Icons.extension_rounded,
+                  color: mindLilac,
+                  title: isArabic ? 'لغز العقل' : s.languageCode == 'fr' ? 'Mind Mystery' : 'Mind Mystery',
+                  description: isArabic ? 'ألغاز منطق وملاحظة؛ لكل لغز حل واضح وتفسير بعد الإجابة.' : s.languageCode == 'fr' ? 'Des énigmes de logique avec une explication après chaque réponse.' : 'Logic and observation puzzles with a clear explanation after each answer.',
+                  action: isArabic ? 'حل الألغاز' : s.languageCode == 'fr' ? 'Jouer' : 'Solve',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MindMysteryScreen())),
                 ),
                 const SizedBox(height: 12),
                 Container(
