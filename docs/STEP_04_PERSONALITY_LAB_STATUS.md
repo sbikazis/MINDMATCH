@@ -39,7 +39,7 @@ Branch: `release/mindmatch3-final`
 
 ## Known follow-up
 
-- The 64 newly authored questions currently have English prompt/option text. They do not yet have complete Arabic and French translations. The original 16 questions and the other existing Personality Lab assessments retain their current translations. Do not describe the expanded 80-question assessment as fully localized until these translations are added.
+- The 64 newly authored questions currently have English prompt/option text. They do not yet have complete Arabic and French translations. The original 16 questions and the other existing Personality Lab assessments retain their current translations. Identity names/taglines include Arabic and French, while the detailed strengths/challenges/recommendations are currently Arabic and English. Do not describe the expanded identity assessment as fully localized until all of these strings are translated.
 - The new tests have not been run. No Flutter analysis, build, emulator/device run, APK generation, or deployment was performed.
 - Personality results are a reflective product experience, not a clinically validated personality instrument.
 
