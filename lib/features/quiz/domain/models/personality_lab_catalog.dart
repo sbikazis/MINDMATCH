@@ -115,17 +115,26 @@ class PersonalityDimensionOutcome {
   final int preferredPercent;
 }
 
+class PersonalityFacetOutcome {
+  const PersonalityFacetOutcome({required this.key, required this.preferredCode, required this.preferredPercent});
+  final String key;
+  final String preferredCode;
+  final int preferredPercent;
+}
+
 class PersonalityAssessmentOutcome {
   const PersonalityAssessmentOutcome({
     required this.titleKey,
     required this.descriptionKey,
     this.typeCode,
     this.dimensions = const [],
+    this.facets = const [],
   });
   final String titleKey;
   final String descriptionKey;
   final String? typeCode;
   final List<PersonalityDimensionOutcome> dimensions;
+  final List<PersonalityFacetOutcome> facets;
 }
 
 PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int> answers) {
@@ -140,10 +149,24 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       ('structure', 'J', 'P'),
     ];
     final dimensions = <PersonalityDimensionOutcome>[];
+    const facetKeys = ['expression', 'communication', 'observation', 'patterns', 'analysis', 'empathy', 'planning', 'adaptability'];
+    final facets = <PersonalityFacetOutcome>[];
+    for (var facet = 0; facet < 8; facet++) {
+      final values = answers.skip(facet * 10).take(10);
+      final firstPercent = ((values.fold<int>(0, (sum, answer) => sum + 3 - answer)) / 30 * 100).round();
+      final axis = facet ~/ 2;
+      final firstCode = pairs[axis].$2;
+      final secondCode = pairs[axis].$3;
+      final firstWins = firstPercent >= 50;
+      facets.add(PersonalityFacetOutcome(
+        key: facetKeys[facet],
+        preferredCode: firstWins ? firstCode : secondCode,
+        preferredPercent: firstWins ? firstPercent : 100 - firstPercent,
+      ));
+    }
     for (var pair = 0; pair < pairs.length; pair++) {
       final dimensionAnswers = answers.skip(pair * 20).take(20);
-      // Four answers contribute to each dimension, reducing the influence
-      // of any single instinctive choice.
+      // Twenty answers contribute to each axis across two related facets.
       final firstPercent = ((dimensionAnswers.fold<int>(0, (sum, answer) => sum + 3 - answer)) / 60 * 100).round();
       final firstWins = firstPercent >= 50;
       dimensions.add(PersonalityDimensionOutcome(
@@ -157,6 +180,7 @@ PersonalityAssessmentOutcome assessPersonalityLab(String assessmentId, List<int>
       descriptionKey: 'labPersonalityDescription',
       typeCode: dimensions.map((dimension) => dimension.preferredCode).join(),
       dimensions: List.unmodifiable(dimensions),
+      facets: List.unmodifiable(facets),
     );
   }
   final expectedAnswers = const {'hobbies', 'reading'}.contains(assessmentId) ? 14 : 7;
