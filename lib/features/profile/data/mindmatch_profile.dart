@@ -132,6 +132,22 @@ class MindMatchProfile {
     await _persist();
   }
 
+  /// Removes the optional profile fields and the locally stored avatar.
+  Future<void> clearPersonalDetails() async {
+    await load();
+    final avatar = snapshot.value.avatarPath;
+    snapshot.value = const MindMatchProfileSnapshot(hasCompletedOnboarding: true);
+    await _persist();
+    if (avatar.isNotEmpty) {
+      try {
+        final file = File(avatar);
+        if (await file.exists()) await file.delete();
+      } catch (_) {
+        // Profile data removal must not crash the settings screen.
+      }
+    }
+  }
+
   Future<void> markOnboardingComplete() async {
     await load();
     snapshot.value = snapshot.value.copyWith(hasCompletedOnboarding: true);
