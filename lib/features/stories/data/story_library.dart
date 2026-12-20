@@ -511,6 +511,11 @@ class StoryLibrary {
         id: nodeId,
         title: StoryCopy('Moment ${index + 1}', 'الموقف ${index + 1}', 'Moment ${index + 1}'),
         body: StoryCopy(moments[index], moments[index], moments[index]),
+        dialogue: StoryCopy(
+          '$protagonistA: We should understand what this moment changes.\\n$protagonistB: Then let us choose a step and accept its consequences.',
+          '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
+          '$protagonistA : Comprenons ce que ce moment change.\\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
+        ),
         choices: choices,
       );
     }
