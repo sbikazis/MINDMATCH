@@ -280,7 +280,12 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     }
     final theme = candidates.first;
     final found = count(theme);
-    return Container(
+    final tagged = mindThemeByQuestionId.entries
+      .where((entry) => entry.value.contains(theme)).map((entry) => entry.key).toSet();
+    return InkWell(
+      borderRadius: BorderRadius.circular(15),
+      onTap: () => _showThemeDetails(theme, language, tagged, progress),
+      child: Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
@@ -304,6 +309,7 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
         ])),
         Text('$found/2', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900)),
       ]),
+      ),
     );
   }
 
