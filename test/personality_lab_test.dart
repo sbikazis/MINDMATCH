@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';\nimport 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';\nimport 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
 
 void main() {
   test('Personality Lab contains five distinct original assessments', () {
@@ -41,7 +43,14 @@ void main() {
     expect(codes, hasLength(16));
   });
 
-  test('the identity assessment contains eight facets of ten questions each', () {\n    expect(personalityIdentityQuestionIds, hasLength(80));\n    expect(personalityIdentityQuestionIds.toSet(), hasLength(80));\n    expect(personalityIdentityQuestionIds.every((id) => personalityLabQuestions.any((question) => question.id == id)), isTrue);\n    expect(personalityIdentityProfiles, hasLength(16));\n  });\n\n  test('thinking assessment maps answer patterns to distinct reflection profiles', () {
+  test('the identity assessment contains eight facets of ten questions each', () {
+    expect(personalityIdentityQuestionIds, hasLength(80));
+    expect(personalityIdentityQuestionIds.toSet(), hasLength(80));
+    expect(personalityIdentityQuestionIds.every((id) => personalityLabQuestions.any((question) => question.id == id)), isTrue);
+    expect(personalityIdentityProfiles, hasLength(16));
+  });
+
+  test('thinking assessment maps answer patterns to distinct reflection profiles', () {
     expect(assessPersonalityLab('thinking', List.filled(7, 0)).titleKey, 'labThinkingAnalyst');
     expect(assessPersonalityLab('thinking', List.filled(7, 2)).titleKey, 'labThinkingExplorer');
     expect(assessPersonalityLab('thinking', List.filled(7, 3)).titleKey, 'labThinkingInnovator');
