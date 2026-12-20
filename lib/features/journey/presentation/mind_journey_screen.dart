@@ -170,23 +170,23 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                 _achievementCard(
                   _copy('First discovery', 'الاكتشاف الأول', 'Première découverte'),
                   _copy('Complete your first journey activity.', 'أكمل أول نشاط في رحلتك.', 'Termine ta première activité.'),
-                  Icons.emoji_events_outlined, progress.completedEventIds.isNotEmpty),
+                  Icons.emoji_events_outlined, progress.unlockedAchievementIds.contains('first_discovery')),
                 _achievementCard(
                   _copy('Ten milestones', 'عشر محطات', 'Dix étapes'),
                   _copy('Complete 10 distinct journey activities.', 'أكمل 10 أنشطة مختلفة في الرحلة.', 'Termine 10 activités distinctes.'),
-                  Icons.flag_outlined, progress.completedEventIds.length >= 10),
+                  Icons.flag_outlined, progress.unlockedAchievementIds.contains('ten_milestones')),
                 _achievementCard(
                   _copy('Curious explorer', 'مستكشف فضولي', 'Explorateur curieux'),
                   _copy('Explore 10 distinct questions.', 'استكشف 10 أسئلة مختلفة.', 'Explore 10 questions distinctes.'),
-                  Icons.travel_explore_rounded, progress.discoveredQuestionIds.length >= 10),
+                  Icons.travel_explore_rounded, progress.unlockedAchievementIds.contains('curious_explorer')),
                 _achievementCard(
                   _copy('Three horizons', 'ثلاثة آفاق', 'Trois horizons'),
                   _copy('Discover three Mind Passport themes.', 'اكتشف ثلاثة موضوعات في جواز العقل.', 'Découvre trois thèmes du passeport.'),
-                  Icons.hub_outlined, progress.discoveredThemes.length >= 3),
+                  Icons.hub_outlined, progress.unlockedAchievementIds.contains('three_horizons')),
                 _achievementCard(
                   _copy('Complete constellation', 'الكوكبة المكتملة', 'Constellation complète'),
                   _copy('Discover all eight Mind Passport themes.', 'اكتشف موضوعات جواز العقل الثمانية.', 'Découvre les huit thèmes du passeport.'),
-                  Icons.stars_rounded, progress.discoveredThemes.length == 8),
+                  Icons.stars_rounded, progress.unlockedAchievementIds.contains('complete_constellation')),
                 const SizedBox(height: 18),
                 Text(_copy('A NEXT STEP TO EXPLORE', 'خطوة مقترحة للاكتشاف', 'UNE PROCHAINE PISTE'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
@@ -215,8 +215,8 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   progress.level >= 4,
                 ),
                 _rewardCard(
-                  _copy('Mind Master share theme', 'سمة مشاركة سيد العقل', 'Thème de partage Maître de l’esprit'),
-                  _copy('A special share-card theme for the highest level.', 'سمة خاصة لبطاقات المشاركة عند بلوغ أعلى مستوى.', 'Un thème de partage spécial pour le niveau maximal.'),
+                  _copy('Mind Master passport theme', 'سمة جواز سيد العقل', 'Thème du passeport Maître de l’esprit'),
+                  _copy('A distinctive passport visual theme for the highest level.', 'سمة بصرية مميزة لجواز العقل عند بلوغ أعلى مستوى.', 'Un thème visuel spécial du passeport au niveau maximal.'),
                   Icons.auto_awesome_rounded,
                   progress.level >= 5,
                 ),
