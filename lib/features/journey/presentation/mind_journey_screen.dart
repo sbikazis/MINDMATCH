@@ -164,6 +164,35 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                   );
                 }),
                 const SizedBox(height: 22),
+                Text(_copy('YOUR ACHIEVEMENTS', 'إنجازاتك', 'TES RÉUSSITES'),
+                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                const SizedBox(height: 9),
+                _achievementCard(
+                  _copy('First discovery', 'الاكتشاف الأول', 'Première découverte'),
+                  _copy('Complete your first journey activity.', 'أكمل أول نشاط في رحلتك.', 'Termine ta première activité.'),
+                  Icons.emoji_events_outlined, progress.completedEventIds.isNotEmpty),
+                _achievementCard(
+                  _copy('Ten milestones', 'عشر محطات', 'Dix étapes'),
+                  _copy('Complete 10 distinct journey activities.', 'أكمل 10 أنشطة مختلفة في الرحلة.', 'Termine 10 activités distinctes.'),
+                  Icons.flag_outlined, progress.completedEventIds.length >= 10),
+                _achievementCard(
+                  _copy('Curious explorer', 'مستكشف فضولي', 'Explorateur curieux'),
+                  _copy('Explore 10 distinct questions.', 'استكشف 10 أسئلة مختلفة.', 'Explore 10 questions distinctes.'),
+                  Icons.travel_explore_rounded, progress.discoveredQuestionIds.length >= 10),
+                _achievementCard(
+                  _copy('Three horizons', 'ثلاثة آفاق', 'Trois horizons'),
+                  _copy('Discover three Mind Passport themes.', 'اكتشف ثلاثة موضوعات في جواز العقل.', 'Découvre trois thèmes du passeport.'),
+                  Icons.hub_outlined, progress.discoveredThemes.length >= 3),
+                _achievementCard(
+                  _copy('Complete constellation', 'الكوكبة المكتملة', 'Constellation complète'),
+                  _copy('Discover all eight Mind Passport themes.', 'اكتشف موضوعات جواز العقل الثمانية.', 'Découvre les huit thèmes du passeport.'),
+                  Icons.stars_rounded, progress.discoveredThemes.length == 8),
+                const SizedBox(height: 18),
+                Text(_copy('A NEXT STEP TO EXPLORE', 'خطوة مقترحة للاكتشاف', 'UNE PROCHAINE PISTE'),
+                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                const SizedBox(height: 9),
+                _recommendationCard(progress, Localizations.localeOf(context).languageCode),
+                const SizedBox(height: 22),
                 Text(_copy('JOURNEY REWARDS', 'مكافآت الرحلة', 'RÉCOMPENSES DU PARCOURS'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
                 const SizedBox(height: 9),
@@ -210,6 +239,69 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     );
   }
 
+
+  Widget _achievementCard(String title, String description, IconData icon, bool unlocked) => Container(
+    margin: const EdgeInsets.only(bottom: 7),
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+    decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: unlocked ? mindLilac.withOpacity(.5) : mindBorder)),
+    child: Row(children: [
+      Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 2),
+        Text(description, style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.35)),
+      ])),
+      Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+        color: unlocked ? mindSuccess : mindMuted, size: 17),
+    ]),
+  );
+
+  Widget _recommendationCard(MindJourneySnapshot progress, String language) {
+    int count(MindTheme theme) => mindThemeByQuestionId.entries
+      .where((entry) => entry.value.contains(theme))
+      .where((entry) => progress.discoveredQuestionIds.contains(entry.key)).length;
+    final candidates = MindTheme.values.where((theme) => !progress.discoveredThemes.contains(theme)).toList()
+      ..sort((a, b) => count(b).compareTo(count(a)));
+    if (candidates.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(15), border: Border.all(color: mindBorder)),
+        child: Text(_copy('You have discovered every passport theme. Keep exploring at your own pace.',
+          'اكتشفت جميع موضوعات جواز العقل. واصل الاستكشاف بالوتيرة التي تناسبك.',
+          'Tu as découvert tous les thèmes du passeport. Continue à explorer à ton rythme.'),
+          style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+      );
+    }
+    final theme = candidates.first;
+    final found = count(theme);
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        gradient: const LinearGradient(colors: [Color(0xFF302448), Color(0xFF1C192B)]),
+        border: Border.all(color: mindLilac.withOpacity(.45)),
+      ),
+      child: Row(children: [
+        Icon(_themeIcon(theme), color: mindGold, size: 25),
+        const SizedBox(width: 11),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_themeName(theme, language), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 3),
+          Text(found == 1
+            ? _copy('Explore one more distinct question in this theme to discover it.',
+              'استكشف سؤالاً مختلفاً إضافياً في هذا الموضوع لاكتشافه.',
+              'Explore une autre question distincte de ce thème pour le découvrir.')
+            : _copy('Try a question from this theme to begin discovering it.',
+              'جرّب سؤالاً من هذا الموضوع لبدء اكتشافه.',
+              'Essaie une question de ce thème pour commencer à le découvrir.'),
+            style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.4)),
+        ])),
+        Text('$found/2', style: const TextStyle(color: mindLilac, fontWeight: FontWeight.w900)),
+      ]),
+    );
+  }
 
   Widget _rewardCard(String title, String description, IconData icon, bool unlocked) => Container(
     margin: const EdgeInsets.only(bottom: 8),
