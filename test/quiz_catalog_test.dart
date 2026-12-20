@@ -13,7 +13,7 @@ void main() {
   test('each themed pack resolves to valid questions', () {
     expect(quizPacks, hasLength(19));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : 7));
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : 7));
       expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
     }
   });
@@ -22,10 +22,10 @@ void main() {
     final labPacks = quizPacks.where((pack) =>
       const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
     expect(labPacks, hasLength(5));
-    expect(labPacks.map((pack) => pack.questions.length), equals([16, 7, 7, 7, 7]));
+    expect(labPacks.map((pack) => pack.questions.length), equals([80, 7, 7, 7, 7]));
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
-      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 16 : 7));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 80 : 7));
       expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
     }
   });
@@ -75,7 +75,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(149));
+    expect(packedIds, hasLength(213));
     expect(quizPacks.expand((pack) => pack.questions.map((question) => question.id)).every(packedIds.contains), isTrue);
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
