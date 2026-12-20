@@ -139,6 +139,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 4),
                   Text(language == 'ar' ? 'المستوى ${journey.level} · ${journey.totalXp} XP' : language == 'fr' ? 'Niveau ${journey.level} · ${journey.totalXp} XP' : 'Level ${journey.level} · ${journey.totalXp} XP',
                     style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+                  if (journey.level >= 3) ...[
+                    const SizedBox(height: 7),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: mindGold.withOpacity(.12), borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: mindGold.withOpacity(.45))),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.military_tech_rounded, color: mindGold, size: 13),
+                        const SizedBox(width: 5),
+                        Text(language == 'ar' ? 'شارة باحث المنظورات' : language == 'fr' ? 'Badge chercheur de perspectives' : 'Perspective Seeker badge',
+                          style: const TextStyle(color: mindGold, fontSize: 9, fontWeight: FontWeight.w900)),
+                      ]),
+                    ),
+                  ],
                   if (profile.region.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 12)),
