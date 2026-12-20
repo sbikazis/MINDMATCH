@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 
 class QuizPack {
   const QuizPack({required this.id, required this.titleKey, required this.descriptionKey, required this.icon, required this.questionIds});
@@ -14,11 +15,19 @@ class QuizPack {
 
   List<QuizQuestion> get questions => questionIds.map((id) {
     final core = mindMatchQuestions.where((q) => q.id == id);
-    return core.isNotEmpty ? core.first : personalityLabQuestions.firstWhere((q) => q.id == id);
+    if (core.isNotEmpty) return core.first;
+    final lab = personalityLabQuestions.where((q) => q.id == id);
+    if (lab.isNotEmpty) return lab.first;
+    return [...emotionalIntelligenceQuestions, ...professionalInterestsQuestions, ...philosophyQuestions].firstWhere((q) => q.id == id);
   }).toList(growable: false);
 }
 
 const quizPacks = <QuizPack>[
+
+  QuizPack(id:'emotional_intelligence',titleKey:'packEmotionalIntelligence',descriptionKey:'packEmotionalIntelligenceDesc',icon:'💠',questionIds:List<String>.generate(30,(i)=>'ei_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'professional_interests',titleKey:'packProfessionalInterests',descriptionKey:'packProfessionalInterestsDesc',icon:'🧭',questionIds:List<String>.generate(30,(i)=>'pi_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'philosophy',titleKey:'packPhilosophy',descriptionKey:'packPhilosophyDesc',icon:'📜',questionIds:List<String>.generate(30,(i)=>'ph_${(i+1).toString().padLeft(2,'0')}')),
+
   QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:personalityIdentityQuestionIds),
   QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
   QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
