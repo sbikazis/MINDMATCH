@@ -1,0 +1,97 @@
+import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+
+/// Sixty-four additional prompts complete the 80-question identity assessment.
+/// Each block of ten is one facet; paired facets feed one of four broad axes.
+const personalityIdentityExtraQuestions = <QuizQuestion>[
+  // Group 1 — Social energy: expression
+  QuizQuestion(id:'pi_e05',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'When a group is deciding what to do, you tend to…',options:['Say what sounds exciting and invite reactions','Offer an idea and build on the discussion','Listen first and form a view','Wait until asked before sharing']),
+  QuizQuestion(id:'pi_e06',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'After meeting several new people, you usually feel…',options:['Energized and ready to keep talking','Interested, with a little time to recharge','Glad to return to familiar company','Ready for quiet time by yourself']),
+  QuizQuestion(id:'pi_e07',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'When celebrating good news, you prefer to…',options:['Share it with a lively group','Tell a few people close to you','Enjoy the moment privately first','Reflect on what it means before sharing']),
+  QuizQuestion(id:'pi_e08',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'In a collaborative activity, your natural starting point is…',options:['Get everyone talking','Connect with one person and then expand','Understand the task quietly','Think independently before joining']),
+  QuizQuestion(id:'pi_e09',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'A free evening unexpectedly opens up. You are more likely to…',options:['Look for a social plan','Message one or two friends','Choose a calm activity','Enjoy an uninterrupted solo project']),
+  QuizQuestion(id:'pi_e10',category:'IDENTITY · ENERGY / EXPRESSION',prompt:'When explaining an idea, you often…',options:['Discover the idea while talking','Use conversation to refine it','Prefer to prepare your thoughts first','Express it best after private reflection']),
+
+  // Group 2 — Social energy: communication
+  QuizQuestion(id:'pi_e11',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'In a conversation, what feels most natural?',options:['Thinking out loud and exchanging quickly','Taking turns and building a shared thread','Listening carefully before responding','Pausing to choose exactly what to say']),
+  QuizQuestion(id:'pi_e12',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'When you disagree in a group, you tend to…',options:['Raise the point openly','Share your view once you find an opening','Discuss it with someone afterward','Write down your reasoning before responding']),
+  QuizQuestion(id:'pi_e13',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'Which setting helps you express yourself?',options:['An open group conversation','A small circle with familiar people','A focused one-to-one exchange','A message or note you can prepare']),
+  QuizQuestion(id:'pi_e14',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'When you have been quiet for a while, you usually…',options:['Look for a conversation to join','Reconnect with someone familiar','Continue observing comfortably','Prefer to keep the quiet moment']),
+  QuizQuestion(id:'pi_e15',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'A team asks for spontaneous ideas. You prefer to…',options:['Share several possibilities immediately','Offer one idea and develop it together','Think for a moment, then contribute','Send a considered suggestion later']),
+  QuizQuestion(id:'pi_e16',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'What makes a conversation satisfying?',options:['A lively exchange of different views','A warm discussion with shared energy','A thoughtful conversation with depth','A meaningful exchange without pressure']),
+  QuizQuestion(id:'pi_e17',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'When entering a room where people are talking, you…',options:['Join the conversation naturally','Find a familiar face first','Observe the mood before joining','Wait for a clear invitation or opening']),
+  QuizQuestion(id:'pi_e18',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'When processing a complicated experience, you often…',options:['Talk it through with others','Share it with someone you trust','Reflect privately, then discuss it','Prefer to understand it on your own']),
+  QuizQuestion(id:'pi_e19',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'Your ideal way to collaborate is…',options:['Frequent open discussion','A mix of group and paired work','Independent work with planned check-ins','Quiet individual work and a clear handoff']),
+  QuizQuestion(id:'pi_e20',category:'IDENTITY · ENERGY / COMMUNICATION',prompt:'When a new opportunity appears, your first response is…',options:['Explore it with people right away','Ask a trusted person what they think','Consider it privately','Wait and see whether it fits your priorities']),
+
+  // Group 3 — Information: concrete observation
+  QuizQuestion(id:'pi_s05',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'When you enter an unfamiliar place, you notice first…',options:['Visible details and practical features','How the space is arranged and used','The atmosphere and possible meaning','Ideas about what the place could become']),
+  QuizQuestion(id:'pi_s06',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'A new explanation makes most sense when it includes…',options:['Specific facts and examples','A clear demonstration','A central concept connecting the facts','A model showing wider possibilities']),
+  QuizQuestion(id:'pi_s07',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'When remembering an event, you are more likely to recall…',options:['What happened and the details','The order in which things happened','The meaning or pattern behind it','What it might suggest for the future']),
+  QuizQuestion(id:'pi_s08',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'When solving a practical task, you prefer to…',options:['Use a method already shown to work','Follow clear steps and check the result','Look for a principle that can guide you','Imagine a new method before starting']),
+  QuizQuestion(id:'pi_s09',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'Which kind of note is most useful to you?',options:['A list of facts and examples','A sequence of clear steps','A concept map of connected ideas','A sketch of possible directions']),
+  QuizQuestion(id:'pi_s10',category:'IDENTITY · INFORMATION / OBSERVATION',prompt:'When someone describes a plan, you ask first about…',options:['The concrete details','The resources and steps','The purpose behind the plan','The future possibilities it creates']),
+
+  // Group 4 — Information: patterns and possibilities
+  QuizQuestion(id:'pi_s11',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'When several unrelated ideas catch your attention, you…',options:['Compare the facts they share','Look for a practical connection','Search for a deeper common pattern','Imagine what new idea could emerge']),
+  QuizQuestion(id:'pi_s12',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'Which question most often drives your curiosity?',options:['What exactly is happening?','How does this work in practice?','Why might this pattern exist?','What else could this lead to?']),
+  QuizQuestion(id:'pi_s13',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'When a familiar routine stops working, you…',options:['Check the details for a missed step','Adjust the process using what you know','Question the assumptions behind it','Imagine a completely different approach']),
+  QuizQuestion(id:'pi_s14',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'A surprising fact makes you want to…',options:['Verify it with a reliable source','Find a real example','Connect it to a wider idea','Explore the possibilities it suggests']),
+  QuizQuestion(id:'pi_s15',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'When planning a project, you are drawn to…',options:['What is known and available','A realistic path from here to there','The concept that could unify the work','The original possibilities no one has tried']),
+  QuizQuestion(id:'pi_s16',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'Which learning experience appeals to you?',options:['Studying real cases closely','Practicing a useful technique','Exploring a theory or framework','Combining ideas to create something new']),
+  QuizQuestion(id:'pi_s17',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'When reading about the future, you focus on…',options:['Evidence from current events','Practical changes already underway','Long-term trends and patterns','Unexpected scenarios and new possibilities']),
+  QuizQuestion(id:'pi_s18',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'When an idea sounds abstract, you prefer to…',options:['Ask for a concrete example','See how it can be applied','Understand the model behind it','Explore what follows if it is true']),
+  QuizQuestion(id:'pi_s19',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'What do you most enjoy noticing?',options:['Small details that make a difference','Useful ways to improve something','Connections others may overlook','Possibilities hidden in ordinary things']),
+  QuizQuestion(id:'pi_s20',category:'IDENTITY · INFORMATION / PATTERNS',prompt:'A project has no obvious direction. You start by…',options:['Reviewing the facts available','Identifying a practical first step','Finding a central theme','Imagining several possible futures']),
+
+  // Group 5 — Decisions: principles and analysis
+  QuizQuestion(id:'pi_t05',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'When choosing between two good options, you value…',options:['A consistent rule that applies to both','Evidence that shows which works better','The values each option supports','The effect on the people involved']),
+  QuizQuestion(id:'pi_t06',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'When reviewing a mistake, your first question is…',options:['Which assumption was incorrect?','Which step can be improved?','What did this teach us?','Who was affected and what do they need?']),
+  QuizQuestion(id:'pi_t07',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'A fair decision should mainly…',options:['Apply the same principles consistently','Use clear evidence and criteria','Respect the values at stake','Consider each person’s circumstances']),
+  QuizQuestion(id:'pi_t08',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'When giving feedback, you try to make it…',options:['Accurate and direct','Specific and actionable','Respectful of personal values','Supportive and considerate']),
+  QuizQuestion(id:'pi_t09',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'A disagreement has two convincing arguments. You…',options:['Compare their logical consistency','Check which is better supported','Understand what each side values','Look for a solution that protects the relationship']),
+  QuizQuestion(id:'pi_t10',category:'IDENTITY · DECISIONS / ANALYSIS',prompt:'When a rule seems unhelpful, you first consider…',options:['Whether it is logically consistent','Whether it achieves its purpose','Whether it respects important values','Whether it affects people unfairly']),
+
+  // Group 6 — Decisions: empathy and collaboration
+  QuizQuestion(id:'pi_t11',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'A teammate is struggling with a task. You are most likely to…',options:['Clarify what needs to be done','Offer a practical way forward','Ask what matters most to them','Find out what support would help them']),
+  QuizQuestion(id:'pi_t12',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'When a group decision disappoints someone, you…',options:['Explain the reasoning clearly','Review whether the process was fair','Acknowledge what the person values','Make space to hear their experience']),
+  QuizQuestion(id:'pi_t13',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'What helps trust grow in a team?',options:['Reliable principles and honesty','Competence and follow-through','Respect for different values','Care and attention to each person']),
+  QuizQuestion(id:'pi_t14',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'When helping someone choose, you tend to…',options:['Lay out the pros and cons','Suggest a practical next step','Ask what feels most important','Listen and help them feel understood']),
+  QuizQuestion(id:'pi_t15',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'When tension appears between people, you focus on…',options:['Clarifying what is objectively known','Finding a workable agreement','Understanding the values in conflict','Repairing the connection respectfully']),
+  QuizQuestion(id:'pi_t16',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'A successful collaboration feels like…',options:['A clear result reached consistently','A useful outcome delivered well','A result that reflects shared values','People feeling heard while moving forward']),
+  QuizQuestion(id:'pi_t17',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'When someone shares a different perspective, you…',options:['Test the reasoning behind it','Ask how it works in practice','Explore the values it expresses','Try to understand the experience behind it']),
+  QuizQuestion(id:'pi_t18',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'If a plan helps most people but burdens one person, you…',options:['Check whether the rule is consistent','Look for a practical adjustment','Revisit the values behind the plan','Make sure the affected person is heard']),
+  QuizQuestion(id:'pi_t19',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'What do you want people to feel after working with you?',options:['That the reasoning was clear','That progress was made','That their values were respected','That they were understood and included']),
+  QuizQuestion(id:'pi_t20',category:'IDENTITY · DECISIONS / EMPATHY',prompt:'When making a difficult choice, you feel most confident after…',options:['Checking the logic carefully','Comparing practical outcomes','Reflecting on what matters most','Considering the human impact']),
+
+  // Group 7 — Structure: planning and closure
+  QuizQuestion(id:'pi_j05',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'For a large task, you prefer to…',options:['Set a timeline and milestones','Make a checklist of steps','Explore the task before choosing a route','Keep the plan flexible as you learn']),
+  QuizQuestion(id:'pi_j06',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'When several deadlines are approaching, you…',options:['Schedule the work early','Prioritize tasks in a clear order','Adjust based on what becomes important','Keep options open until the picture is clearer']),
+  QuizQuestion(id:'pi_j07',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'At the start of a trip, you prefer…',options:['A clear itinerary','A plan with room for small changes','A few ideas and freedom to choose','Deciding as opportunities appear']),
+  QuizQuestion(id:'pi_j08',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'When a project is nearly finished, you…',options:['Check the plan and close each item','Organize the final tasks','Review whether the direction still fits','Stay open to a better final idea']),
+  QuizQuestion(id:'pi_j09',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'Your workspace is most comfortable when…',options:['Everything has a clear place','The tools I need are easy to find','Materials can move as ideas develop','I can arrange things differently each time']),
+  QuizQuestion(id:'pi_j10',category:'IDENTITY · STRUCTURE / PLANNING',prompt:'When making a personal goal, you prefer…',options:['A target date and clear milestones','A manageable routine','A direction with room to adapt','A goal that can evolve with experience']),
+
+  // Group 8 — Structure: adaptability and exploration
+  QuizQuestion(id:'pi_j11',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'An unexpected change affects your plan. You…',options:['Create a replacement plan quickly','Reorder priorities and continue','Explore what the change makes possible','Adapt in the moment and decide later']),
+  QuizQuestion(id:'pi_j12',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'When choosing a new activity, you prefer…',options:['Knowing what to expect','Having a simple outline','Discovering details as you go','Trying something spontaneous']),
+  QuizQuestion(id:'pi_j13',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'When a discussion opens a new direction, you…',options:['Bring it back to the original goal','Note it for a later stage','Explore whether it improves the idea','Follow the new direction for a while']),
+  QuizQuestion(id:'pi_j14',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'What feels better at the end of a day?',options:['A plan completed as intended','Important priorities handled','New insights discovered','Interesting options still open']),
+  QuizQuestion(id:'pi_j15',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'When you have to make a quick decision, you…',options:['Use a prepared set of priorities','Choose the most workable option','Keep room for new information','Trust your ability to adapt afterward']),
+  QuizQuestion(id:'pi_j16',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'A creative project changes direction. You feel…',options:['Ready to redefine the plan','Comfortable if the next steps are clear','Curious about the new direction','Excited to experiment without a fixed route']),
+  QuizQuestion(id:'pi_j17',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'When someone changes an agreed arrangement, you prefer…',options:['A clear explanation and revised plan','A quick update of responsibilities','A chance to consider alternatives','Flexibility to work it out together']),
+  QuizQuestion(id:'pi_j18',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'Your approach to free time is usually…',options:['Plan the activities I care about','Keep a few priorities in mind','Choose based on my energy','Leave space for surprises']),
+  QuizQuestion(id:'pi_j19',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'When learning a new skill, you…',options:['Follow a structured learning path','Set small practice goals','Explore different methods','Learn by trying and adjusting']),
+  QuizQuestion(id:'pi_j20',category:'IDENTITY · STRUCTURE / ADAPTABILITY',prompt:'Which statement feels closer to your style?',options:['I like decisions to feel settled','I like a plan I can rely on','I like choices to remain adjustable','I like discovering the route as I go']),
+];
+
+const personalityIdentityQuestionIds = <String>[
+  'p_social1','p_social2','p_social3','p_social4','pi_e05','pi_e06','pi_e07','pi_e08','pi_e09','pi_e10',
+  'pi_e11','pi_e12','pi_e13','pi_e14','pi_e15','pi_e16','pi_e17','pi_e18','pi_e19','pi_e20',
+  'p_focus1','p_focus2','p_focus3','p_focus4','pi_s05','pi_s06','pi_s07','pi_s08','pi_s09','pi_s10',
+  'pi_s11','pi_s12','pi_s13','pi_s14','pi_s15','pi_s16','pi_s17','pi_s18','pi_s19','pi_s20',
+  'p_decide1','p_decide2','p_decide3','p_decide4','pi_t05','pi_t06','pi_t07','pi_t08','pi_t09','pi_t10',
+  'pi_t11','pi_t12','pi_t13','pi_t14','pi_t15','pi_t16','pi_t17','pi_t18','pi_t19','pi_t20',
+  'p_plan1','p_plan2','p_plan3','p_plan4','pi_j05','pi_j06','pi_j07','pi_j08','pi_j09','pi_j10',
+  'pi_j11','pi_j12','pi_j13','pi_j14','pi_j15','pi_j16','pi_j17','pi_j18','pi_j19','pi_j20',
+];
+
