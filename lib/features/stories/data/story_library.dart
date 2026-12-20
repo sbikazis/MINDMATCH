@@ -512,9 +512,9 @@ class StoryLibrary {
         title: StoryCopy('Moment ${index + 1}', 'الموقف ${index + 1}', 'Moment ${index + 1}'),
         body: StoryCopy(moments[index], moments[index], moments[index]),
         dialogue: StoryCopy(
-          '$protagonistA: We should understand what this moment changes.\\n$protagonistB: Then let us choose a step and accept its consequences.',
-          '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
-          '$protagonistA : Comprenons ce que ce moment change.\\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
+          '$protagonistA: We should understand what this moment changes.\n$protagonistB: Then let us choose a step and accept its consequences.',
+          '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
+          '$protagonistA : Comprenons ce que ce moment change.\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
         ),
         choices: choices,
       );
@@ -526,8 +526,8 @@ class StoryLibrary {
       startNodeId: 'moment_1',
       nodes: nodes,
       characters: [protagonistA, protagonistB],
-      illustrationPrompts: moments.map((moment) => 'Cinematic storybook frame for $title: $moment. Feature $protagonistA and $protagonistB, expressive faces, environmental storytelling, cohesive color script, no text or lettering.').toList(),
-      reportFocus: 'How the player balances listening, practical action, care and adaptation throughout $title.',
+      illustrationPrompts: moments.map((moment) => 'Cinematic storybook frame for ${title.en}: $moment. Feature $protagonistA and $protagonistB, expressive faces, environmental storytelling, cohesive color script, no text or lettering.').toList(),
+      reportFocus: 'How the player balances listening, practical action, care and adaptation throughout ${title.en}.',
       endings: {
         'ending_reflect': StoryCopy(
           'The story closes with a choice to preserve what the characters learned. Your path emphasized care, responsibility and continuity. These are themes in this playthrough, not fixed traits.',
