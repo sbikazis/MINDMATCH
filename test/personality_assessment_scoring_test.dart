@@ -24,7 +24,13 @@ void main() {
           everyElement(100));
     });
 
-    test('facet results also retain ten-question group scores', () {\n      final result = assessPersonalityLab('personality', List.filled(80, 0));\n      expect(result.facets, hasLength(8));\n      expect(result.facets.map((facet) => facet.preferredPercent), everyElement(100));\n    });\n\n    test('one answer cannot decide a dimension by itself', () {
+    test('facet results also retain ten-question group scores', () {
+      final result = assessPersonalityLab('personality', List.filled(80, 0));
+      expect(result.facets, hasLength(8));
+      expect(result.facets.map((facet) => facet.preferredPercent), everyElement(100));
+    });
+
+    test('one answer cannot decide a dimension by itself', () {
       final result = assessPersonalityLab(
         'personality',
         List<int>.generate(80, (index) => index.isEven ? 0 : 3),
