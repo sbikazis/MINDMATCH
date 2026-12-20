@@ -4,25 +4,25 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Two precise, interlocking arcs form an M: two minds meeting. -->
+    <!-- Two interlocking arcs form an M: two minds meeting. -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#E83FA5"
+        android:strokeColor="#F45BCB"
         android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M25,70 L25,38 C25,29 36,25 43,32 L54,45"/>
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#3B9EF2"
+        android:strokeColor="#53DDF2"
         android:strokeWidth="8"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M83,70 L83,38 C83,29 72,25 65,32 L54,45"/>
     <path
-        android:fillColor="#8E55E8"
+        android:fillColor="#7957FF"
         android:pathData="M54,43 C59,37 69,40 69,48 C69,57 54,67 54,67 C54,67 39,57 39,48 C39,40 49,37 54,43 Z"/>
     <path
-        android:fillColor="#FFD58A"
+        android:fillColor="#F5C76A"
         android:pathData="M54,72 L59,77 L54,82 L49,77 Z"/>
 </vector>

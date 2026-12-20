@@ -2,6 +2,15 @@ name: MINDMATCH 3.0 Final APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release/mindmatch3-final
+    paths:
+      - 'lib/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/mindmatch3-final-apk.yml'
 
 permissions:
   contents: read
