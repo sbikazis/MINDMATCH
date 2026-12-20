@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
 void main() {
@@ -11,10 +12,10 @@ void main() {
   });
 
   test('each themed pack resolves to valid questions', () {
-    expect(quizPacks, hasLength(19));
+    expect(quizPacks, hasLength(22));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : 7));
-      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : const {'emotional_intelligence','professional_interests','philosophy'}.contains(pack.id) ? 30 : 7));
+      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
     }
   });
 
@@ -75,7 +76,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(213));
+    expect(packedIds, hasLength(303));
     expect(quizPacks.expand((pack) => pack.questions.map((question) => question.id)).every(packedIds.contains), isTrue);
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
