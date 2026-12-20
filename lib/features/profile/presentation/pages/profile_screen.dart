@@ -7,6 +7,9 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
 import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
+import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
+import 'package:mindmatch/features/history/presentation/pages/weekly_wrapped_screen.dart';
+import 'package:mindmatch/features/profile/presentation/privacy_settings_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -196,6 +199,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: FilledButton.styleFrom(backgroundColor: mindPurple, foregroundColor: const Color(0xFF160F25), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               ),
             ),
+            const SizedBox(height: 22),
+            Text(language == 'ar' ? 'تقاريرك وإنجازاتك' : language == 'fr' ? 'Rapports et progression' : 'REPORTS & PROGRESS',
+              style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            const SizedBox(height: 9),
+            Container(
+              decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(18), border: Border.all(color: mindBorder)),
+              child: Column(children: [
+                ListTile(
+                  leading: const Icon(Icons.library_books_outlined, color: mindLilac),
+                  title: Text(language == 'ar' ? 'مكتبة التقارير' : language == 'fr' ? 'Bibliothèque de rapports' : 'Report library',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'راجع نتائجك وتقارير الاختبارات السابقة' : language == 'fr' ? 'Consulte tes résultats précédents' : 'Review saved assessment results',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HistoryScreen())),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.auto_awesome_rounded, color: mindGold),
+                  title: Text('Weekly Wrapped', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'ملخص نشاطك خلال آخر سبعة أيام' : language == 'fr' ? 'Ton récap des sept derniers jours' : 'Your last seven days at a glance',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyWrappedScreen())),
+                ),
+              ]),
+            ),
             const SizedBox(height: 25),
             Text(s.t('settingsTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -238,7 +268,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: const Icon(Icons.shield_outlined, color: mindLilac),
                   title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                   subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-                  trailing: const Icon(Icons.lock_outline_rounded, color: mindMuted, size: 18),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const PrivacySettingsScreen(),
+                  )),
                 ),
                 const Divider(height: 1, color: Color(0xFF352B4A)),
                 ListTile(
