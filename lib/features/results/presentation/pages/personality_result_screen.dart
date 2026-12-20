@@ -6,6 +6,7 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -76,7 +77,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       const dimensionKeys = ['energy', 'information', 'decisions', 'structure'];
       const firstPoles = ['E', 'S', 'T', 'J'];
       for (var index = 0; index < widget.questions.length; index++) {
-        final dimensionIndex = index ~/ 4;
+        final dimensionIndex = index ~/ 20;
         if (dimensionIndex >= dimensionKeys.length) continue;
         final key = dimensionKeys[dimensionIndex];
         dimensionByQuestionId[widget.questions[index].id] = key;
@@ -416,6 +417,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     final s = AppStrings.of(context);
     final language = s.languageCode;
     final code = outcome.typeCode ?? '';
+    final identity = personalityIdentityFor(code);
     const firstCodes = ['E', 'S', 'T', 'J'];
 
     return Scaffold(
@@ -505,6 +507,76 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               ),
             ),
             const SizedBox(height: 25),
+            if (identity != null) ...[
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(identity.color).withOpacity(.34),
+                      mindSurface,
+                      mindSurfaceRaised,
+                    ],
+                  ),
+                  border: Border.all(color: Color(identity.color).withOpacity(.72)),
+                  boxShadow: [
+                    BoxShadow(color: Color(identity.color).withOpacity(.12), blurRadius: 24, offset: const Offset(0, 10)),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(identity.color).withOpacity(.22),
+                        border: Border.all(color: Color(identity.color).withOpacity(.8), width: 1.4),
+                      ),
+                      child: Icon(identity.icon, color: Colors.white, size: 31),
+                    ),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_t('YOUR IDENTITY', 'هويتك', 'TON IDENTITÉ', language),
+                              style: TextStyle(color: Color(identity.color), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                          const SizedBox(height: 5),
+                          Text(identity.name(language),
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 5),
+                          Text(identity.tagline(language),
+                              style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 15),
+              _sectionTitle(_t('YOUR STRENGTHS', 'نقاط قوتك', 'TES FORCES', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.stars_rounded,
+                title: _t('What you bring', 'ما الذي تضيفه', 'Ce que tu apportes', language),
+                body: identity.strength(language)),
+              const SizedBox(height: 7),
+              _sectionTitle(_t('POSSIBLE CHALLENGES', 'تحديات محتملة', 'DÉFIS POSSIBLES', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.balance_rounded,
+                title: _t('A tendency to watch', 'ميل يستحق الانتباه', 'Un point à surveiller', language),
+                body: identity.challenge(language)),
+              const SizedBox(height: 7),
+              _sectionTitle(_t('A PRACTICAL RECOMMENDATION', 'توصية عملية', 'UNE RECOMMANDATION PRATIQUE', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.route_rounded,
+                title: _t('One useful next step', 'خطوة تالية مفيدة', 'Une prochaine étape utile', language),
+                body: identity.recommendation(language)),
+              const SizedBox(height: 14),
+            ],
             if (outcome.dimensions.isNotEmpty) ...[
               _sectionTitle(_t('FOUR SIGNALS BEHIND YOUR RESULT', 'أربع إشارات وراء نتيجتك', 'LES QUATRE DIMENSIONS DE TON PROFIL', language)),
               const SizedBox(height: 12),
@@ -591,8 +663,8 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                 const Icon(Icons.info_outline_rounded, color: mindGold, size: 19),
                 const SizedBox(width: 10),
                 Expanded(child: Text(_t(
-                  'This is a lightweight reflection based on ${widget.answers.length} answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
-                  'هذه قراءة خفيفة مبنية على ${widget.answers.length} إجابة. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
+                  'This is a reflection based on ${widget.answers.length} answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
+                  'هذه قراءة تأملية مبنية على ${widget.answers.length} إجابة. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
                   'Cette lecture légère repose sur ${widget.answers.length} réponses. Ce n’est ni un diagnostic, ni un test validé, ni une description complète de toi. Tes préférences peuvent évoluer selon le contexte.',
                   language,
                 ), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.55))),
