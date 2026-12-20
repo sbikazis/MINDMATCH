@@ -13,6 +13,30 @@ void main() {
       expect(MindJourneySnapshot(totalXp: 1200).levelId, 'mind_master');
     });
 
+    test('unlocks achievements only from their real progress thresholds', () {
+      final empty = MindJourneySnapshot();
+      expect(empty.unlockedAchievementIds, isEmpty);
+
+      final first = MindJourneySnapshot(completedEventIds: {'story:one'});
+      expect(first.unlockedAchievementIds, contains('first_discovery'));
+      expect(first.unlockedAchievementIds, isNot(contains('ten_milestones')));
+
+      final explorer = MindJourneySnapshot(
+        completedEventIds: Set<String>.from(List.generate(10, (i) => 'event:$i')),
+        discoveredQuestionIds: Set<String>.from(List.generate(10, (i) => 'question_$i')),
+        discoveredThemes: {MindTheme.curiosity, MindTheme.logic, MindTheme.empathy},
+      );
+      expect(explorer.unlockedAchievementIds, containsAll([
+        'first_discovery', 'ten_milestones', 'curious_explorer', 'three_horizons',
+      ]));
+      expect(explorer.unlockedAchievementIds, isNot(contains('complete_constellation')));
+
+      final complete = MindJourneySnapshot(
+        discoveredThemes: MindTheme.values.toSet(),
+      );
+      expect(complete.unlockedAchievementIds, contains('complete_constellation'));
+    });
+
     test('round trips local progress and ignores unknown themes', () {
       final original = MindJourneySnapshot(
         totalXp: 80,
