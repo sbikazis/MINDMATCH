@@ -10,6 +10,7 @@ void main() {
       expect(story.characters, hasLength(2), reason: story.id);
       expect(story.illustrationPrompts, hasLength(21), reason: story.id);
       expect(story.endings, hasLength(2), reason: story.id);
+      expect(story.nodes.values.every((node) => node.dialogue.en.isNotEmpty), isTrue, reason: story.id);
       expect(story.reportFocus, isNotEmpty, reason: story.id);
       expect(story.nodes.values.every((node) => node.choices.length == 2), isTrue);
       expect(story.nodes.values.every((node) => node.body.en.isNotEmpty), isTrue);
