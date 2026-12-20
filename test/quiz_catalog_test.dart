@@ -19,6 +19,22 @@ void main() {
     }
   });
 
+  test('STEP 05 exposes three separate 30-question assessments', () {
+    final expected = {
+      'emotional_intelligence': 'ei_',
+      'professional_interests': 'pi_',
+      'philosophy': 'ph_',
+    };
+    for (final entry in expected.entries) {
+      final pack = quizPacks.firstWhere((item) => item.id == entry.key);
+      expect(pack.questions, hasLength(30));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(30));
+      expect(pack.questions.every((question) => question.id.startsWith(entry.value)), isTrue);
+      expect(pack.questions.every((question) => question.options.length == 4), isTrue);
+    }
+    expect(philosophyCurrents, hasLength(10));
+  });
+
   test('Personality Lab exposes five focused assessments', () {
     final labPacks = quizPacks.where((pack) =>
       const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
