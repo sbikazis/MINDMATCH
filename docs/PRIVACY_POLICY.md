@@ -1,6 +1,6 @@
 # MINDMATCH Privacy Notice
 
-**Last updated: 8 December 2026**
+**Last updated: 20 December 2026**
 
 MINDMATCH is an offline-first social quiz game. No account is required. Solo play, local profile details, and quiz history are stored on your device. Optional live rooms are different: when you choose to create or join a room and accept the in-app sharing prompt, the answers and display name for that round are sent to the MINDMATCH room service for live scoring and synchronization.
 
@@ -9,7 +9,12 @@ MINDMATCH is an offline-first social quiz game. No account is required. Solo pla
 - Solo quiz answers are processed on your device to calculate results.
 - The app can save up to 50 recent quiz results, including selected answers, question identifiers, completion dates, and (for friend challenges) the friend's answer choices. This history stays in the app's private storage.
 - Optional profile details (display name, bio, region) and the profile photo you select are stored in the app's private storage.
-- You can review or delete quiz history from Recent Games and edit your profile from the Profile screen. Clearing app data or uninstalling the app removes local app data, subject to your device's backup settings.
+- Mind Passport progress, XP, discovered themes, and journey achievements are stored locally on this device.
+- Mind Mystery results are stored in quiz history as recreational puzzle scores and selected answers. They are not intelligence or psychological assessments.
+- Weekly Wrapped is calculated from saved quiz sessions on this device in the most recent seven-day window. It does not estimate missing activity.
+- You can review saved reports from the Profile screen. The Privacy & Data screen lets you separately clear saved reports, reset Mind Passport progress, or delete profile details and the saved avatar. These actions are separate and require confirmation.
+- Optional daily reminders are scheduled locally on the device. Reminder times and notification settings are not sent to a MINDMATCH server.
+- Clearing app data or uninstalling the app removes local app data, subject to your device's backup settings.
 
 ## Challenge codes and sharing
 
