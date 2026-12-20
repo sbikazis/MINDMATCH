@@ -48,6 +48,9 @@ class StoryDefinition {
     required this.startNodeId,
     required this.nodes,
     required this.endings,
+    this.characters = const [],
+    this.illustrationPrompts = const [],
+    this.reportFocus = '',
   });
   final String id;
   final StoryCopy title;
@@ -55,6 +58,9 @@ class StoryDefinition {
   final String startNodeId;
   final Map<String, StoryNode> nodes;
   final Map<String, StoryCopy> endings;
+  final List<String> characters;
+  final List<String> illustrationPrompts;
+  final String reportFocus;
 }
 
 const lastTrainStory = StoryDefinition(
@@ -227,14 +233,15 @@ class StoryPathEngine {
   StoryPathEngine._();
   static final instance = StoryPathEngine._();
 
-  Future<File> _file() async {
+  Future<File> _file(String storyId) async {
     final directory = await getApplicationDocumentsDirectory();
-    return File('${directory.path}/mindmatch-story-progress.json');
+    final safeId = storyId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    return File('${directory.path}/mindmatch-story-$safeId.json');
   }
 
   Future<StoryPathProgress?> load(String storyId) async {
     try {
-      final file = await _file();
+      final file = await _file(storyId);
       if (!await file.exists()) return null;
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map<String, dynamic>) return null;
@@ -280,7 +287,7 @@ class StoryPathEngine {
     final current = await load(storyId);
     if (current == null) return;
     try {
-      final file = await _file();
+      final file = await _file(progress.storyId);
       if (await file.exists()) await file.delete();
     } catch (_) {}
   }
