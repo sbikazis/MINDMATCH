@@ -33,11 +33,13 @@ class StoryNode {
     required this.title,
     required this.body,
     required this.choices,
+    this.dialogue = const StoryCopy('', '', ''),
   });
   final String id;
   final StoryCopy title;
   final StoryCopy body;
   final List<StoryChoice> choices;
+  final StoryCopy dialogue;
 }
 
 class StoryDefinition {
