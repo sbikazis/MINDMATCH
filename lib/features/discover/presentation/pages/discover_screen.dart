@@ -21,16 +21,35 @@ Widget _featureCard(BuildContext context, {required IconData icon, required Colo
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
-          Container(width: 42, height: 42, alignment: Alignment.center,
-            decoration: BoxDecoration(color: color.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
-            child: Icon(icon, color: color)),
+          Container(width: 46, height: 46, alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [color.withOpacity(.25), color.withOpacity(.07)]),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: color.withOpacity(.32)),
+            ),
+            child: Icon(icon, color: color, size: 24)),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
             Text(description, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
           ])),
-          Icon(Icons.arrow_forward_rounded, color: color),
+          Container(
+            width: 66, height: 66,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [color.withOpacity(.24), const Color(0xFF171326)]),
+              border: Border.all(color: color.withOpacity(.35)),
+            ),
+            child: Stack(alignment: Alignment.center, children: [
+              Positioned(right: -12, top: -12, child: Container(width: 44, height: 44,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color.withOpacity(.35), width: 1.5)))),
+              Icon(icon, color: color, size: 31),
+              Positioned(bottom: 5, right: 6, child: Icon(Icons.auto_awesome_rounded, color: color.withOpacity(.8), size: 12)),
+            ]),
+          ),
         ]),
       ),
     ),
