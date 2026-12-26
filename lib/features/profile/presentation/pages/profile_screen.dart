@@ -103,7 +103,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(s.t('profileEyebrow'), style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: language == 'ar' ? 0 : 1.5, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             Text(s.t('profileTitle'), style: TextStyle(fontSize: 29, height: 1.15, fontWeight: FontWeight.w900, letterSpacing: language == 'ar' ? 0 : -.6)),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.asset(
+                'assets/images/home/mind_passport_constellation.webp',
+                height: 154,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+            const SizedBox(height: 18),
             ValueListenableBuilder<MindMatchProfileSnapshot>(
               valueListenable: MindMatchProfile.instance.snapshot,
               builder: (context, profile, _) => ValueListenableBuilder<MindJourneySnapshot>(
