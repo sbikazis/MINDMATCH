@@ -319,7 +319,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ]),
             ),
             const SizedBox(height: 20),
-            Center(child: Text('MINDMATCH  ·  2.0', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+            Center(child: Text('MINDMATCH  ·  3.0', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
           ],
         ),
       ),
