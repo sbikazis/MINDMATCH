@@ -229,6 +229,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: Image.asset(
+                                'assets/images/home/daily_discovery.webp',
+                                width: double.infinity,
+                                height: 118,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                               decoration: BoxDecoration(
