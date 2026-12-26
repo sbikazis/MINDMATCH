@@ -76,7 +76,7 @@ jobs:
       - name: Build release-mode APK (no tests or emulator)
         env:
           MINDMATCH_SKIP_VITAL_LINT: '1'
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.pubget.workers.dev
 
       - name: Write build information
         shell: bash
