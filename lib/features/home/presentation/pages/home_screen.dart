@@ -330,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Text(language == 'ar' ? 'هل تعرف صديقك حقاً؟' : language == 'fr' ? 'Connais-tu vraiment ton ami ?' : 'Can you read your friend’s mind?',
                                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                                 const SizedBox(height: 4),
-                                Text(language == 'ar' ? 'خمسة أسئلة. توقعات. كشف مفاجئ.' : language == 'fr' ? 'Cinq questions. Des prédictions. Une révélation.' : 'Five questions. Predictions. One big reveal.',
+                                Text(language == 'ar' ? '50 سؤالاً. توقعات متبادلة. ونتيجة تكشف مدى انسجامكما.' : language == 'fr' ? '50 questions. Des prédictions croisées et un rapport de compatibilité.' : '50 questions. Shared predictions. One revealing compatibility report.',
                                   style: const TextStyle(color: mindMuted, fontSize: 11)),
                               ])),
                               const Icon(Icons.arrow_forward_ios_rounded, color: mindLilac, size: 16),
