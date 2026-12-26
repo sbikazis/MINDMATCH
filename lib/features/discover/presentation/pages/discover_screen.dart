@@ -4,6 +4,7 @@ import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
 import 'package:mindmatch/features/discover/presentation/pages/mind_mystery_screen.dart';
+import 'package:mindmatch/features/daily/presentation/daily_mind_moment_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quick_play/presentation/quick_choice_modes_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
@@ -159,6 +160,10 @@ class DiscoverScreen extends StatelessWidget {
                       image: 'assets/images/home/discover/personality_lab.webp',
                       title: isArabic ? 'مختبر الشخصية' : s.languageCode == 'fr' ? 'Laboratoire de personnalité' : 'Personality Lab',
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: quizPacks.firstWhere((pack) => pack.id == 'personality').questions, assessmentId: 'personality')))),
+                    _discoverImageTile(context,
+                      image: 'assets/images/home/daily_discovery.webp',
+                      title: isArabic ? 'لحظة اليوم' : s.languageCode == 'fr' ? 'Moment du jour' : 'Daily Mind Moment',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DailyMindMomentScreen()))),
                   ],
                 ),
                 const SizedBox(height: 20),
