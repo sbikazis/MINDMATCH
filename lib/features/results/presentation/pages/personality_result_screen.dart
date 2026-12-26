@@ -393,18 +393,21 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
   }
 
   String _reportText(String language) {
-    final code = outcome.typeCode ?? '';
-    final lines = outcome.dimensions.map((dimension) {
+    final identity = personalityIdentityFor(outcome.typeCode ?? '');
+    const firstCodes = ['E', 'S', 'T', 'J'];
+    final lines = outcome.dimensions.asMap().entries.map((entry) {
+      final dimension = entry.value;
       final detail = _dimension(dimension, language);
-      return '${detail['title']}: ${dimension.preferredCode} — ${dimension.preferredPercent}%';
+      final preferred = dimension.preferredCode == firstCodes[entry.key]
+          ? detail['first']!
+          : detail['second']!;
+      return '${detail['title']}: $preferred — ${dimension.preferredPercent}%';
     }).join('\n');
-    final title = code.isNotEmpty
-        ? _t('My pattern', 'نمط اختياراتي', 'Mon profil', language)
-        : AppStrings.of(context).t(outcome.titleKey);
-    final description = code.isNotEmpty
+    final title = identity?.name(language) ?? AppStrings.of(context).t(outcome.titleKey);
+    final description = lines.isNotEmpty
         ? lines
         : AppStrings.of(context).t(outcome.descriptionKey);
-    return 'MINDMATCH — $title\n$code\n$description\n\n${_t('Based on ${widget.answers.length} answers. For self-reflection and entertainment only; not a validated psychological assessment.', 'مبني على ${widget.answers.length} إجابة. للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Basé sur ${widget.answers.length} réponses. Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
+    return 'MINDMATCH — $title\n$description\n\n${_t('Based on ${widget.answers.length} answers. For self-reflection and entertainment only; not a validated psychological assessment.', 'مبني على ${widget.answers.length} إجابة. للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Basé sur ${widget.answers.length} réponses. Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
   }
 
   Future<void> _share() async {
@@ -478,26 +481,10 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                       style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 13),
-                    if (code.isNotEmpty)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: code.split('').map((letter) => Container(
-                          width: 50,
-                          height: 60,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(.075),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: mindLilac.withOpacity(.3)),
-                          ),
-                          child: Text(letter, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
-                        )).toList(),
-                      ),
                     const SizedBox(height: 14),
                     Text(
-                      code.isNotEmpty
-                          ? _t('A snapshot of your preferences — not a box you have to fit into.', 'هذه لمحة عن تفضيلاتك، وليست قالباً يجب أن تنحصر فيه.', 'Un aperçu de tes préférences, pas une case dans laquelle te ranger.', language)
+                      identity != null
+                          ? identity.tagline(language)
                           : s.t(outcome.descriptionKey),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Color(0xFFE1D9EC), fontSize: 12, height: 1.6),
@@ -601,11 +588,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                   const SizedBox(height: 10),
                   Row(children: [
                     Expanded(child: Text(preferredLabel, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(color: mindPurple.withOpacity(.18), borderRadius: BorderRadius.circular(20)),
-                      child: Text(dimension.preferredCode, style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
-                    ),
+
                   ]),
                   const SizedBox(height: 9),
                   ClipRRect(
@@ -645,7 +628,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
-                      Text('${facet.preferredCode} · ${facet.preferredPercent}%',
+                      Text('${facet.preferredPercent}%',
                           style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
                     ]),
                     const SizedBox(height: 7),
@@ -666,24 +649,6 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               _sectionTitle(_t('THREE CLUES IN YOUR ANSWERS', 'ثلاث إشارات من إجاباتك', 'TROIS INDICES DANS TES RÉPONSES', language)),
               const SizedBox(height: 12),
               ..._focusedInsights(language),
-            ],
-            if (code.isNotEmpty) ...[
-            const SizedBox(height: 13),
-            _sectionTitle(_t('WHAT YOU BRING', 'ما الذي تضيفه', 'CE QUE TU APPORTES', language)),
-            const SizedBox(height: 11),
-            ...code.split('').map((letter) => _insightTile(
-              icon: Icons.stars_rounded,
-              title: _t('A natural strength', 'نقطة قوة طبيعية', 'Une force naturelle', language),
-              body: _trait(letter, language),
-            )),
-            const SizedBox(height: 13),
-            _sectionTitle(_t('A USEFUL NEXT STEP', 'خطوة مفيدة للتطور', 'UNE PISTE POUR PROGRESSER', language)),
-            const SizedBox(height: 11),
-            ...code.split('').map((letter) => _insightTile(
-              icon: Icons.trending_up_rounded,
-              title: _t('Try balancing this tendency', 'جرّب موازنة هذا الميل', 'Pour équilibrer cette tendance', language),
-              body: _growth(letter, language),
-            )),
             ],
             const SizedBox(height: 15),
             Container(
