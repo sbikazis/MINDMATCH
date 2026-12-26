@@ -118,6 +118,17 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
         Icons.auto_stories_rounded),
       const SizedBox(height: 16),
       for (var i = 0; i < StoryLibrary.all.length; i++) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.asset(
+            'assets/images/stories/${StoryLibrary.all[i].id}/cover.webp',
+            height: 142,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
+        const SizedBox(height: 7),
         _choice(
           '${i + 1}. ${StoryLibrary.all[i].title.forLanguage(_lang)}',
           StoryLibrary.all[i].intro.forLanguage(_lang),
@@ -132,6 +143,17 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
   Widget _storyIntro() {
     final story = _story!;
     return ListView(padding: const EdgeInsets.all(22), children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Image.asset(
+          'assets/images/stories/${story.id}/cover.webp',
+          height: 190,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      ),
+      const SizedBox(height: 12),
       _hero(story.title.forLanguage(_lang), story.intro.forLanguage(_lang), Icons.auto_stories_rounded),
       const SizedBox(height: 14),
       _section(_copy('MAIN CHARACTERS', 'الشخصيات الرئيسية', 'PERSONNAGES PRINCIPAUX')),
@@ -180,6 +202,17 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
         value: (progress.choiceIds.length + 1) / 21, minHeight: 5,
         backgroundColor: mindBorder, valueColor: const AlwaysStoppedAnimation(mindLilac))),
       const SizedBox(height: 15),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Image.asset(
+          'assets/images/stories/${story.id}/scene_${(momentIndex + 1).toString().padLeft(2, '0')}.webp',
+          height: 205,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ),
+      ),
+      const SizedBox(height: 12),
       _hero(node.title.forLanguage(_lang), node.body.forLanguage(_lang), Icons.movie_filter_rounded),
       if (node.dialogue.forLanguage(_lang).isNotEmpty) ...[
         const SizedBox(height: 10),
