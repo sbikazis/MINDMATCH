@@ -174,23 +174,23 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                 _achievementCard(
                   _copy('First discovery', 'الاكتشاف الأول', 'Première découverte'),
                   _copy('Complete your first journey activity.', 'أكمل أول نشاط في رحلتك.', 'Termine ta première activité.'),
-                  Icons.emoji_events_outlined, progress.unlockedAchievementIds.contains('first_discovery')),
+                  Icons.emoji_events_outlined, progress.unlockedAchievementIds.contains('first_discovery'), image: 'assets/images/achievements/first_discovery.webp'),
                 _achievementCard(
                   _copy('Ten milestones', 'عشر محطات', 'Dix étapes'),
                   _copy('Complete 10 distinct journey activities.', 'أكمل 10 أنشطة مختلفة في الرحلة.', 'Termine 10 activités distinctes.'),
-                  Icons.flag_outlined, progress.unlockedAchievementIds.contains('ten_milestones')),
+                  Icons.flag_outlined, progress.unlockedAchievementIds.contains('ten_milestones'), image: 'assets/images/achievements/decision_master.webp'),
                 _achievementCard(
                   _copy('Curious explorer', 'مستكشف فضولي', 'Explorateur curieux'),
                   _copy('Explore 10 distinct questions.', 'استكشف 10 أسئلة مختلفة.', 'Explore 10 questions distinctes.'),
-                  Icons.travel_explore_rounded, progress.unlockedAchievementIds.contains('curious_explorer')),
+                  Icons.travel_explore_rounded, progress.unlockedAchievementIds.contains('curious_explorer'), image: 'assets/images/achievements/mind_explorer.webp'),
                 _achievementCard(
                   _copy('Three horizons', 'ثلاثة آفاق', 'Trois horizons'),
                   _copy('Discover three Mind Passport themes.', 'اكتشف ثلاثة موضوعات في جواز العقل.', 'Découvre trois thèmes du passeport.'),
-                  Icons.hub_outlined, progress.unlockedAchievementIds.contains('three_horizons')),
+                  Icons.hub_outlined, progress.unlockedAchievementIds.contains('three_horizons'), image: 'assets/images/achievements/emotional_insight.webp'),
                 _achievementCard(
                   _copy('Complete constellation', 'الكوكبة المكتملة', 'Constellation complète'),
                   _copy('Discover all eight Mind Passport themes.', 'اكتشف موضوعات جواز العقل الثمانية.', 'Découvre les huit thèmes du passeport.'),
-                  Icons.stars_rounded, progress.unlockedAchievementIds.contains('complete_constellation')),
+                  Icons.stars_rounded, progress.unlockedAchievementIds.contains('complete_constellation'), image: 'assets/images/achievements/mindmatch_legend.webp'),
                 const SizedBox(height: 18),
                 Text(_copy('A NEXT STEP TO EXPLORE', 'خطوة مقترحة للاكتشاف', 'UNE PROCHAINE PISTE'),
                   style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
@@ -244,13 +244,20 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
   }
 
 
-  Widget _achievementCard(String title, String description, IconData icon, bool unlocked) => Container(
+  Widget _achievementCard(String title, String description, IconData icon, bool unlocked, {String? image}) => Container(
     margin: const EdgeInsets.only(bottom: 7),
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
     decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(14),
       border: Border.all(color: unlocked ? mindLilac.withOpacity(.5) : mindBorder)),
     child: Row(children: [
-      Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21),
+      if (image != null)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(image, width: 46, height: 46, fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21)),
+        )
+      else
+        Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21),
       const SizedBox(width: 11),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
