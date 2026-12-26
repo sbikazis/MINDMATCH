@@ -158,7 +158,7 @@ class DiscoverScreen extends StatelessWidget {
                     _discoverImageTile(context,
                       image: 'assets/images/home/discover/personality_lab.webp',
                       title: isArabic ? 'مختبر الشخصية' : s.languageCode == 'fr' ? 'Laboratoire de personnalité' : 'Personality Lab',
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: personalityLabQuestions(), assessmentId: 'personality')))),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: quizPacks.firstWhere((pack) => pack.id == 'personality').questions, assessmentId: 'personality')))),
                   ],
                 ),
                 const SizedBox(height: 20),
