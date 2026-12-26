@@ -61,6 +61,27 @@ Widget _featureCard(BuildContext context, {required IconData icon, required Colo
   );
 }
 
+Widget _discoverImageTile(BuildContext context, {required String image, required String title, required VoidCallback onTap}) {
+  return Material(
+    color: mindSurface,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Stack(fit: StackFit.expand, children: [
+        Image.asset(image, fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: mindSurface)),
+        const DecoratedBox(decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Color(0xE6090817)]))),
+        Positioned(left: 12, right: 12, bottom: 11,
+          child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white))),
+      ]),
+    ),
+  );
+}
+
 final _catalogGroups = <(String, String, String, List<dynamic>)>[
   ('فهم الذات', 'Mieux se connaître', 'Understand yourself', quizPacks.where((p) => const {'personality','thinking','emotional','emotional_intelligence','philosophy'}.contains(p.id)).toList()),
   ('العلاقات والتواصل', 'Relations et communication', 'Relationships & communication', quizPacks.where((p) => const {'friendship','social','connection','teamwork'}.contains(p.id)).toList()),
@@ -113,6 +134,33 @@ class DiscoverScreen extends StatelessWidget {
                 Text(s.t('discoverTitle'), style: TextStyle(fontSize: 29, height: 1.2, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : -.6)),
                 const SizedBox(height: 8),
                 Text(s.t('discoverBody'), style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.55)),
+                const SizedBox(height: 18),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 11,
+                  mainAxisSpacing: 11,
+                  childAspectRatio: 1.48,
+                  children: [
+                    _discoverImageTile(context,
+                      image: 'assets/images/home/discover/mind_mystery.webp',
+                      title: isArabic ? 'لغز العقل' : s.languageCode == 'fr' ? 'Mind Mystery' : 'Mind Mystery',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MindMysteryScreen()))),
+                    _discoverImageTile(context,
+                      image: 'assets/images/home/discover/daily_challenge.webp',
+                      title: isArabic ? 'تحدي اليوم' : s.languageCode == 'fr' ? 'Défi du jour' : 'Daily Challenge',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuickChoiceModesScreen()))),
+                    _discoverImageTile(context,
+                      image: 'assets/images/home/discover/story_paths.webp',
+                      title: isArabic ? 'مسارات القصص' : s.languageCode == 'fr' ? 'Parcours narratifs' : 'Story Paths',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StoryPathsScreen()))),
+                    _discoverImageTile(context,
+                      image: 'assets/images/home/discover/personality_lab.webp',
+                      title: isArabic ? 'مختبر الشخصية' : s.languageCode == 'fr' ? 'Laboratoire de personnalité' : 'Personality Lab',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(questions: personalityLabQuestions(), assessmentId: 'personality')))),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 if (LiveRoomClient.isConfigured) ...[
                   const SizedBox(height: 12),
@@ -344,6 +392,13 @@ class DiscoverScreen extends StatelessWidget {
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final pack = group.$4[index];
                   final color = _colors[index % _colors.length];
+                  final imagePath = switch (pack.id) {
+                    'personality' => 'assets/images/tests/personality_test.webp',
+                    'emotional' || 'emotional_intelligence' => 'assets/images/tests/emotional_intelligence.webp',
+                    'professional_interests' => 'assets/images/tests/career_inclinations.webp',
+                    'philosophy' => 'assets/images/tests/philosophy.webp',
+                    _ => null,
+                  };
                   return Material(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(22),
@@ -360,7 +415,14 @@ class DiscoverScreen extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(15),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Row(children: [
+                            if (imagePath != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(13),
+                                child: Image.asset(imagePath, height: 66, width: double.infinity, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const SizedBox(height: 66)),
+                              )
+                            else
+                              Row(children: [
                               Container(width: 44, height: 44, alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withOpacity(.24), color.withOpacity(.07)]),
@@ -386,7 +448,7 @@ class DiscoverScreen extends StatelessWidget {
                   );
                 }, childCount: group.$4.length),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
+                  crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 180 : 196,
                 ),
                 ),
               ]),
