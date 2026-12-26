@@ -26,6 +26,11 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Optimize bundled WebP illustrations for Android
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python tools/optimize_mindmatch_assets.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
