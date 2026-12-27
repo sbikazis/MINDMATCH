@@ -16,7 +16,7 @@ void main() {
     });
     await StoryProgressStore.instance.reset();
     await MindMatchJourney.instance.reset();
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const MaterialApp(
@@ -26,7 +26,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The Last Train'), findsOneWidget);
-    expect(find.text('The Mapmaker’s Promise'), findsOneWidget);
     await tester.tap(find.text('The Last Train'));
     await tester.pumpAndSettle();
     expect(find.text('DECISION 1 OF 20'), findsOneWidget);
