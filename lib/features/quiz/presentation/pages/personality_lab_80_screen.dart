@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mindmatch/core/assessment/assessment_record.dart';
 import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_80.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_80_localizations.dart';
 
 class PersonalityLab80Screen extends StatefulWidget {
   const PersonalityLab80Screen({super.key});
@@ -138,6 +139,52 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
     return language == 'ar' ? ar : language == 'fr' ? fr : en;
   }
 
+  String _dimensionTitle(BuildContext context, String id, String fallback) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return personalityLabDimensionTranslations[id]?[0] ?? fallback;
+    if (language == 'fr') return personalityLabDimensionTranslations[id]?[1] ?? fallback;
+    return fallback;
+  }
+
+  List<String> _archetypeCopy(BuildContext context, PersonalityArchetype profile) {
+    final language = Localizations.localeOf(context).languageCode;
+    final copy = personalityLabArchetypeTranslations[profile.id];
+    if (language == 'ar' && copy != null) return copy.sublist(0, 4);
+    if (language == 'fr' && copy != null) return copy.sublist(4, 8);
+    return [profile.name, profile.tagline, profile.strengths, profile.growth];
+  }
+
+  String _frameworkNote(BuildContext context, String id) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') {
+      const notes = {
+        'connection':'تقاطع مفاهيمي مع الانبساط (التفاعل والمشاركة الاجتماعية)، وليس مقياساً مباشراً له.',
+        'curiosity':'تقاطع مفاهيمي مع الانفتاح على الخبرة والاستكشاف الفكري، وليس مقياساً معيارياً.',
+        'analysis':'يتقاطع جزئياً مع الانخراط الفكري والتفكير المتأني، ولا يمثل درجة في أحد أبعاد السمات الخمس.',
+        'empathy':'تقاطع مفاهيمي مع التوافق والتعاطف، وليس قياساً مباشراً لهذا البعد.',
+        'adaptability':'يرتبط بالمرونة وبعض جوانب الانفتاح، لكنه ليس بُعداً مستقلاً في نموذج السمات الخمس.',
+        'structure':'تقاطع مفاهيمي مع يقظة الضمير: التخطيط والتنظيم والمتابعة، وليس مقياساً معتمداً لها.',
+        'creativity':'تقاطع مفاهيمي مع الانفتاح على الخبرة والخيال، وليس مقياساً مباشراً له.',
+        'resilience':'قد يرتبط بالتعامل مع التحديات، لكنه لا يقيس العصابية أو الصحة النفسية.',
+      };
+      return notes[id]!;
+    }
+    if (language == 'fr') {
+      const notes = {
+        'connection':'Lien conceptuel avec l’extraversion et l’engagement social ; ce n’est pas une mesure directe.',
+        'curiosity':'Lien conceptuel avec l’ouverture à l’expérience ; ce n’est pas une échelle étalonnée.',
+        'analysis':'Évoque l’engagement intellectuel et le raisonnement réfléchi, sans mesurer un domaine Big Five.',
+        'empathy':'Lien conceptuel avec l’agréabilité et l’empathie ; ce n’est pas une mesure directe.',
+        'adaptability':'Associée à la flexibilité et à certains aspects de l’ouverture, sans être un domaine Big Five autonome.',
+        'structure':'Lien conceptuel avec le caractère consciencieux : planification et organisation ; ce n’est pas une échelle validée.',
+        'creativity':'Lien conceptuel avec l’ouverture à l’expérience et l’imagination ; ce n’est pas une mesure directe.',
+        'resilience':'Peut évoquer l’adaptation aux difficultés, mais ne mesure ni le neuroticisme ni la santé mentale.',
+      };
+      return notes[id]!;
+    }
+    return personalityLabBigFiveNotes[id]!;
+  }
+
   IconData _archetypeIcon(String key) {
     switch (key) {
       case 'groups': return Icons.groups_rounded;
@@ -167,6 +214,8 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final result = assessPersonalityLab80(answers);
+    final primaryCopy = _archetypeCopy(context, result.archetype);
+    final secondaryCopy = _archetypeCopy(context, result.secondaryArchetype);
     final dimensions = personalityLabDimensions;
     final sorted = dimensions.toList()..sort((a,b) =>
       result.dimensionPercentages[b.id]!.compareTo(result.dimensionPercentages[a.id]!));
@@ -192,13 +241,13 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
                 child: Icon(_archetypeIcon(result.archetype.icon), color: result.archetype.color, size: 30),
               ),
               const SizedBox(width: 13),
-              Expanded(child: Text(result.archetype.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
+              Expanded(child: Text(primaryCopy[0], style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
             ]),
             const SizedBox(height: 8),
-            Text(result.archetype.tagline, style: const TextStyle(fontSize: 15, height: 1.5)),
+            Text(primaryCopy[1], style: const TextStyle(fontSize: 15, height: 1.5)),
             const SizedBox(height: 18),
             Text(_t(context, 'Also present', 'جانب آخر بارز', 'Autre facette'), style: const TextStyle(color: Colors.white70)),
-            Text(result.secondaryArchetype.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(secondaryCopy[0], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           ]),
         ),
         const SizedBox(height: 26),
@@ -211,7 +260,7 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
         const SizedBox(height: 16),
         for (final dimension in sorted) ...[
           Row(children: [
-            Expanded(child: Text(dimension.title, style: const TextStyle(fontWeight: FontWeight.w700))),
+            Expanded(child: Text(_dimensionTitle(context, dimension.id, dimension.title), style: const TextStyle(fontWeight: FontWeight.w700))),
             Text('${result.dimensionPercentages[dimension.id]}%', style: const TextStyle(fontWeight: FontWeight.w900)),
           ]),
           const SizedBox(height: 7),
@@ -223,16 +272,31 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(_t(context, 'Strengths to build on', 'نقاط قوة يمكنك تطويرها', 'Forces à développer'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        Text(result.archetype.strengths, style: const TextStyle(height: 1.6)),
+        Text(primaryCopy[2], style: const TextStyle(height: 1.6)),
         const SizedBox(height: 20),
         Text(_t(context, 'A useful growth edge', 'جانب مفيد للتطوير', 'Un axe de progression'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
-        Text(result.archetype.growth, style: const TextStyle(height: 1.6)),
+        Text(primaryCopy[3], style: const TextStyle(height: 1.6)),
         const SizedBox(height: 20),
         Text(_t(context, 'Try this next', 'جرّب هذه الخطوات', 'À essayer ensuite'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
         const SizedBox(height: 8),
         for (final dimension in growth)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('• ${dimension.title}: ${dimension.description}', style: const TextStyle(height: 1.5))),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('• ${_dimensionTitle(context, dimension.id, dimension.title)}: ${Localizations.localeOf(context).languageCode == 'ar' ? 'جرّب ممارسة صغيرة مرتبطة بهذا الجانب خلال الأسبوع.' : Localizations.localeOf(context).languageCode == 'fr' ? 'Essaie une petite pratique liée à cette dimension cette semaine.' : dimension.description}', style: const TextStyle(height: 1.5))),
+        const SizedBox(height: 24),
+        Text(_t(context, 'Framework context', 'صلة مفاهيمية بالأطر النفسية', 'Liens conceptuels avec les cadres de personnalité'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        Text(_t(context,
+          'Some dimensions draw on broad ideas from the Big Five model. This is not a standardized Big Five test and does not produce Big Five scores.',
+          'استُلهمت بعض الأبعاد من مفاهيم عامة في نموذج السمات الخمس الكبرى، لكنها ليست اختباراً معيارياً له ولا تنتج درجات Big Five.',
+          'Certaines dimensions s’inspirent de concepts généraux du modèle des cinq grands traits, sans constituer un test étalonné ni produire de scores Big Five.'),
+          style: const TextStyle(color: Colors.white70, height: 1.5)),
+        const SizedBox(height: 12),
+        for (final dimension in sorted)
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_dimensionTitle(context, dimension.id, dimension.title), style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 3),
+            Text(_frameworkNote(context, dimension.id), style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.45)),
+          ])),
         const SizedBox(height: 18),
         Text(_t(context, 'This is a self-reflection tool, not a validated clinical assessment or a fixed label. Your answers can vary by context and change over time.',
           'هذه أداة للتأمل الذاتي وليست تقييماً سريرياً معتمداً أو تصنيفاً ثابتاً. قد تختلف إجاباتك حسب السياق وتتغير مع الوقت.',
