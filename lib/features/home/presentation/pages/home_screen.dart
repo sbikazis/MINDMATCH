@@ -5,6 +5,7 @@ import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/personality_lab_80_screen.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/emotional_intelligence_30_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
@@ -65,7 +66,9 @@ class HomeScreen extends StatelessWidget {
         subtitle: _copy(language, 'Reflect on emotions, empathy and communication.', 'تأمل في المشاعر والتعاطف والتواصل.', 'Réfléchis aux émotions et à l’empathie.'),
         icon: Icons.favorite_rounded,
         color: const Color(0xFFFF91B5),
-        onTap: () => _openQuiz(context, 'emotional', assessmentId: 'emotional'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const EmotionalIntelligence30Screen(),
+        )),
       ),
       _MajorSystem(
         title: _copy(language, 'Career Inclinations', 'الميول المهنية', 'Affinités professionnelles'),
