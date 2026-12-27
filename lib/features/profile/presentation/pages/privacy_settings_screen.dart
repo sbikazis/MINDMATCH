@@ -6,6 +6,7 @@ import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
+import 'package:mindmatch/features/quiz/data/mind_match_50_progress.dart';
 
 class PrivacySettingsScreen extends StatefulWidget {
   const PrivacySettingsScreen({super.key});
@@ -48,6 +49,7 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
       LocalAssessmentRepository.instance.clear(),
       MindMatchJourney.instance.reset(),
       MindMatchRetention.instance.clear(),
+      MindMatch50ProgressStore.instance.clear(),
     ]);
     if (!mounted) return;
     setState(() => _clearing = false);
