@@ -10,7 +10,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أطرح عادةً أسئلة لفهم وجهة نظر الشخص الآخر.', 'Je pose généralement des questions pour comprendre le point de vue d’autrui.'],
     ['أستمتع ببناء علاقات خارج دائرتي المعتادة.', 'J’aime créer des liens au-delà de mon cercle habituel.'],
     ['أشارك بفاعلية عندما تقرر المجموعة ما ينبغي فعله.', 'Je participe activement lorsque le groupe doit décider quoi faire.'],
-    ['أستطيع العمل باستقلالية مع الحفاظ على التواصل مع الفريق.', 'Je peux travailler de façon autonome tout en restant en lien avec l’équipe.'],
+    ['عندما أعمل وحدي، قد أفقد أحياناً التواصل مع ما يفعله فريقي.', 'Lorsque je travaille seul, il m’arrive de perdre le contact avec les activités de mon équipe.'],
     ['أخصص وقتاً للحفاظ على العلاقات المهمة بالنسبة إليّ.', 'Je prends le temps d’entretenir les relations qui comptent pour moi.'],
   ],
   'curiosity': [
@@ -22,7 +22,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أستعد لتعديل رأيي عندما أكتشف معلومات جديدة.', 'Je suis prêt à revoir mon opinion lorsque je découvre de nouvelles informations.'],
     ['أستمتع بطرح أسئلة لا تملك إجابة فورية.', 'J’aime poser des questions qui n’ont pas de réponse immédiate.'],
     ['أربط أفكاراً من مجالات تبدو غير مترابطة.', 'Je relie des idées issues de domaines qui semblent sans rapport.'],
-    ['أستكشف موضوعاً حتى إن لم تكن له فائدة عملية واضحة.', 'J’explore un sujet même s’il n’a pas d’utilité pratique évidente.'],
+    ['نادراً ما أستكشف موضوعاً ما لم تكن له فائدة عملية فورية.', 'J’explore rarement un sujet s’il n’a pas d’utilité pratique immédiate.'],
     ['ألاحظ تفاصيل تدفعني إلى البحث والاستقصاء.', 'Je remarque des détails qui me donnent envie d’approfondir.'],
   ],
   'analysis': [
@@ -34,7 +34,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أختبر نجاح الحل بدلاً من الاعتماد على الحدس وحده.', 'Je vérifie si une solution fonctionne au lieu de me fier uniquement à mon intuition.'],
     ['أميز بين ما أعرفه وما أظنه.', 'Je distingue ce que je sais de ce que je suppose.'],
     ['أفكر في العواقب بعيدة المدى قبل اتخاذ القرار.', 'Je réfléchis aux conséquences à long terme avant de décider.'],
-    ['أستطيع تغيير استنتاجي عندما تشير الأدلة إلى غيره.', 'Je peux changer de conclusion lorsque les preuves indiquent autre chose.'],
+    ['أتمسك غالباً باستنتاجي الأول حتى عندما تظهر أدلة جديدة.', 'J’ai tendance à garder ma première conclusion même lorsque de nouvelles preuves apparaissent.'],
     ['أحاول تحديد المشكلة بدقة قبل حلها.', 'J’essaie de définir précisément le problème avant de le résoudre.'],
   ],
   'empathy': [
@@ -46,7 +46,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أسأل الشخص عن نوع الدعم الذي يريده بدلاً من الافتراض.', 'Je demande à la personne quel soutien elle souhaite au lieu de le supposer.'],
     ['أدرك أن الناس قد يستجيبون بطرق مختلفة للموقف نفسه.', 'Je comprends que des personnes puissent réagir différemment à une même situation.'],
     ['أستطيع الاعتراف بمشاعر الآخر دون الموافقة على كل استنتاجاته.', 'Je peux reconnaître les émotions d’autrui sans approuver toutes ses conclusions.'],
-    ['أحاول إتاحة المجال لمن لا يجدون فرصة للتعبير.', 'J’essaie de donner leur place aux personnes qui sont peu entendues.'],
+    ['نادراً ما أفسح المجال للأشخاص الذين لا يجدون فرصة للتعبير.', 'Je laisse rarement de la place aux personnes qui ont peu l’occasion de s’exprimer.'],
     ['أتأمل في أثر أفعالي على الأشخاص من حولي.', 'Je réfléchis à l’effet de mes actions sur les personnes autour de moi.'],
   ],
   'adaptability': [
@@ -58,7 +58,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أتعامل مع المواقف غير المألوفة كفرص للتعلم.', 'Je considère les situations inhabituelles comme des occasions d’apprendre.'],
     ['أستطيع تعديل الخطة دون اعتبار الجهد السابق ضائعاً.', 'Je peux modifier un plan sans considérer les efforts précédents comme perdus.'],
     ['أجد أكثر من طريق ممكن للوصول إلى هدف مهم.', 'Je trouve plusieurs chemins possibles pour atteindre un objectif important.'],
-    ['أستطيع التعاون مع أشخاص تختلف أساليب عملهم عن أسلوبي.', 'Je peux collaborer avec des personnes dont la méthode de travail diffère de la mienne.'],
+    ['أجد صعوبة في التعاون مع أشخاص تختلف أساليب عملهم عن أسلوبي.', 'J’ai du mal à collaborer avec des personnes dont la méthode de travail diffère de la mienne.'],
     ['أحافظ على المرونة مع إبقاء هدفي الأساسي واضحاً.', 'Je reste flexible tout en gardant mon objectif essentiel à l’esprit.'],
   ],
   'structure': [
@@ -70,7 +70,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أبني روتيناً يجعل العادات المهمة أسهل.', 'Je crée des routines qui facilitent les habitudes importantes.'],
     ['أراجع تقدمي وأعدل خطواتي التالية.', 'Je fais le point sur mes progrès et j’ajuste les étapes suivantes.'],
     ['أحتفظ بملاحظات مفيدة للعودة إلى أفكاري لاحقاً.', 'Je conserve des notes utiles pour retrouver mes idées plus tard.'],
-    ['أقدر الوقت والجهد اللذين يتطلبهما المشروع.', 'J’estime le temps et les efforts nécessaires à un projet.'],
+    ['أقلل غالباً من تقدير الوقت والجهد اللذين يتطلبهما المشروع.', 'J’ai souvent tendance à sous-estimer le temps et les efforts nécessaires à un projet.'],
     ['أضع خططاً واقعية بدلاً من خطط طموحة أكثر من اللازم.', 'Je fais des plans réalistes plutôt que trop ambitieux.'],
   ],
   'creativity': [
@@ -82,7 +82,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أواصل توليد الأفكار عندما لا تنجح فكرتي الأولى.', 'Je continue à produire des idées lorsque la première ne convient pas.'],
     ['أستمتع بتجربة أساليب أو طرق مختلفة.', 'J’aime expérimenter différents styles ou approches.'],
     ['أجد الإلهام في أماكن غير متوقعة.', 'Je trouve de l’inspiration dans des endroits inattendus.'],
-    ['أرتاح لمشاركة فكرة أولية ما زالت تحتاج إلى تحسين.', 'Je suis à l’aise pour partager une idée encore perfectible.'],
+    ['أتردد في مشاركة فكرة قبل أن أشعر بأنها مكتملة تماماً.', 'J’hésite à partager une idée tant qu’elle ne me semble pas entièrement aboutie.'],
     ['أبحث عن حلول أصلية تظل مفيدة وواقعية.', 'Je cherche des solutions originales qui restent utiles et réalistes.'],
   ],
   'resilience': [
@@ -94,7 +94,7 @@ const personalityLabPromptTranslations = <String, List<List<String>>>{
     ['أميز بين عثرة مؤقتة وبين حكمي العام على قدراتي.', 'Je distingue un revers temporaire de mon jugement global sur mes capacités.'],
     ['أراجع ما يمكنني تغييره بعد تجربة صعبة.', 'Je réfléchis à ce que je pourrais changer après une expérience difficile.'],
     ['أستطيع أخذ استراحة مناسبة ثم العودة إلى مهمة تتطلب جهداً.', 'Je peux prendre une pause raisonnable puis reprendre une tâche exigeante.'],
-    ['أركز على الأفعال التي أستطيع التأثير فيها بدلاً مما لا أتحكم به.', 'Je me concentre sur ce que je peux influencer plutôt que sur ce qui m’échappe.'],
+    ['أميل إلى التركيز على الظروف التي لا أستطيع التأثير فيها.', 'J’ai tendance à me concentrer sur les circonstances que je ne peux pas influencer.'],
     ['ألاحظ التقدم حتى عندما لا تكون النتيجة النهائية قد تحققت بعد.', 'Je reconnais les progrès même si le résultat final n’est pas encore atteint.'],
   ],
 };
