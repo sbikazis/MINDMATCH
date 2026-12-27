@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_80.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_80_localizations.dart';
 
 void main() {
   group('Personality Lab 80', () {
@@ -12,6 +13,20 @@ void main() {
       }
       expect(personalityArchetypes, hasLength(20));
       expect(personalityArchetypes.map((p) => p.id).toSet(), hasLength(20));
+    });
+
+    test('has complete Arabic and French copy for every question and archetype', () {
+      for (final dimension in personalityLabDimensions) {
+        expect(personalityLabPromptTranslations[dimension.id], hasLength(10));
+        expect(personalityLabDimensionTranslations[dimension.id], hasLength(2));
+      }
+      for (final profile in personalityArchetypes) {
+        expect(personalityLabArchetypeTranslations[profile.id], hasLength(8));
+      }
+      expect(personalityLabArchetypeTranslations.keys.toSet(),
+          containsAll(personalityArchetypes.map((profile) => profile.id)));
+      expect(personalityLabBigFiveNotes.keys.toSet(),
+          containsAll(personalityLabDimensions.map((dimension) => dimension.id)));
     });
 
     test('returns eight percentage dimensions and a named profile', () {
