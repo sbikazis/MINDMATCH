@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'mind_match_50_catalog.dart';
+import '../domain/models/mind_match_50_catalog.dart';
 
 class MindMatch50Challenge {
   const MindMatch50Challenge({required this.answers, required this.questionIds});
