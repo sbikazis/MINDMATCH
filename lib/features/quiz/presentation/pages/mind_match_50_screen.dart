@@ -372,8 +372,11 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
         style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900)),
       const SizedBox(height: 10),
       ...MindMatchDimension.values.map((d) {
-        final score = report?.dimensions.where((x) => x.dimension == d).firstOrNull?.percent
-          ?? (((totals[d.name] ?? 0) / 150) * 100).round();
+        final dimensionScores = report?.dimensions ?? const <MindMatchDimensionScore>[];
+        final matchingScores = dimensionScores.where((item) => item.dimension == d);
+        final score = matchingScores.isNotEmpty
+          ? matchingScores.first.percent
+          : (((totals[d.name] ?? 0) / 150) * 100).round();
         return Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(14), border: Border.all(color: mindBorder)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
