@@ -4,6 +4,7 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/personality_lab_80_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
@@ -55,7 +56,9 @@ class HomeScreen extends StatelessWidget {
         subtitle: _copy(language, 'Explore your patterns, preferences and strengths.', 'اكتشف أنماطك وتفضيلاتك ونقاط قوتك.', 'Explore tes tendances et préférences.'),
         icon: Icons.fingerprint_rounded,
         color: const Color(0xFF85D8CE),
-        onTap: () => _openQuiz(context, 'personality', assessmentId: 'personality'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const PersonalityLab80Screen(),
+        )),
       ),
       _MajorSystem(
         title: _copy(language, 'Emotional Intelligence', 'الذكاء العاطفي', 'Intelligence émotionnelle'),
