@@ -182,7 +182,6 @@ const personalityArchetypes = <PersonalityArchetype>[
   PersonalityArchetype(id:'visionary',name:'The Visionary',tagline:'Imagines what could be and why it matters.',strengths:'Possibility thinking, creative direction and curiosity.',growth:'Translate a broad vision into one concrete experiment.',color:Color(0xFFB49BE8),icon:'visibility',firstDimension:'creativity',secondDimension:'adaptability'),
   PersonalityArchetype(id:'thoughtful_leader',name:'The Thoughtful Leader',tagline:'Balances direction with the people doing the work.',strengths:'Planning, perspective-taking and shared decision-making.',growth:'Delegate clearly and invite disagreement before decisions are final.',color:Color(0xFFE0A77E),icon:'workspace_premium',firstDimension:'structure',secondDimension:'empathy'),
   PersonalityArchetype(id:'systems_thinker',name:'The Systems Thinker',tagline:'Sees how details connect to a larger whole.',strengths:'Pattern recognition, organization and long-term thinking.',growth:'Stay curious about exceptions that do not fit the current model.',color:Color(0xFF8FADD8),icon:'hub',firstDimension:'analysis',secondDimension:'structure'),
-  PersonalityArchetype(id:'curious_communicator',name:'The Curious Communicator',tagline:'Learns through dialogue and shared discovery.',strengths:'Questioning, communication and openness to other views.',growth:'Protect time to reflect before accepting the loudest perspective.',color:Color(0xFFDE9FB7),icon:'forum',firstDimension:'connection',secondDimension:'curiosity'),
 ];
 
 class PersonalityLab80Outcome {
