@@ -10,7 +10,7 @@ void main() {
       expect(story.sceneAsset(21), contains('scene_'));
       for (var index = 0; index < story.decisionCount; index++) {
         final scene = story.sceneAt(index, language: 'en');
-        expect(scene.choices, hasLength(3), reason: '\${story.id} scene \${index}');
+        expect(scene.choices, hasLength(3), reason: '${story.id} scene ${index}');
         expect(scene.imageAsset, contains('scene_'));
         expect(scene.narrative, isNotEmpty);
       }
