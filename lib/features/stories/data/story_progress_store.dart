@@ -28,7 +28,7 @@ class StoryProgressStore {
     final directory = directoryProviderOverride != null
         ? await directoryProviderOverride!()
         : await getApplicationDocumentsDirectory();
-    return File('\${directory.path}/mindmatch-story-progress.json');
+    return File('${directory.path}/mindmatch-story-progress.json');
   }
 
   Future<void> load() async {
@@ -85,7 +85,7 @@ class StoryProgressStore {
     _writeQueue = _writeQueue.then((_) async {
       try {
         final file = await _file();
-        final temporary = File('\${file.path}.tmp');
+        final temporary = File('${file.path}.tmp');
         await temporary.writeAsString(encodeStoryProgress(_progress), flush: true);
         if (await file.exists()) await file.delete();
         await temporary.rename(file.path);
