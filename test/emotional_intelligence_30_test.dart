@@ -27,10 +27,10 @@ void main() {
         if (emotionalIntelligence30Questions[i].reverseScored) reversed[i] = 3;
       }
       final adjusted = assessEmotionalIntelligence30(reversed);
-      expect(adjusted.dimensionPercentages['awareness'], lessThan(allOften.dimensionPercentages['awareness']));
-      expect(adjusted.dimensionPercentages['regulation'], lessThan(allOften.dimensionPercentages['regulation']));
-      expect(adjusted.dimensionPercentages['empathy'], lessThan(allOften.dimensionPercentages['empathy']));
-      expect(adjusted.dimensionPercentages['communication'], lessThan(allOften.dimensionPercentages['communication']));
+      expect(adjusted.dimensionPercentages['awareness'], lessThan(allOften.dimensionPercentages['awareness']!));
+      expect(adjusted.dimensionPercentages['regulation'], lessThan(allOften.dimensionPercentages['regulation']!));
+      expect(adjusted.dimensionPercentages['empathy'], lessThan(allOften.dimensionPercentages['empathy']!));
+      expect(adjusted.dimensionPercentages['communication'], lessThan(allOften.dimensionPercentages['communication']!));
     });
 
     test('rejects incomplete and out-of-range responses', () {
