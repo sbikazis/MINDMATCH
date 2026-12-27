@@ -1,0 +1,36 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_lab_80.dart';
+
+void main() {
+  group('Personality Lab 80', () {
+    test('contains exactly 80 unique questions across eight balanced dimensions', () {
+      expect(personalityLab80Questions, hasLength(80));
+      expect(personalityLab80Questions.map((q) => q.id).toSet(), hasLength(80));
+      expect(personalityLabDimensions, hasLength(8));
+      for (final dimension in personalityLabDimensions) {
+        expect(personalityLab80Questions.where((q) => q.dimension == dimension.id), hasLength(10));
+      }
+      expect(personalityArchetypes, hasLength(20));
+      expect(personalityArchetypes.map((p) => p.id).toSet(), hasLength(20));
+    });
+
+    test('returns eight percentage dimensions and a named profile', () {
+      final result = assessPersonalityLab80(List.filled(80, 2));
+      expect(result.dimensionPercentages.keys, hasLength(8));
+      expect(result.dimensionPercentages.values, everyElement(67));
+      expect(result.archetype.name, isNotEmpty);
+      expect(result.secondaryArchetype.id, isNot(result.archetype.id));
+    });
+
+    test('reverse-scored items are included in the dimension calculation', () {
+      final balanced = List<int>.filled(80, 1);
+      final result = assessPersonalityLab80(balanced);
+      expect(result.dimensionPercentages.values, everyElement(33));
+    });
+
+    test('rejects incomplete and out-of-range answer sets', () {
+      expect(() => assessPersonalityLab80(List.filled(79, 1)), throwsArgumentError);
+      expect(() => assessPersonalityLab80([...List<int>.filled(79, 1), 4]), throwsArgumentError);
+    });
+  });
+}
