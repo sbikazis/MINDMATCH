@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 
 class MindMatchOnboardingScreen extends StatefulWidget {
@@ -123,7 +124,28 @@ class _MindMatchOnboardingScreenState extends State<MindMatchOnboardingScreen> {
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: mindMuted, fontSize: 13, height: 1.6),
                   ),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 22),
+                  Text(
+                    _copy('APP LANGUAGE', 'لغة التطبيق', 'LANGUE DE L’APPLICATION'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.1),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: 'ar', label: Text('العربية')),
+                        ButtonSegment(value: 'en', label: Text('English')),
+                        ButtonSegment(value: 'fr', label: Text('Français')),
+                      ],
+                      selected: { _language },
+                      onSelectionChanged: (values) {
+                        if (values.isNotEmpty) setMindLocale(Locale(values.first));
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
                   Center(
                     child: Stack(
                       alignment: Alignment.bottomRight,
