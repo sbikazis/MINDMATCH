@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/discover/presentation/pages/discover_screen.dart';
-import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 import 'package:mindmatch/features/profile/presentation/pages/profile_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -20,13 +19,13 @@ class _MindMatchShellState extends State<MindMatchShell> {
   late final List<Widget> _pages = const [
     HomeScreen(),
     DiscoverScreen(),
-    HistoryScreen(),
     ProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final rtl = strings.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: mindBackground,
@@ -38,11 +37,11 @@ class _MindMatchShellState extends State<MindMatchShell> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
             child: NavigationBar(
-              height: 68,
+              height: 70,
               selectedIndex: _index,
               onDestinationSelected: (index) => setState(() => _index = index),
               backgroundColor: mindSurface,
-              indicatorColor: mindPurple.withOpacity(.18),
+              indicatorColor: mindPurple.withOpacity(.2),
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               destinations: [
                 NavigationDestination(
@@ -56,14 +55,9 @@ class _MindMatchShellState extends State<MindMatchShell> {
                   label: strings.t('navDiscover'),
                 ),
                 NavigationDestination(
-                  icon: const Icon(Icons.history_rounded),
-                  selectedIcon: const Icon(Icons.auto_awesome_motion_rounded),
-                  label: strings.t('navActivity'),
-                ),
-                NavigationDestination(
                   icon: const Icon(Icons.person_outline_rounded),
                   selectedIcon: const Icon(Icons.person_rounded),
-                  label: strings.t('navProfile'),
+                  label: rtl ? 'ملفي' : strings.languageCode == 'fr' ? 'Profil' : 'Profile',
                 ),
               ],
             ),
