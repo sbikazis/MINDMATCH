@@ -21,7 +21,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
   List<int>? _other;
   int _index = 0;
   int _selected = -1;
-  String _mode = 'solo';
+  String _sessionMode = 'solo';
   String _stage = 'choose';
   String? _invite;
   String? _error;
@@ -68,7 +68,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       setState(() {
         _answers = [...saved.answers];
         _other = saved.otherAnswers;
-        _mode = saved.mode;
+        _sessionMode = saved.mode;
         _index = _answers.length;
         _stage = 'question';
       });
@@ -79,7 +79,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
 
   void _start({String mode = 'solo', List<int>? other}) {
     setState(() {
-      _mode = mode; _other = other; _answers = []; _index = 0;
+      _sessionMode = mode; _other = other; _answers = []; _index = 0;
       _selected = -1; _error = null; _stage = 'question';
     });
   }
@@ -110,7 +110,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       _selected = value;
       if (_answers.length == _index) { _answers.add(value); } else { _answers[_index] = value; }
     });
-    await MindMatch50ProgressStore.instance.save(_answers, mode: _mode, otherAnswers: _other);
+    await MindMatch50ProgressStore.instance.save(_answers, mode: _sessionMode, otherAnswers: _other);
   }
 
   Future<void> _next() async {
@@ -122,7 +122,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
     setState(() => _busy = true);
     try {
       await MindMatch50ProgressStore.instance.clear();
-      if (_mode == 'create') {
+      if (_sessionMode == 'create') {
         _invite = MindMatch50ChallengeCodec.encode(_answers);
         await _saveResult();
         setState(() => _stage = 'invite');
@@ -163,7 +163,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       questionIds: mindMatch50Questions.map((q) => q.id).toList(),
       answers: _answers,
       reportData: {
-        'mode': _mode, 'dimensionTotals': _totals(),
+        'mode': _sessionMode, 'dimensionTotals': _totals(),
         if (_other != null) 'otherAnswers': _other,
         if (report != null) 'matchPercent': report.matchPercent,
         if (report != null) 'sameChoiceCount': report.sameChoiceCount,
@@ -261,7 +261,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)))),
     const SizedBox(height: 14),
     SizedBox(height: 52, child: FilledButton(
-      onPressed: _mode == 'create' && _answers.length == 50 ? _compareCode : _join,
+      onPressed: _sessionMode == 'create' && _answers.length == 50 ? _compareCode : _join,
       child: Text(_mode == 'create' && _answers.length == 50
         ? t('Compare friend’s response','قارن إجابة صديقك','Comparer la réponse de ton ami')
         : t('Continue','متابعة','Continuer')))),
