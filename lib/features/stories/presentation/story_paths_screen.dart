@@ -70,7 +70,9 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
     if (next.sceneIndex == story.decisionCount) {
       final report = story.report(next, language: _language);
       final completed = next.discoverEnding(report.endingId);
-      final activity = progress.discoveredEndingIds.isEmpty
+      final priorStoryEnding = MindMatchJourney.instance.snapshot.value.completedEventIds
+          .any((id) => id.startsWith('story:' + story.id + ':'));
+      final activity = progress.discoveredEndingIds.isEmpty && !priorStoryEnding
           ? MindJourneyActivity.story
           : MindJourneyActivity.alternateStoryEnding;
       await StoryProgressStore.instance.save(story.id, completed);
