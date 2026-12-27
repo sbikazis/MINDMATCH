@@ -1,7 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/stories/domain/story_path_engine.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('every story cover and its opening and ending artwork are bundled', () async {
+    for (final story in storyPaths) {
+      await rootBundle.load(story.coverAsset);
+      await rootBundle.load(story.sceneAsset(1));
+      await rootBundle.load(story.sceneAsset(21));
+    }
+  });
+
   test('the story library contains fifteen complete twenty-decision paths', () {
     expect(storyPaths, hasLength(15));
     for (final story in storyPaths) {
