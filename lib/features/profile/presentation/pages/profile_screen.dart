@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
+import 'package:mindmatch/features/profile/presentation/pages/privacy_settings_screen.dart';
 import 'package:mindmatch/core/assessment/assessment_record.dart';
 import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
@@ -312,7 +313,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: const Icon(Icons.shield_outlined, color: mindLilac),
                   title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                   subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-                  trailing: const Icon(Icons.lock_outline_rounded, color: mindMuted, size: 18),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 16),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const PrivacySettingsScreen(),
+                  )),
                 ),
                 const Divider(height: 1, color: Color(0xFF352B4A)),
                 ListTile(
