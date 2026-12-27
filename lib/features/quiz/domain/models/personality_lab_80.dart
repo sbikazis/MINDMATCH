@@ -150,7 +150,7 @@ const _prompts = <String, List<String>>{
   ],
 };
 
-const personalityLab80Questions = <PersonalityLabQuestion>[
+final personalityLab80Questions = <PersonalityLabQuestion>[
   for (final dimension in personalityLabDimensions)
     for (var index = 0; index < _prompts[dimension.id]!.length; index++)
       PersonalityLabQuestion(
