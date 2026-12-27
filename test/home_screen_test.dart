@@ -4,10 +4,8 @@ import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 
 void main() {
   testWidgets('home presents only the six major experiences', (tester) async {
-    await tester.view.setPhysicalSize(const Size(900, 1400));
-    await tester.view.setDevicePixelRatio(1);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.binding.setSurfaceSize(const Size(900, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const MaterialApp(
       locale: Locale('en'),
