@@ -380,11 +380,11 @@ class _DiscoverProgressPanelState extends State<_DiscoverProgressPanel> {
                       const SizedBox(height: 15),
                       Row(
                         children: [
-                          _stat(language, entries.length.toString(), _copy(language, 'Quizzes', 'اختبارات', 'Quiz')),
+                          _stat(entries.length.toString(), _copy(language, 'Quizzes', 'اختبارات', 'Quiz')),
                           const SizedBox(width: 9),
-                          _stat(language, retention.currentStreak.toString(), _copy(language, 'Day streak', 'أيام متتالية', 'Jours de suite')),
+                          _stat(retention.currentStreak.toString(), _copy(language, 'Day streak', 'أيام متتالية', 'Jours de suite')),
                           const SizedBox(width: 9),
-                          _stat(language, journey.totalXp.toString(), 'XP'),
+                          _stat(journey.totalXp.toString(), 'XP'),
                         ],
                       ),
                       const SizedBox(height: 15),
@@ -397,7 +397,7 @@ class _DiscoverProgressPanelState extends State<_DiscoverProgressPanel> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: LinearProgressIndicator(
-                          value: (weekly / 3).clamp(0.0, 1.0),
+                          value: (weekly / 3).clamp(0.0, 1.0).toDouble(),
                           minHeight: 5,
                           backgroundColor: mindSurfaceRaised,
                           valueColor: const AlwaysStoppedAnimation<Color>(mindPurple),
@@ -437,7 +437,7 @@ class _DiscoverProgressPanelState extends State<_DiscoverProgressPanel> {
     );
   }
 
-  Widget _stat(String language, String value, String label) => Expanded(
+  Widget _stat(String value, String label) => Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 7),
       decoration: BoxDecoration(color: mindSurface.withOpacity(.8), borderRadius: BorderRadius.circular(13)),

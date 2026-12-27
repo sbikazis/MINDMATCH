@@ -136,7 +136,7 @@ class _MindMysteryScreenState extends State<MindMysteryScreen> {
                 final color = revealed && correct
                     ? mindSuccess
                     : chosen
-                        ? mindRose
+                        ? mindDanger
                         : mindBorder;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -144,7 +144,7 @@ class _MindMysteryScreenState extends State<MindMysteryScreen> {
                     color: revealed && correct
                         ? mindSuccess.withOpacity(.09)
                         : chosen
-                            ? mindRose.withOpacity(.09)
+                            ? mindDanger.withOpacity(.09)
                             : mindSurface,
                     borderRadius: BorderRadius.circular(17),
                     child: InkWell(
@@ -168,7 +168,7 @@ class _MindMysteryScreenState extends State<MindMysteryScreen> {
                               ),
                               child: revealed && correct
                                   ? const Icon(Icons.check_rounded, color: mindSuccess, size: 17)
-                                  : Text(String.fromCharCode(65 + index), style: TextStyle(color: chosen ? mindRose : mindLilac, fontWeight: FontWeight.w900, fontSize: 11)),
+                                  : Text(String.fromCharCode(65 + index), style: TextStyle(color: chosen ? mindDanger : mindLilac, fontWeight: FontWeight.w900, fontSize: 11)),
                             ),
                             const SizedBox(width: 12),
                             Expanded(child: Text(_puzzle.options[index].forLanguage(language), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.4))),
