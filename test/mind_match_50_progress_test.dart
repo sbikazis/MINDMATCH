@@ -10,6 +10,18 @@ void main() {
     expect(restored?.updatedAt, now);
   });
 
+  test('friend challenge progress preserves the incoming answer set and mode', () {
+    final value = MindMatch50Progress(
+      answers: [1, 2],
+      updatedAt: DateTime.utc(2026, 12, 27),
+      mode: 'join',
+      otherAnswers: List<int>.filled(50, 3),
+    );
+    final restored = MindMatch50Progress.fromJson(value.toJson());
+    expect(restored?.mode, 'join');
+    expect(restored?.otherAnswers, List<int>.filled(50, 3));
+  });
+
   test('progress rejects invalid versions, answer values and oversized drafts', () {
     expect(MindMatch50Progress.fromJson({'version': 2, 'answers': [], 'updatedAt': '2026-12-27'}), isNull);
     expect(MindMatch50Progress.fromJson({'version': 1, 'answers': [4], 'updatedAt': '2026-12-27'}), isNull);
