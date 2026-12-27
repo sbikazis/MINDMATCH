@@ -11,14 +11,16 @@ void main() {
     ));
 
     final enter = find.text('ENTER MINDMATCH');
+    final buttonFinder = find.ancestor(
+      of: enter,
+      matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+    );
     expect(enter, findsOneWidget);
-    var button = tester.widget<FilledButton>(find.ancestor(of: enter, matching: find.byType(FilledButton)));
-    expect(button.onPressed, isNull);
+    expect(tester.widget<ButtonStyleButton>(buttonFinder).onPressed, isNull);
 
     await tester.enterText(find.byType(TextField), 'Mira');
     await tester.pump();
-    button = tester.widget<FilledButton>(find.ancestor(of: enter, matching: find.byType(FilledButton)));
-    expect(button.onPressed, isNotNull);
+    expect(tester.widget<ButtonStyleButton>(buttonFinder).onPressed, isNotNull);
     expect(completed, isFalse);
   });
 }
