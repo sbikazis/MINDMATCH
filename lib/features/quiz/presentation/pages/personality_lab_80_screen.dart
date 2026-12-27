@@ -138,6 +138,32 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
     return language == 'ar' ? ar : language == 'fr' ? fr : en;
   }
 
+  IconData _archetypeIcon(String key) {
+    switch (key) {
+      case 'groups': return Icons.groups_rounded;
+      case 'auto_stories': return Icons.auto_stories_rounded;
+      case 'explore': return Icons.explore_rounded;
+      case 'search': return Icons.search_rounded;
+      case 'strategy': return Icons.account_tree_rounded;
+      case 'handshake': return Icons.handshake_rounded;
+      case 'support': return Icons.support_agent_rounded;
+      case 'lightbulb': return Icons.lightbulb_rounded;
+      case 'palette': return Icons.palette_rounded;
+      case 'build': return Icons.build_rounded;
+      case 'checklist': return Icons.checklist_rounded;
+      case 'calendar': return Icons.calendar_month_rounded;
+      case 'puzzle': return Icons.extension_rounded;
+      case 'visibility': return Icons.visibility_rounded;
+      case 'landscape': return Icons.landscape_rounded;
+      case 'rocket': return Icons.rocket_launch_rounded;
+      case 'waves': return Icons.waves_rounded;
+      case 'workspace_premium': return Icons.workspace_premium_rounded;
+      case 'hub': return Icons.hub_rounded;
+      case 'forum': return Icons.forum_rounded;
+      default: return Icons.psychology_alt_rounded;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final result = assessPersonalityLab80(answers);
@@ -159,7 +185,15 @@ class PersonalityLab80ReportScreen extends StatelessWidget {
             Text(_t(context, 'YOUR CURRENT PATTERN', 'نمطك الحالي', 'TON PROFIL ACTUEL'),
               style: const TextStyle(fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900, color: Colors.white70)),
             const SizedBox(height: 10),
-            Text(result.archetype.name, style: const TextStyle(fontSize: 29, fontWeight: FontWeight.w900)),
+            Row(children: [
+              Container(
+                width: 54, height: 54,
+                decoration: BoxDecoration(color: result.archetype.color.withOpacity(.22), borderRadius: BorderRadius.circular(17)),
+                child: Icon(_archetypeIcon(result.archetype.icon), color: result.archetype.color, size: 30),
+              ),
+              const SizedBox(width: 13),
+              Expanded(child: Text(result.archetype.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
+            ]),
             const SizedBox(height: 8),
             Text(result.archetype.tagline, style: const TextStyle(fontSize: 15, height: 1.5)),
             const SizedBox(height: 18),
