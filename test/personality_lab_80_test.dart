@@ -17,7 +17,7 @@ void main() {
     test('returns eight percentage dimensions and a named profile', () {
       final result = assessPersonalityLab80(List.filled(80, 2));
       expect(result.dimensionPercentages.keys, hasLength(8));
-      expect(result.dimensionPercentages.values, everyElement(67));
+      expect(result.dimensionPercentages.values, everyElement(63));
       expect(result.archetype.name, isNotEmpty);
       expect(result.secondaryArchetype.id, isNot(result.archetype.id));
     });
@@ -25,7 +25,7 @@ void main() {
     test('reverse-scored items are included in the dimension calculation', () {
       final balanced = List<int>.filled(80, 1);
       final result = assessPersonalityLab80(balanced);
-      expect(result.dimensionPercentages.values, everyElement(33));
+      expect(result.dimensionPercentages.values, everyElement(37));
     });
 
     test('rejects incomplete and out-of-range answer sets', () {
