@@ -36,7 +36,7 @@ class _MindMatchOnboardingScreenState extends State<MindMatchOnboardingScreen> {
       if (picked == null || !mounted) return;
       final directory = await getApplicationDocumentsDirectory();
       final extension = picked.path.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-      final destination = File('\${directory.path}/mindmatch-avatar.\$extension');
+      final destination = File('${directory.path}/mindmatch-avatar.$extension');
       await File(picked.path).copy(destination.path);
       if (mounted) setState(() => _avatarPath = destination.path);
     } catch (_) {
