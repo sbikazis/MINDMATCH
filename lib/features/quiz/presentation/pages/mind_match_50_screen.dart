@@ -67,6 +67,8 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
     if (resume == true) {
       setState(() {
         _answers = [...saved.answers];
+        _other = saved.otherAnswers;
+        _mode = saved.mode;
         _index = _answers.length;
         _stage = 'question';
       });
@@ -108,7 +110,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       _selected = value;
       if (_answers.length == _index) { _answers.add(value); } else { _answers[_index] = value; }
     });
-    await MindMatch50ProgressStore.instance.save(_answers);
+    await MindMatch50ProgressStore.instance.save(_answers, mode: _mode, otherAnswers: _other);
   }
 
   Future<void> _next() async {
