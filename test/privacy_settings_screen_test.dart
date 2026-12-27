@@ -1,0 +1,18 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mindmatch/features/profile/presentation/pages/privacy_settings_screen.dart';
+
+void main() {
+  testWidgets('privacy screen explains local storage and offers data deletion', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const MaterialApp(home: PrivacySettingsScreen()));
+    await tester.pump();
+
+    expect(find.text('Privacy & data'), findsOneWidget);
+    expect(find.text('Your profile stays on this device'), findsOneWidget);
+    expect(find.text('Delete all local data'), findsOneWidget);
+    expect(find.text('Live rooms'), findsOneWidget);
+  });
+}
