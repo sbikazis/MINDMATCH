@@ -285,7 +285,7 @@ const _careEcho = StoryCopy(
 
 const storySeeds = <StorySeed>[
   StorySeed(
-    id: 'last_train',
+    id: 'last-train',
     title: StoryCopy('The Last Train', 'القطار الأخير', 'Le dernier train'),
     premise: StoryCopy('A train with no destination appears at a coastal station. Its passengers seem to know a part of your past.', 'يظهر قطار بلا وجهة في محطة ساحلية، ويبدو أن ركابه يعرفون جزءاً من ماضيك.', 'Un train sans destination apparaît dans une gare côtière. Ses passagers semblent connaître une partie de ton passé.'),
     world: StoryCopy('a quiet coastal station after midnight', 'محطة ساحلية هادئة بعد منتصف الليل', 'une gare côtière silencieuse après minuit'),
