@@ -28,7 +28,7 @@ class _EmotionalIntelligence30ScreenState extends State<EmotionalIntelligence30S
     final result = assessEmotionalIntelligence30(_answers);
     final completedAt = DateTime.now();
     await LocalAssessmentRepository.instance.save(AssessmentRecord(
-      id: 'emotional30:\${completedAt.microsecondsSinceEpoch}',
+      id: 'emotional30:${completedAt.microsecondsSinceEpoch}',
       assessmentId: 'emotional30',
       completedAt: completedAt,
       questionIds: emotionalIntelligence30Questions.map((q) => q.id).toList(growable: false),
@@ -65,7 +65,7 @@ class _EmotionalIntelligence30ScreenState extends State<EmotionalIntelligence30S
           Row(children: [
             Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 8, color: mindPurple, backgroundColor: mindSurfaceRaised))),
             const SizedBox(width: 12),
-            Text('\${_index + 1}/30', style: const TextStyle(fontWeight: FontWeight.w800, color: mindLilac)),
+            Text('${_index + 1}/30', style: const TextStyle(fontWeight: FontWeight.w800, color: mindLilac)),
           ]),
           const SizedBox(height: 28),
           Container(
@@ -160,7 +160,7 @@ class EmotionalIntelligence30ReportScreen extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_pick(context, 'YOUR REFLECTION SNAPSHOT', 'ملخص تأملك', 'TON APERÇU'), style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
               const SizedBox(height: 12),
-              Text('\${result.overall}%', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
+              Text('${result.overall}%', style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
               Text(_pick(context, 'An average across four skill areas — not a grade or diagnosis.',
                 'متوسط لأربعة مجالات مهارية، وليس درجة نجاح أو تشخيصاً.',
