@@ -122,6 +122,7 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       await MindMatch50ProgressStore.instance.clear();
       if (_mode == 'create') {
         _invite = MindMatch50ChallengeCodec.encode(_answers);
+        await _saveResult();
         setState(() => _stage = 'invite');
       } else {
         setState(() => _stage = 'report');
@@ -257,7 +258,11 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       hintText: 'MM50-…', filled: true, fillColor: mindSurface, errorText: _error,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)))),
     const SizedBox(height: 14),
-    SizedBox(height: 52, child: FilledButton(onPressed: _join, child: Text(t('Continue','متابعة','Continuer')))),
+    SizedBox(height: 52, child: FilledButton(
+      onPressed: _mode == 'create' && _answers.length == 50 ? _compareCode : _join,
+      child: Text(_mode == 'create' && _answers.length == 50
+        ? t('Compare friend’s response','قارن إجابة صديقك','Comparer la réponse de ton ami')
+        : t('Continue','متابعة','Continuer')))),
     TextButton(onPressed: () => setState(() => _stage = 'choose'), child: Text(t('Back','رجوع','Retour'))),
   ]);
 
@@ -326,6 +331,9 @@ class _MindMatch50ScreenState extends State<MindMatch50Screen> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('Invitation copied','تم نسخ الدعوة','Invitation copiée'))));
     }, icon: const Icon(Icons.copy_rounded), label: Text(t('Copy invitation','نسخ الدعوة','Copier l’invitation'))),
     OutlinedButton.icon(onPressed: () => Share.share(_invite ?? ''), icon: const Icon(Icons.share_rounded), label: Text(t('Share code','مشاركة الرمز','Partager le code'))),
+    const SizedBox(height: 8),
+    OutlinedButton(onPressed: () => setState(() { _mode = 'create'; _stage = 'join'; _error = null; }),
+      child: Text(t('Enter your friend’s response code','أدخل رمز إجابة صديقك','Saisir le code de réponse de ton ami'))),
     const SizedBox(height: 12),
     Text(t('This code contains your answers in readable Base64URL encoding. It is not encrypted; share it only with the intended person.',
       'يحتوي الرمز على إجاباتك بترميز قابل للقراءة وليس تشفيراً. شاركه مع الشخص المقصود فقط.',
