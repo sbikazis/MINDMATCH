@@ -43,6 +43,17 @@ void main() {
       expect(result.dimensionPercentages.values, everyElement(37));
     });
 
+    test('reverse-keyed items contribute in the opposite direction', () {
+      final allAgree = assessPersonalityLab80(List<int>.filled(80, 3));
+      expect(allAgree.dimensionPercentages.values, everyElement(90));
+      final reverseDisagree = List<int>.filled(80, 3);
+      for (var dimensionIndex = 0; dimensionIndex < 8; dimensionIndex++) {
+        reverseDisagree[dimensionIndex * 10 + 8] = 0;
+      }
+      final corrected = assessPersonalityLab80(reverseDisagree);
+      expect(corrected.dimensionPercentages.values, everyElement(100));
+    });
+
     test('rejects incomplete and out-of-range answer sets', () {
       expect(() => assessPersonalityLab80(List.filled(79, 1)), throwsArgumentError);
       expect(() => assessPersonalityLab80([...List<int>.filled(79, 1), 4]), throwsArgumentError);
