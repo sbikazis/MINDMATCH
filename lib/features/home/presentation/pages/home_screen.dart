@@ -7,6 +7,7 @@ import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/personality_lab_80_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/emotional_intelligence_30_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/career_interest_30_screen.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/philosophy_30_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
@@ -85,7 +86,9 @@ class HomeScreen extends StatelessWidget {
         subtitle: _copy(language, 'Begin with reflective questions about ideas and meaning.', 'ابدأ بأسئلة تأملية حول الأفكار والمعنى.', 'Commence par des questions sur les idées et le sens.'),
         icon: Icons.auto_awesome_rounded,
         color: const Color(0xFF9BB8FF),
-        onTap: () => _openQuiz(context, 'deep'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const Philosophy30Screen(),
+        )),
       ),
     ];
 
