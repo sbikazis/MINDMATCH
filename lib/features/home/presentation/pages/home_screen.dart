@@ -5,6 +5,7 @@ import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -38,7 +39,7 @@ class HomeScreen extends StatelessWidget {
         icon: Icons.psychology_alt_rounded,
         color: const Color(0xFFB99AFF),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => const MindDuelScreen(),
+          builder: (_) => const MindMatch50Screen(),
         )),
       ),
       _MajorSystem(
