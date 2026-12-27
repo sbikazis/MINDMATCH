@@ -61,7 +61,7 @@ const _prompts = <String, List<String>>{
     'I usually ask questions to understand another person’s point of view.',
     'I enjoy building connections with people beyond my usual circle.',
     'I contribute actively when a group is deciding what to do.',
-    'I can work independently while staying connected to a team.',
+    'When working alone, I sometimes lose touch with what my team is doing.',
     'I make time to maintain relationships that matter to me.',
   ],
   'curiosity': [
@@ -73,7 +73,7 @@ const _prompts = <String, List<String>>{
     'I am willing to revise an opinion when I discover new information.',
     'I enjoy asking questions that do not have an immediate answer.',
     'I connect ideas from subjects that seem unrelated.',
-    'I explore a topic even when it has no obvious practical benefit.',
+    'I rarely explore a topic unless it has an immediate practical use.',
     'I notice details that make me want to investigate further.',
   ],
   'analysis': [
@@ -85,7 +85,7 @@ const _prompts = <String, List<String>>{
     'I test whether a solution works instead of relying only on intuition.',
     'I distinguish what I know from what I am guessing.',
     'I consider the long-term consequences of a decision.',
-    'I can change my conclusion when the evidence points elsewhere.',
+    'I tend to stick with my first conclusion even when new evidence appears.',
     'I try to define a problem precisely before solving it.',
   ],
   'empathy': [
@@ -97,7 +97,7 @@ const _prompts = <String, List<String>>{
     'I ask what kind of support someone wants rather than assuming.',
     'I recognize that people may react differently to the same situation.',
     'I can acknowledge another person’s feelings without agreeing with every conclusion.',
-    'I try to make space for people who are being overlooked.',
+    'I rarely make space for people who are being overlooked.',
     'I reflect on how my actions affect the people around me.',
   ],
   'adaptability': [
@@ -109,7 +109,7 @@ const _prompts = <String, List<String>>{
     'I treat unfamiliar situations as opportunities to learn.',
     'I can revise a plan without feeling that the original effort was wasted.',
     'I find more than one possible route toward an important goal.',
-    'I can collaborate with people whose working styles differ from mine.',
+    'I find it difficult to work with people whose working styles differ from mine.',
     'I remain flexible while keeping sight of what matters most.',
   ],
   'structure': [
@@ -121,7 +121,7 @@ const _prompts = <String, List<String>>{
     'I create routines that make important habits easier to maintain.',
     'I review my progress and adjust my next steps.',
     'I keep useful notes so I can return to an idea later.',
-    'I estimate the time and effort a project will require.',
+    'I often underestimate the time and effort a project will require.',
     'I make plans that are realistic rather than overly ambitious.',
   ],
   'creativity': [
@@ -133,7 +133,7 @@ const _prompts = <String, List<String>>{
     'I can continue generating ideas when my first idea is not useful.',
     'I enjoy experimenting with different styles or approaches.',
     'I notice inspiration in unexpected places.',
-    'I am comfortable sharing an early idea that still needs improvement.',
+    'I hesitate to share an idea until it feels fully developed.',
     'I look for original solutions that remain useful and realistic.',
   ],
   'resilience': [
@@ -145,7 +145,7 @@ const _prompts = <String, List<String>>{
     'I can separate a temporary setback from my overall sense of ability.',
     'I reflect on what I would change after a difficult experience.',
     'I can take a reasonable break and return to a demanding task.',
-    'I focus on actions I can influence rather than everything outside my control.',
+    'I tend to focus on circumstances I cannot influence.',
     'I recognize progress even when the final result is not yet achieved.',
   ],
 };
