@@ -6,6 +6,12 @@ void main() {
   test('the curated Mind Match set has exactly fifty unique four-choice questions', () {
     expect(mindMatch50Questions, hasLength(50));
     expect(mindMatch50Questions.map((q) => q.id).toSet(), hasLength(50));
+    final categoryCounts = <String, int>{};
+    for (final question in mindMatch50Questions) {
+      categoryCounts.update(question.category, (count) => count + 1, ifAbsent: () => 1);
+    }
+    expect(categoryCounts.values.toSet(), {5}, reason: 'Each of the ten dimensions must have five questions.');
+    expect(categoryCounts, hasLength(10));
     for (final question in mindMatch50Questions) {
       expect(question.prompt, isNotEmpty, reason: question.id);
       expect(question.options, hasLength(4), reason: question.id);
