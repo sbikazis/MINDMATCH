@@ -617,7 +617,8 @@ class StoryDecision {
     final sceneTitle = raw['sceneTitle'];
     final choiceId = raw['choiceId'];
     final choiceTitle = raw['choiceTitle'];
-    final signal = StorySignalId.fromId(raw['signal'] as String?);
+    final signalValue = raw['signal'];
+    final signal = StorySignalId.fromId(signalValue is String ? signalValue : null);
     if (index is! int || index < 0 || sceneTitle is! String ||
         choiceId is! String || choiceTitle is! String || signal == null) {
       return null;
@@ -732,7 +733,7 @@ class StoryPathProgress {
       final value = rawScores[signal.id];
       scores[signal] = value is int && value >= 0 ? value : 0;
     }
-    final index = rawIndex.clamp(0, storyDecisionBeats.length);
+    final index = rawIndex.clamp(0, storyDecisionBeats.length).toInt();
     return StoryPathProgress(
       sceneIndex: index,
       decisions: decisions,
