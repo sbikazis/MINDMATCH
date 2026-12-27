@@ -290,7 +290,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onChanged: (value) {
                         if (value != null) {
                           setMindLocale(Locale(value));
-                          MindMatchProfile.instance.updateLocale(value);
                         }
                       },
                     ),
