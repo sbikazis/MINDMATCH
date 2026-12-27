@@ -29,4 +29,18 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/stories/
+    - assets/images/stories/story_01/
+    - assets/images/stories/story_02/
+    - assets/images/stories/story_03/
+    - assets/images/stories/story_04/
+    - assets/images/stories/story_05/
+    - assets/images/stories/story_06/
+    - assets/images/stories/story_07/
+    - assets/images/stories/story_08/
+    - assets/images/stories/story_09/
+    - assets/images/stories/story_10/
+    - assets/images/stories/story_11/
+    - assets/images/stories/story_12/
+    - assets/images/stories/story_13/
+    - assets/images/stories/story_14/
+    - assets/images/stories/story_15/
