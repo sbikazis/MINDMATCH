@@ -9,7 +9,7 @@ void main() {
       expect(emotionalDimensions, hasLength(4));
       expect(emotionalIntelligence30Questions.where((q) => q.dimension == 'awareness'), hasLength(8));
       expect(emotionalIntelligence30Questions.where((q) => q.dimension == 'regulation'), hasLength(8));
-      expect(emotionalIntelligence30Questions.where((q) => q.dimension == 'empathy'), hasLength(8));
+      expect(emotionalIntelligence30Questions.where((q) => q.dimension == 'empathy'), hasLength(7));
       expect(emotionalIntelligence30Questions.where((q) => q.dimension == 'communication'), hasLength(7));
     });
 
