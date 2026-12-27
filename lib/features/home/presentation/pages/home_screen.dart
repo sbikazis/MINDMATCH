@@ -6,7 +6,6 @@ import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
-import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -143,13 +142,7 @@ class HomeScreen extends StatelessWidget {
                             PopupMenuButton<String>(
                               tooltip: _copy(language, 'Language', 'اللغة', 'Langue'),
                               initialValue: language,
-                              onSelected: (value) async {
-                                await MindMatchProfile.instance.updateLocale(value);
-                                if (context.mounted) {
-                                  // The app locale notifier is updated by the shared locale helper.
-                                  setMindMatchLocale(value);
-                                }
-                              },
+                              onSelected: (value) => setMindLocale(Locale(value)),
                               color: mindSurfaceRaised,
                               itemBuilder: (_) => const [
                                 PopupMenuItem(value: 'en', child: Text('English')),
@@ -219,11 +212,6 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-void setMindMatchLocale(String languageCode) {
-  // Kept in a top-level helper to avoid coupling the home screen to settings UI.
-  setMindLocale(Locale(languageCode));
 }
 
 class _MajorSystem {
