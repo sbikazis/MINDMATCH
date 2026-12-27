@@ -15,9 +15,13 @@ void main() {
 
     test('scores each dimension independently and returns an overall summary', () {
       final result = assessEmotionalIntelligence30(List<int>.filled(30, 2));
-      expect(result.dimensionPercentages.keys, hasLength(4));
-      expect(result.dimensionPercentages.values, everyElement(67));
-      expect(result.overall, 67);
+      expect(result.dimensionPercentages, {
+        'awareness': 58,
+        'regulation': 58,
+        'empathy': 57,
+        'communication': 62,
+      });
+      expect(result.overall, 59);
     });
 
     test('reverse-scored items move in the opposite direction', () {
