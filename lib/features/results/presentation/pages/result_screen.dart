@@ -13,6 +13,8 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/core/assessment/assessment_record.dart';
+import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/features/groups/data/group_challenge_store.dart';
 import 'package:mindmatch/features/groups/presentation/pages/group_challenges_screen.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
@@ -85,11 +87,25 @@ class _ResultScreenState extends State<ResultScreen>{
   void initState(){
     super.initState();
     if(widget.saveToHistory){
+      final questionIds = widget.quizQuestions
+          .map((question) => question.id)
+          .toList(growable: false);
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
-        questionIds: widget.quizQuestions.map((question)=>question.id).toList(growable:false),
+        questionIds: questionIds,
         friendAnswers: widget.incomingChallenge?.answers,
       ));
+      final completedAt = DateTime.now();
+      unawaited(LocalAssessmentRepository.instance.save(AssessmentRecord(
+        id: 'result:${completedAt.microsecondsSinceEpoch}',
+        assessmentId: widget.incomingChallenge == null
+            ? 'general'
+            : 'challenge_response',
+        completedAt: completedAt,
+        questionIds: questionIds,
+        answers: widget.answers,
+        reportData: const {'reportType': 'answer-reflection'},
+      )));
     }
   }
   String get _challengeCode=>ChallengeCodec.encode(widget.answers,questionIds:widget.quizQuestions.map((question)=>question.id).toList(growable:false));
