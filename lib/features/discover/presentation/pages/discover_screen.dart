@@ -43,6 +43,9 @@ class DiscoverScreen extends StatelessWidget {
     final isArabic = s.languageCode == 'ar';
     final screenWidth = MediaQuery.sizeOf(context).width;
     final gridColumns = screenWidth >= 720 ? 3 : screenWidth < 360 ? 1 : 2;
+    final discoverPacks = quizPacks.where((pack) =>
+      !const {'personality', 'emotional', 'ambition', 'deep', 'friendship'}.contains(pack.id),
+    ).toList(growable: false);
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -153,27 +156,7 @@ class DiscoverScreen extends StatelessWidget {
                     border: Border.all(color: const Color(0xFF725A9B)),
                   ),
                   child: Row(children: [
-                    Container(width: 42, height: 42, alignment: Alignment.center,
-                      decoration: BoxDecoration(color: mindMagenta.withOpacity(.14), borderRadius: BorderRadius.circular(13)),
-                      child: const Icon(Icons.auto_stories_rounded, color: mindMagenta)),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(isArabic ? 'مسارات القصص' : s.languageCode == 'fr' ? 'Parcours narratifs' : 'Story Paths',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900)),
-                      const SizedBox(height: 3),
-                      Text(isArabic ? 'اختر طريقك واكتشف نهايات مختلفة.' : s.languageCode == 'fr' ? 'Fais tes choix et découvre plusieurs fins.' : 'Make choices that lead to different endings.',
-                        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
-                    ])),
-                    IconButton(
-                      tooltip: isArabic ? 'ابدأ القصة' : s.languageCode == 'fr' ? 'Jouer' : 'Play story',
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => const StoryPathsScreen(),
-                      )),
-                      icon: const Icon(Icons.arrow_forward_rounded, color: mindMagenta),
-                    ),
-                  ]),
-                ),
-                Container(
+                    Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: mindSurface,
@@ -224,24 +207,6 @@ class DiscoverScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF302448), Color(0xFF191525)]),
-                    border: Border.all(color: const Color(0xFF725A9B).withOpacity(.75)),
-                  ),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.psychology_alt_rounded, color: mindLilac, size: 22),
-                    const SizedBox(width: 11),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.t('personalityLabTitle'), style: TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: isArabic ? 0 : .8)),
-                      const SizedBox(height: 5),
-                      Text(s.t('personalityLabNote'), style: const TextStyle(color: mindMuted, fontSize: 9, height: 1.45)),
-                    ])),
-                  ]),
-                ),
                 const SizedBox(height: 18),
                 Text(s.t('discoverPacks'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: isArabic ? 0 : 1, fontWeight: FontWeight.w900)),
               ])),
@@ -250,7 +215,7 @@ class DiscoverScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(screenWidth < 360 ? 16 : 22, 0, screenWidth < 360 ? 16 : 22, 110),
               sliver: SliverGrid(
                 delegate: SliverChildBuilderDelegate((context, index) {
-                  final pack = quizPacks[index];
+                  final pack = discoverPacks[index];
                   final color = _colors[index % _colors.length];
                   return Material(
                     color: Colors.transparent,
@@ -292,7 +257,7 @@ class DiscoverScreen extends StatelessWidget {
                       ),
                     ),
                   );
-                }, childCount: quizPacks.length),
+                }, childCount: discoverPacks.length),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: gridColumns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: screenWidth < 360 ? 164 : 178,
                 ),
