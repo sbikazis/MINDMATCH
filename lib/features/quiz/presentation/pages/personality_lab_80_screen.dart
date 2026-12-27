@@ -14,6 +14,23 @@ class _PersonalityLab80ScreenState extends State<PersonalityLab80Screen> {
   final List<int> _answers = [];
   int _index = 0;
 
+  String _dimensionTitle(String id, String fallback) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'ar') return personalityLabDimensionTranslations[id]?[0] ?? fallback;
+    if (language == 'fr') return personalityLabDimensionTranslations[id]?[1] ?? fallback;
+    return fallback;
+  }
+
+  String _questionPrompt(PersonalityLabQuestion question) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (language == 'en') return question.prompt;
+    final suffix = question.id.split('_').last;
+    final index = int.tryParse(suffix);
+    final translations = personalityLabPromptTranslations[question.dimension];
+    if (index == null || translations == null || index < 1 || index > translations.length) return question.prompt;
+    return translations[index - 1][language == 'ar' ? 0 : 1];
+  }
+
   String _t(String en, String ar, String fr) {
     final language = Localizations.localeOf(context).languageCode;
     return language == 'ar' ? ar : language == 'fr' ? fr : en;
@@ -70,10 +87,10 @@ class _PersonalityLab80ScreenState extends State<PersonalityLab80Screen> {
             Text('${_index + 1}/80', style: const TextStyle(fontWeight: FontWeight.w800)),
           ]),
           const SizedBox(height: 28),
-          Text(_t(dimension.title, _arabicDimension(dimension.id), _frenchDimension(dimension.id)).toUpperCase(),
+          Text(_dimensionTitle(dimension.id, dimension.title).toUpperCase(),
             style: const TextStyle(color: Color(0xFFB99AFF), fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
           const SizedBox(height: 18),
-          Text(q.prompt, style: const TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w800)),
+          Text(_questionPrompt(q), style: const TextStyle(fontSize: 24, height: 1.35, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           Text(_t('Choose what usually describes you. There are no right or wrong answers.',
             'اختر ما يصفك غالباً. لا توجد إجابات صحيحة أو خاطئة.',
@@ -120,14 +137,7 @@ class _PersonalityLab80ScreenState extends State<PersonalityLab80Screen> {
     );
   }
 
-  String _arabicDimension(String id) => const {
-    'connection':'التواصل الاجتماعي','curiosity':'الفضول والاستكشاف','analysis':'التفكير التحليلي','empathy':'التعاطف وفهم الآخرين',
-    'adaptability':'المرونة والتكيف','structure':'التنظيم والتخطيط','creativity':'التفكير الإبداعي','resilience':'الثبات والتعامل مع التحديات',
-  }[id]!;
-  String _frenchDimension(String id) => const {
-    'connection':'Connexion sociale','curiosity':'Curiosité','analysis':'Pensée analytique','empathy':'Empathie',
-    'adaptability':'Adaptabilité','structure':'Organisation','creativity':'Créativité','resilience':'Résilience',
-  }[id]!;
+
 }
 
 class PersonalityLab80ReportScreen extends StatelessWidget {
