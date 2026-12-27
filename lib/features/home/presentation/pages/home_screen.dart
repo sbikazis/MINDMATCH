@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/app/app_locale.dart';
-import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
