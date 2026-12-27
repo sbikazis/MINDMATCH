@@ -16,5 +16,10 @@ void main() {
     expect(find.text('Create an invitation'), findsOneWidget);
     expect(find.text('Join with a code'), findsOneWidget);
     expect(find.textContaining('Live two-device synchronization'), findsOneWidget);
+
+    await tester.tap(find.text('Play solo'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 50'), findsOneWidget);
+    expect(find.text('A friend has had a difficult week. What feels most natural?'), findsOneWidget);
   });
 }
