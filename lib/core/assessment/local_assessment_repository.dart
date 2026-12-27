@@ -17,6 +17,8 @@ class LocalAssessmentRepository implements AssessmentRepository {
   }) : _directoryProvider =
             directoryProvider ?? getApplicationDocumentsDirectory;
 
+  static final LocalAssessmentRepository instance = LocalAssessmentRepository();
+
   static const _fileName = 'mindmatch-assessments.json';
   static const _schemaVersion = 1;
 
