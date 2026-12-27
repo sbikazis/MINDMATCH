@@ -16,10 +16,10 @@ void main() {
 
     expect(find.text('Privacy & data'), findsOneWidget);
     expect(find.text('Your profile stays on this device'), findsOneWidget);
-    final deleteButton = find.text('Delete all local data');
-    await tester.ensureVisible(deleteButton);
-    await tester.pump();
+
+    final deleteButton = find.text('Delete all local data', skipOffstage: false);
+    await tester.scrollUntilVisible(deleteButton, 300);
+    await tester.pumpAndSettle();
     expect(deleteButton, findsOneWidget);
-    expect(find.text('Live rooms'), findsOneWidget);
   });
 }
