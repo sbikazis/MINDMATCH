@@ -6,6 +6,7 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/personality_lab_80_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/emotional_intelligence_30_screen.dart';
+import 'package:mindmatch/features/quiz/presentation/pages/career_interest_30_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/mind_match_50_screen.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
@@ -75,7 +76,9 @@ class HomeScreen extends StatelessWidget {
         subtitle: _copy(language, 'Start exploring interests and personal ambitions.', 'ابدأ استكشاف اهتماماتك وطموحاتك.', 'Explore tes intérêts et ambitions.'),
         icon: Icons.explore_rounded,
         color: const Color(0xFFFFC58A),
-        onTap: () => _openQuiz(context, 'ambition'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const CareerInterest30Screen(),
+        )),
       ),
       _MajorSystem(
         title: _copy(language, 'Philosophical Type', 'النمط الفلسفي', 'Profil philosophique'),
