@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/app/app_locale.dart';
-import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
-import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/personality_lab_80_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/emotional_intelligence_30_screen.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/career_interest_30_screen.dart';
@@ -16,16 +14,6 @@ class HomeScreen extends StatelessWidget {
 
   String _copy(String language, String en, String ar, String fr) =>
       language == 'ar' ? ar : language == 'fr' ? fr : en;
-
-  void _openQuiz(BuildContext context, String packId, {String? assessmentId}) {
-    final pack = quizPacks.firstWhere((item) => item.id == packId);
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => QuizScreen(
-        questions: pack.questions,
-        assessmentId: assessmentId,
-      ),
-    ));
-  }
 
   @override
   Widget build(BuildContext context) {
