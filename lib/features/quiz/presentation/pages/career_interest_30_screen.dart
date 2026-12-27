@@ -28,7 +28,7 @@ class _CareerInterest30ScreenState extends State<CareerInterest30Screen> {
     final result = assessCareerInterests30(_answers);
     final completedAt = DateTime.now();
     await LocalAssessmentRepository.instance.save(AssessmentRecord(
-      id: 'career30:\${completedAt.microsecondsSinceEpoch}',
+      id: 'career30:${completedAt.microsecondsSinceEpoch}',
       assessmentId: 'career_interest_30',
       completedAt: completedAt,
       questionIds: careerInterest30Questions.map((q) => q.id).toList(growable: false),
@@ -77,7 +77,7 @@ class _CareerInterest30ScreenState extends State<CareerInterest30Screen> {
                 child: LinearProgressIndicator(value: progress, minHeight: 8,
                   color: const Color(0xFFFFB86C), backgroundColor: mindSurfaceRaised))),
               const SizedBox(width: 12),
-              Text('\${_index + 1}/30', style: const TextStyle(color: Color(0xFFFFC58A), fontWeight: FontWeight.w900)),
+              Text('${_index + 1}/30', style: const TextStyle(color: Color(0xFFFFC58A), fontWeight: FontWeight.w900)),
             ]),
             const SizedBox(height: 28),
             Container(
@@ -219,12 +219,12 @@ class CareerInterest30ReportScreen extends StatelessWidget {
             ...result.rankedDimensions.map((entry) {
               final d = careerInterestDimensions.firstWhere((item) => item.id == entry.key);
               final rank = result.rankedDimensions.indexOf(entry);
-              final color = palette[rank.clamp(0, 2)];
+              final color = palette[rank < 3 ? rank : 2];
               return Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(title(d), style: const TextStyle(fontWeight: FontWeight.w800))),
-                    Text('\${entry.value}%', style: TextStyle(color: color, fontWeight: FontWeight.w900)),
+                    Text('${entry.value}%', style: TextStyle(color: color, fontWeight: FontWeight.w900)),
                   ]),
                   const SizedBox(height: 7),
                   ClipRRect(borderRadius: BorderRadius.circular(20),
@@ -251,7 +251,7 @@ class CareerInterest30ReportScreen extends StatelessWidget {
                       child: Text(d.code, style: TextStyle(color: palette[index], fontWeight: FontWeight.w900))),
                     const SizedBox(width: 10),
                     Expanded(child: Text(title(d), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15))),
-                    Text('\${result.dimensionPercentages[d.id]}%', style: TextStyle(color: palette[index], fontWeight: FontWeight.w900)),
+                    Text('${result.dimensionPercentages[d.id]}%', style: TextStyle(color: palette[index], fontWeight: FontWeight.w900)),
                   ]),
                   const SizedBox(height: 10),
                   Text(description(d), style: const TextStyle(color: mindMuted, height: 1.5, fontSize: 12)),
