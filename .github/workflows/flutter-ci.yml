@@ -27,7 +27,7 @@ permissions:
 # Keep only the newest validation run for each branch to avoid a stale CI queue.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   analyze-and-test:
