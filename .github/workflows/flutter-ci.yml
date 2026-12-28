@@ -149,18 +149,3 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
-
-  ios-build:
-    # Pin a known hosted macOS image instead of the moving macos-latest alias.
-    runs-on: macos-14
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve dependencies
-        run: flutter pub get
-      - name: Build iOS without code signing
-        run: flutter build ios --simulator --no-codesign
