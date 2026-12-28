@@ -169,6 +169,34 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
                 const SizedBox(height: 10),
                 _stat(_copy('Completed moments', 'اللحظات المكتملة', 'Moments terminés'), progress.completedEventIds.length.toString()),
                 _stat(_copy('Questions explored', 'الأسئلة المستكشفة', 'Questions explorées'), progress.discoveredQuestionIds.length.toString()),
+                const SizedBox(height: 18),
+                Text(_copy('MILESTONES', 'الإنجازات', 'ÉTAPES CLÉS'),
+                  style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                const SizedBox(height: 9),
+                _milestone(
+                  _copy('First discovery', 'الاكتشاف الأول', 'Première découverte'),
+                  _copy('Complete your first activity.', 'أكمل أول نشاط لك.', 'Termine ta première activité.'),
+                  progress.completedEventIds.isNotEmpty,
+                  Icons.flag_rounded,
+                ),
+                _milestone(
+                  _copy('Curious explorer', 'المستكشف الفضولي', 'Explorateur curieux'),
+                  _copy('Explore 10 distinct questions.', 'استكشف 10 أسئلة مختلفة.', 'Explore 10 questions distinctes.'),
+                  progress.discoveredQuestionIds.length >= 10,
+                  Icons.travel_explore_rounded,
+                ),
+                _milestone(
+                  _copy('Four perspectives', 'أربع زوايا', 'Quatre perspectives'),
+                  _copy('Discover four Mind Passport themes.', 'اكتشف أربعة موضوعات في جواز العقل.', 'Découvre quatre thèmes du passeport mental.'),
+                  progress.discoveredThemes.length >= 4,
+                  Icons.auto_awesome_rounded,
+                ),
+                _milestone(
+                  _copy('Mind Master', 'سيد العقل', 'Maître de l’esprit'),
+                  _copy('Reach level five in your own time.', 'صل إلى المستوى الخامس وفق وتيرتك.', 'Atteins le niveau cinq à ton rythme.'),
+                  progress.level >= 5,
+                  Icons.workspace_premium_rounded,
+                ),
                 const SizedBox(height: 12),
                 Text(_copy('Progress is saved privately on this device. It is not a public ranking.',
                   'يُحفظ تقدمك بشكل خاص على هذا الجهاز، ولا يمثل ترتيباً عاماً.',
@@ -182,6 +210,27 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
     );
   }
 
+
+  Widget _milestone(String title, String description, bool unlocked, IconData icon) => Container(
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+    decoration: BoxDecoration(
+      color: mindSurface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: unlocked ? mindLilac.withOpacity(.55) : mindBorder),
+    ),
+    child: Row(children: [
+      Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21),
+      const SizedBox(width: 11),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 3),
+        Text(description, style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.35)),
+      ])),
+      Icon(unlocked ? Icons.check_circle_rounded : Icons.lock_outline_rounded,
+        color: unlocked ? mindSuccess : mindMuted, size: 17),
+    ]),
+  );
 
   Widget _constellation(MindJourneySnapshot progress, String language) {
     final themes = MindTheme.values;
