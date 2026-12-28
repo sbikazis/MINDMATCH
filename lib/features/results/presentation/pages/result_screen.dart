@@ -21,7 +21,7 @@ import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/features/realtime/presentation/pages/live_room_screen.dart';
 
 class ResultScreen extends StatefulWidget{
-  const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true,this.showBannerAd=true});
+  const ResultScreen({super.key,required this.answers,required this.quizQuestions,this.incomingChallenge,this.saveToHistory=true,this.showBannerAd=false});
   final List<int> answers;
   final List<QuizQuestion> quizQuestions;
   final ChallengeData? incomingChallenge;
