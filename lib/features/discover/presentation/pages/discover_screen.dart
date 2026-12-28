@@ -304,6 +304,9 @@ class _DiscoverProgressPanel extends StatefulWidget {
 }
 
 class _DiscoverProgressPanelState extends State<_DiscoverProgressPanel> {
+  String _copy(String language, String en, String ar, String fr) =>
+      language == 'ar' ? ar : language == 'fr' ? fr : en;
+
   @override
   void initState() {
     super.initState();
