@@ -152,7 +152,9 @@ jobs:
           retention-days: 14
 
   ios-build:
-    runs-on: macos-latest
+    # Pin a known hosted macOS image instead of the moving macos-latest alias.
+    runs-on: macos-14
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
