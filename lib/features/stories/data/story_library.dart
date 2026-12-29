@@ -471,7 +471,6 @@ class StoryLibrary {
     final nodes = <String, StoryNode>{};
     for (var index = 0; index < moments.length; index++) {
       final nodeId = 'moment_${index + 1}';
-      final nextId = index == moments.length - 1 ? null : 'moment_${index + 2}';
       final finalA = 'ending_reflect';
       final finalB = 'ending_reframe';
       final choices = index == moments.length - 1
@@ -496,14 +495,14 @@ class StoryLibrary {
                 id: '${nodeId}_listen',
                 title: StoryCopy('Listen and gather perspectives', 'استمع واجمع وجهات النظر', 'Écouter et recueillir les points de vue'),
                 detail: StoryCopy('Ask ${protagonistA} to understand the people and context before acting.', 'اطلب من ${protagonistA} فهم الأشخاص والسياق قبل التصرف.', 'Demander à ${protagonistA} de comprendre les personnes et le contexte avant d’agir.'),
-                nextNodeId: nextId!,
+                nextNodeId: 'moment_${index + 2}',
                 consequences: {'empathy', 'reflection', 'information_seeking'},
               ),
               StoryChoice(
                 id: '${nodeId}_act',
                 title: StoryCopy('Take a clear first step', 'اتخذ خطوة أولى واضحة', 'Faire un premier pas clair'),
                 detail: StoryCopy('Ask ${protagonistB} to test a practical response and learn from its result.', 'اطلب من ${protagonistB} تجربة استجابة عملية والتعلم من نتيجتها.', 'Demander à ${protagonistB} de tester une réponse concrète et d’en tirer des leçons.'),
-                nextNodeId: nextId!,
+                nextNodeId: 'moment_${index + 2}',
                 consequences: {'initiative', 'courage', 'experimentation'},
               ),
             ];

@@ -1,5 +1,4 @@
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
-import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
 
 const personalityLabQuestions = <QuizQuestion>[
   QuizQuestion(id:'p_social1',category:'PERSONALITY · ENERGY',prompt:'After a busy week, what restores you most?',options:['A lively evening with friends','A shared activity with a small group','Quiet time on my own','A calm day with one close person']),

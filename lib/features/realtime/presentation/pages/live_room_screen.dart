@@ -7,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
-import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
@@ -716,11 +715,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   if (snapshot != null && snapshot.finalReport != null) ...[
                     const SizedBox(height: 10),
                     Text(
-                      '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot!.finalReport!['score']}%',
+                      '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot.finalReport['score']}%',
                       style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 12),
-                    for (final reveal in snapshot!.revealedQuestions) ...[
+                    for (final reveal in snapshot.revealedQuestions) ...[
                       Builder(builder: (context) {
                         final index = reveal['questionIndex'] as int? ?? 0;
                         final questionId = index < snapshot.questionIds.length

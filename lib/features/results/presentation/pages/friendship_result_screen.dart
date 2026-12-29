@@ -349,7 +349,7 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
                   ),
                   _answerLine(
                     _t('Friend', 'صديقك', 'Ami', language),
-                    localizedQuestion(widget.questions[firstDifferentIndex], language).options[other!.answers[firstDifferentIndex]],
+                    localizedQuestion(widget.questions[firstDifferentIndex], language).options[other.answers[firstDifferentIndex]],
                   ),
                   const SizedBox(height: 5),
                   Text(
