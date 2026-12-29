@@ -7,6 +7,7 @@ on:
       - release/mindmatch3-final
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'android/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
@@ -49,6 +50,12 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Analyze Flutter project
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run automated tests
+        run: flutter test
+
       - name: Configure Android signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -78,7 +85,7 @@ jobs:
             echo "Production signing secrets are unavailable; using the standard debug key for this installable release-mode APK."
           fi
 
-      - name: Build release-mode APK (no tests or emulator)
+      - name: Build validated release-mode APK (no emulator/device simulation)
         env:
           MINDMATCH_SKIP_VITAL_LINT: '1'
         run: flutter build apk --release --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.pubget.workers.dev
@@ -94,7 +101,7 @@ jobs:
             echo "Commit: $GITHUB_SHA"
             echo "Signing: $SIGNING_TYPE"
             echo "Build: Flutter release mode"
-            echo "Automated tests: not run by this workflow, as requested"
+            echo "Automated tests: flutter analyze and flutter test passed"
             echo "Emulator/device simulation: not run by this workflow, as requested"
           } > build/final-delivery/BUILD-INFO.txt
           cp build/app/outputs/flutter-apk/app-release.apk build/final-delivery/MINDMATCH-3.0-final.apk
