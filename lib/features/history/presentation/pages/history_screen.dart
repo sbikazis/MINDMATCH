@@ -36,38 +36,33 @@ class HistoryScreen extends StatelessWidget {
               builder: (_) => const GroupChallengesScreen(),
             )),
           ),
-          ValueListenableBuilder<List<QuizHistoryEntry>>(
-            valueListenable: MindMatchHistory.instance.entries,
-            builder: (context, entries, _) => entries.isEmpty
-                ? const SizedBox.shrink()
-                : IconButton(
-                    tooltip: strings.t('historyClear'),
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    onPressed: () async {
-                      final confirmed = await showDialog<bool>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          backgroundColor: mindSurfaceRaised,
-                          title: Text(strings.t('historyClear')),
-                          content: Text(strings.t('historyClearConfirm')),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dialogContext, false),
-                              child: Text(strings.t('cancel')),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(dialogContext, true),
-                              child: Text(strings.t('historyClear')),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (confirmed == true) {
-                        await MindMatchHistory.instance.clear();
-                        await LocalAssessmentRepository.instance.clear();
-                      }
-                    },
-                  ),
+          IconButton(
+            tooltip: strings.t('historyClear'),
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  backgroundColor: mindSurfaceRaised,
+                  title: Text(strings.t('historyClear')),
+                  content: Text(strings.t('historyClearConfirm')),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: Text(strings.t('cancel')),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: Text(strings.t('historyClear')),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed == true) {
+                await MindMatchHistory.instance.clear();
+                await LocalAssessmentRepository.instance.clear();
+              }
+            },
           ),
         ],
         title: Text(
