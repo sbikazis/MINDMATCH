@@ -20,13 +20,14 @@ class AssessmentQuestionDefinition {
     this.required = true,
     this.dimensionWeights = const {},
     this.optionScores = const {},
-  }) : optionCount = optionCount ?? options.length;
+  }) : _optionCount = optionCount;
 
   final String id;
   final AssessmentQuestionType type;
   final String prompt;
   final List<String> options;
-  final int optionCount;
+  final int? _optionCount;
+  int get optionCount => _optionCount ?? options.length;
   final int minimum;
   final int maximum;
   final bool required;
