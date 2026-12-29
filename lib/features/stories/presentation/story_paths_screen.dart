@@ -125,7 +125,7 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
             height: 142,
             width: double.infinity,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, __, ___) => _imageFallback(StoryLibrary.all[i].title.forLanguage(_lang), 142),
           ),
         ),
         const SizedBox(height: 7),
@@ -150,7 +150,7 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
           height: 190,
           width: double.infinity,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          errorBuilder: (_, __, ___) => _imageFallback(story.title.forLanguage(_lang), 190),
         ),
       ),
       const SizedBox(height: 12),
@@ -209,7 +209,7 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
           height: 205,
           width: double.infinity,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          errorBuilder: (_, __, ___) => _imageFallback(node.title.forLanguage(_lang), 205),
         ),
       ),
       const SizedBox(height: 12),
@@ -287,6 +287,29 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
     onPressed: () => _start(fresh: true),
     child: Text(_copy('Restart story', 'أعد القصة', 'Recommencer')),
   ));
+
+  Widget _imageFallback(String label, double height) => Container(
+    height: height,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF39204F), Color(0xFF171326)],
+      ),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: mindLilac.withOpacity(.45)),
+    ),
+    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      const Icon(Icons.auto_stories_rounded, color: mindGold, size: 34),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Text(label, textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+      ),
+    ]),
+  );
 
   Widget _section(String value) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
