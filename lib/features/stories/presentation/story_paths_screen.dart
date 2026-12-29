@@ -266,7 +266,19 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
       Text(_copy('Decision themes from your actual choices:', 'الموضوعات المستخلصة من اختياراتك الفعلية:', 'Thèmes issus de tes choix réels :'),
         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
       const SizedBox(height: 8),
-      for (final tag in tags) _tag(tag.replaceAll('_', ' ')),
+      for (final tag in tags) _tag(_consequenceLabel(tag)),
+      const SizedBox(height: 16),
+      _section(_copy('YOUR DECISION JOURNEY', 'رحلة قراراتك', 'TES DÉCISIONS')),
+      Text(_copy(
+        'A review of the choices you actually made, in the order they shaped the story.',
+        'مراجعة لاختياراتك الفعلية بالترتيب الذي ساهمت به في تشكيل القصة.',
+        'Un aperçu de tes choix réels, dans l’ordre où ils ont façonné le récit.'),
+        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
+      const SizedBox(height: 10),
+      for (var index = 0; index < progress.choiceIds.length; index++) ...[
+        _decisionReview(story, progress, index),
+        const SizedBox(height: 7),
+      ],
       const SizedBox(height: 10),
       Text(_journeySaved
         ? _copy('Ending recorded in Mind Journey.', 'سُجلت النهاية في رحلة العقل.', 'Fin enregistrée dans le parcours mental.')
@@ -287,6 +299,63 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
     onPressed: () => _start(fresh: true),
     child: Text(_copy('Restart story', 'أعد القصة', 'Recommencer')),
   ));
+
+  String _consequenceLabel(String tag) {
+    const translations = <String, List<String>>{
+      'care': ['الرعاية والاهتمام', 'Attention et bienveillance'],
+      'continuity': ['الاستمرارية', 'Continuité'],
+      'courage': ['الشجاعة', 'Courage'],
+      'empathy': ['التعاطف', 'Empathie'],
+      'experimentation': ['التجربة والتعلم', 'Expérimentation et apprentissage'],
+      'information_seeking': ['البحث عن المعلومات', 'Recherche d’informations'],
+      'initiative': ['المبادرة', 'Initiative'],
+      'responsibility': ['تحمل المسؤولية', 'Responsabilité'],
+      'reflection': ['التأمل', 'Réflexion'],
+      'adaptability': ['التكيف', 'Adaptabilité'],
+      'openness': ['الانفتاح', 'Ouverture'],
+      'patience': ['الصبر', 'Patience'],
+      'boldness': ['الجرأة', 'Audace'],
+      'analysis': ['التحليل', 'Analyse'],
+      'caution': ['التروي والحذر', 'Prudence'],
+      'trust': ['الثقة', 'Confiance'],
+      'exploration': ['الاستكشاف', 'Exploration'],
+      'personal_connection': ['العلاقات الإنسانية', 'Lien humain'],
+      'commitment': ['الالتزام', 'Engagement'],
+      'focus': ['التركيز', 'Concentration'],
+    };
+    final values = translations[tag];
+    if (values == null) return tag.replaceAll('_', ' ');
+    return _lang == 'ar' ? values[0] : _lang == 'fr' ? values[1] : tag.replaceAll('_', ' ');
+  }
+
+  Widget _decisionReview(StoryDefinition story, StoryPathProgress progress, int index) {
+    final node = story.nodes['moment_${index + 1}'];
+    if (node == null) return const SizedBox.shrink();
+    final choiceId = progress.choiceIds[index];
+    StoryChoice? selected;
+    for (final choice in node.choices) {
+      if (choice.id == choiceId) { selected = choice; break; }
+    }
+    if (selected == null) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: mindSurface,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: mindBorder),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${index + 1}. ${node.title.forLanguage(_lang)}',
+          style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 5),
+        Text(selected.title.forLanguage(_lang),
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(selected.detail.forLanguage(_lang),
+          style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.45)),
+      ]),
+    );
+  }
 
   Widget _imageFallback(String label, double height) => Container(
     height: height,
