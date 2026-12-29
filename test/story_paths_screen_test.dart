@@ -1,56 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
+import 'package:mindmatch/features/stories/data/story_progress_store.dart';
 import 'package:mindmatch/features/stories/presentation/story_paths_screen.dart';
 
 void main() {
-  testWidgets('story choices lead to distinct endings and award progress once', (tester) async {
+  testWidgets('story library opens a path and resumes the saved decision', (tester) async {
+    StoryProgressStore.disablePersistenceForTesting = true;
     MindMatchJourney.disablePersistenceForTesting = true;
     addTearDown(() {
+      StoryProgressStore.disablePersistenceForTesting = false;
+      StoryProgressStore.directoryProviderOverride = null;
       MindMatchJourney.disablePersistenceForTesting = false;
       MindMatchJourney.directoryProviderOverride = null;
     });
+    await StoryProgressStore.instance.reset();
     await MindMatchJourney.instance.reset();
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.binding.setSurfaceSize(const Size(390, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const MaterialApp(
       locale: Locale('en'),
       home: StoryPathsScreen(),
     ));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Inspect the envelope'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.tap(find.text('Board the train'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    expect(find.text('A NEW BEGINNING'), findsOneWidget);
-    await tester.tap(find.text('SAVE THIS ENDING'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('The Last Train'), findsOneWidget);
+    await tester.tap(find.text('The Last Train'));
+    await tester.pumpAndSettle();
+    expect(find.text('DECISION 1 OF 20'), findsOneWidget);
 
-    expect(MindMatchJourney.instance.snapshot.value.totalXp, 30);
-    await tester.tap(find.text('EXPLORE ANOTHER PATH'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.tap(find.text('Speak to the conductor'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.tap(find.text('Stay and help'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.tap(find.text('SAVE THIS ENDING'));
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Investigate the clue'));
+    await tester.pumpAndSettle();
+    expect(find.text('A detail out of place'), findsOneWidget);
 
-    expect(find.text('THE MOMENT THAT MATTERED'), findsOneWidget);
-    expect(MindMatchJourney.instance.snapshot.value.totalXp, 40);
-    expect(MindMatchJourney.instance.snapshot.value.completedEventIds
-        .where((id) => id.startsWith('story:last-train:')).length, 2);
+    await tester.tap(find.byTooltip('Back to stories'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The Last Train'));
+    await tester.pumpAndSettle();
+    expect(find.text('DECISION 2 OF 20'), findsOneWidget);
+    expect(find.textContaining('Because you followed the evidence'), findsOneWidget);
   });
 }

@@ -5,6 +5,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
+import 'package:mindmatch/features/profile/presentation/pages/privacy_settings_screen.dart';
+import 'package:mindmatch/core/assessment/assessment_record.dart';
+import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
+import 'package:mindmatch/features/history/presentation/pages/history_screen.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
 import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -176,6 +181,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 14),
+            FutureBuilder<List<AssessmentRecord>>(
+              future: LocalAssessmentRepository.instance.load(),
+              builder: (context, snapshot) {
+                final records = snapshot.data ?? const <AssessmentRecord>[];
+                final latest = records.isEmpty ? null : records.first;
+                return Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: const Color(0xFF493B60)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.insights_rounded, color: mindLilac, size: 19),
+                        const SizedBox(width: 9),
+                        Expanded(child: Text(
+                          language == 'ar' ? 'نتائجك وتقدمك' : language == 'fr' ? 'Résultats et progression' : 'Your results & progress',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                        )),
+                        Text(
+                          '${records.length}',
+                          style: const TextStyle(color: mindGold, fontSize: 15, fontWeight: FontWeight.w900),
+                        ),
+                      ]),
+                      const SizedBox(height: 8),
+                      Text(
+                        latest == null
+                            ? (language == 'ar' ? 'ستظهر نتائج اختباراتك هنا بعد إكمالها.' : language == 'fr' ? 'Tes résultats apparaîtront ici après tes tests.' : 'Your assessment results will appear here as you complete them.')
+                            : (language == 'ar' ? 'آخر تقييم: ${latest.assessmentId}' : language == 'fr' ? 'Dernière évaluation : ${latest.assessmentId}' : 'Latest assessment: ${latest.assessmentId}'),
+                        style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45),
+                      ),
+                      const SizedBox(height: 10),
+                      ValueListenableBuilder<MindJourneySnapshot>(
+                        valueListenable: MindMatchJourney.instance.snapshot,
+                        builder: (context, journey, _) => Row(children: [
+                          const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 15),
+                          const SizedBox(width: 6),
+                          Text(
+                            '${journey.totalXp} XP',
+                            style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            language == 'ar' ? 'المستوى ${journey.level}' : language == 'fr' ? 'Niveau ${journey.level}' : 'Level ${journey.level}',
+                            style: const TextStyle(color: mindMuted, fontSize: 10, fontWeight: FontWeight.w700),
+                          ),
+                        ]),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => const HistoryScreen(),
+                          )),
+                          icon: const Icon(Icons.history_rounded, size: 16),
+                          label: Text(language == 'ar' ? 'عرض سجل النتائج' : language == 'fr' ? 'Voir l’historique' : 'View results history'),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 24),
             Text(s.t('profileEditTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -216,7 +289,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         DropdownMenuItem(value: 'fr', child: Text('FR')),
                       ],
                       onChanged: (value) {
-                        if (value != null) setMindLocale(Locale(value));
+                        if (value != null) {
+                          setMindLocale(Locale(value));
+                        }
                       },
                     ),
                   ),
@@ -238,7 +313,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: const Icon(Icons.shield_outlined, color: mindLilac),
                   title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                   subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-                  trailing: const Icon(Icons.lock_outline_rounded, color: mindMuted, size: 18),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 16),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const PrivacySettingsScreen(),
+                  )),
                 ),
                 const Divider(height: 1, color: Color(0xFF352B4A)),
                 ListTile(

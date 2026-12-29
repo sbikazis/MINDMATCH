@@ -3,7 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/app/mindmatch_navigation.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
-import 'package:mindmatch/features/shell/presentation/pages/mindmatch_shell.dart';
+import 'package:mindmatch/app/mindmatch_entry_gate.dart';
 
 class MindMatchApp extends StatelessWidget {
   const MindMatchApp({super.key});
@@ -21,6 +21,13 @@ class MindMatchApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,
+          fontFamily: 'Roboto',
+          visualDensity: VisualDensity.standard,
+          textTheme: ThemeData.dark().textTheme.apply(
+            fontFamily: 'Roboto',
+            bodyColor: Colors.white,
+            displayColor: Colors.white,
+          ),
           scaffoldBackgroundColor: mindBackground,
           colorScheme: ColorScheme.fromSeed(
             seedColor: mindPurple,
@@ -121,7 +128,7 @@ class MindMatchApp extends StatelessWidget {
             selectionHandleColor: mindLilac,
           ),
         ),
-        home: const MindMatchShell(),
+        home: const MindMatchEntryGate(),
       ),
     );
   }
