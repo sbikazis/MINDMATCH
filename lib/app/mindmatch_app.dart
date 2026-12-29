@@ -21,6 +21,13 @@ class MindMatchApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,
+          fontFamily: 'Roboto',
+          visualDensity: VisualDensity.standard,
+          textTheme: ThemeData.dark().textTheme.apply(
+            fontFamily: 'Roboto',
+            bodyColor: Colors.white,
+            displayColor: Colors.white,
+          ),
           scaffoldBackgroundColor: mindBackground,
           colorScheme: ColorScheme.fromSeed(
             seedColor: mindPurple,

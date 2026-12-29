@@ -29,6 +29,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/logo.png
+    - assets/images/home/
+    - assets/images/discover/
+    - assets/images/tests/
+    - assets/images/achievements/
     - assets/images/stories/story_01/
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
