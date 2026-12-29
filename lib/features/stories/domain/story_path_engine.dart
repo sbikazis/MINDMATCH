@@ -245,6 +245,14 @@ const storyDecisionBeats = <StoryBeat>[
       'Tout ce que tu as remarqué, protégé et osé faire t’a conduit ici. Décide quelle fin {world} gardera en mémoire.',
     ),
   ),
+  StoryBeat(
+    title: StoryCopy('The remembered path', 'المسار الذي سيُتذكّر', 'Le chemin qui restera'),
+    narrative: StoryCopy(
+      'The journey ends, but the consequences remain. {companion} asks what you want {world} to remember about the choice you made.',
+      'تنتهي الرحلة، لكن تبقى عواقبها. يسأل {companion} ماذا تريد لـ{world} أن تتذكره عن اختيارك.',
+      'Le voyage prend fin, mais les conséquences demeurent. {companion} te demande ce que tu veux que {world} retienne de ton choix.',
+    ),
+  ),
 ];
 
 const _curiosityChoiceTitle = StoryCopy('Investigate the clue', 'تحرَّ عن الدليل', 'Examiner l’indice');
@@ -438,9 +446,7 @@ class StoryPath {
   String sceneAsset(int sceneNumber) {
     final index = storySeeds.indexWhere((item) => item.id == id) + 1;
     final folder = 'assets/images/stories/story_' + index.toString().padLeft(2, '0');
-    final filename = index >= 14
-        ? 'scene_' + sceneNumber.toString() + '.webp'
-        : 'scene_' + sceneNumber.toString().padLeft(2, '0') + '.webp';
+    final filename = 'scene_' + sceneNumber.toString().padLeft(2, '0') + '.webp';
     return folder + '/' + filename;
   }
 
@@ -728,11 +734,14 @@ class StoryPathProgress {
         .whereType<StoryDecision>()
         .where((decision) => decision.sceneIndex < storyDecisionBeats.length)
         .toList(growable: false);
-    final scores = <StorySignal, int>{};
-    for (final signal in StorySignal.values) {
-      final value = rawScores[signal.id];
-      scores[signal] = value is int && value >= 0 ? value : 0;
+    final recalculatedScores = <StorySignal, int>{
+      for (final signal in StorySignal.values) signal: 0,
+    };
+    for (final decision in decisions) {
+      recalculatedScores[decision.signal] =
+          (recalculatedScores[decision.signal] ?? 0) + 1;
     }
+    final scores = Map.unmodifiable(recalculatedScores);
     final index = rawIndex.clamp(0, storyDecisionBeats.length).toInt();
     return StoryPathProgress(
       sceneIndex: index,

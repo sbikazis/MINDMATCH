@@ -469,54 +469,91 @@ class StoryLibrary {
     required List<String> moments,
   }) {
     final nodes = <String, StoryNode>{};
-    for (var index = 0; index < moments.length; index++) {
-      final nodeId = 'moment_${index + 1}';
+    nodes['moment_1'] = StoryNode(
+      id: 'moment_1',
+      title: const StoryCopy('Moment 1', 'الموقف 1', 'Moment 1'),
+      body: StoryCopy(moments[0], moments[0], moments[0]),
+      dialogue: StoryCopy(
+        '$protagonistA: We should understand what this moment changes.\n$protagonistB: Then let us choose a step and accept its consequences.',
+        '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
+        '$protagonistA : Comprenons ce que ce moment change.\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
+      ),
+      choices: [
+        StoryChoice(
+          id: 'moment_1_listen',
+          title: const StoryCopy('Listen and gather perspectives', 'استمع واجمع وجهات النظر', 'Écouter et recueillir les points de vue'),
+          detail: StoryCopy('Ask $protagonistA to understand the people and context before acting.', 'اطلب من $protagonistA فهم الأشخاص والسياق قبل التصرف.', 'Demander à $protagonistA de comprendre les personnes et le contexte avant d’agir.'),
+          nextNodeId: 'moment_2_reflect',
+          consequences: {'empathy', 'reflection', 'information_seeking'},
+        ),
+        StoryChoice(
+          id: 'moment_1_act',
+          title: const StoryCopy('Take a clear first step', 'اتخذ خطوة أولى واضحة', 'Faire un premier pas clair'),
+          detail: StoryCopy('Ask $protagonistB to test a practical response and learn from its result.', 'اطلب من $protagonistB تجربة استجابة عملية والتعلم من نتيجتها.', 'Demander à $protagonistB de tester une réponse concrète et d’en tirer des leçons.'),
+          nextNodeId: 'moment_2_reframe',
+          consequences: {'initiative', 'courage', 'experimentation'},
+        ),
+      ],
+    );
+
+    for (var index = 1; index < moments.length; index++) {
       final finalA = 'ending_reflect';
       final finalB = 'ending_reframe';
-      final choices = index == moments.length - 1
-          ? [
-              StoryChoice(
-                id: '${nodeId}_protect',
-                title: const StoryCopy('Protect what matters most', 'احمِ ما تراه الأهم', 'Protéger l’essentiel'),
-                detail: const StoryCopy('Choose continuity, care and a steady commitment.', 'اختر الاستمرارية والرعاية والالتزام.', 'Choisir la continuité, l’attention et l’engagement.'),
-                nextNodeId: finalA,
-                consequences: {'care', 'continuity', 'responsibility'},
-              ),
-              StoryChoice(
-                id: '${nodeId}_transform',
-                title: const StoryCopy('Make room for change', 'افتح المجال للتغيير', 'Faire place au changement'),
-                detail: const StoryCopy('Choose adaptation, experimentation and a new direction.', 'اختر التكيف والتجربة واتجاهاً جديداً.', 'Choisir l’adaptation, l’expérimentation et une nouvelle direction.'),
-                nextNodeId: finalB,
-                consequences: {'adaptability', 'initiative', 'openness'},
-              ),
-            ]
-          : [
-              StoryChoice(
-                id: '${nodeId}_listen',
-                title: StoryCopy('Listen and gather perspectives', 'استمع واجمع وجهات النظر', 'Écouter et recueillir les points de vue'),
-                detail: StoryCopy('Ask ${protagonistA} to understand the people and context before acting.', 'اطلب من ${protagonistA} فهم الأشخاص والسياق قبل التصرف.', 'Demander à ${protagonistA} de comprendre les personnes et le contexte avant d’agir.'),
-                nextNodeId: 'moment_${index + 2}',
-                consequences: {'empathy', 'reflection', 'information_seeking'},
-              ),
-              StoryChoice(
-                id: '${nodeId}_act',
-                title: StoryCopy('Take a clear first step', 'اتخذ خطوة أولى واضحة', 'Faire un premier pas clair'),
-                detail: StoryCopy('Ask ${protagonistB} to test a practical response and learn from its result.', 'اطلب من ${protagonistB} تجربة استجابة عملية والتعلم من نتيجتها.', 'Demander à ${protagonistB} de tester une réponse concrète et d’en tirer des leçons.'),
-                nextNodeId: 'moment_${index + 2}',
-                consequences: {'initiative', 'courage', 'experimentation'},
-              ),
-            ];
-      nodes[nodeId] = StoryNode(
-        id: nodeId,
-        title: StoryCopy('Moment ${index + 1}', 'الموقف ${index + 1}', 'Moment ${index + 1}'),
-        body: StoryCopy(moments[index], moments[index], moments[index]),
-        dialogue: StoryCopy(
-          '$protagonistA: We should understand what this moment changes.\n$protagonistB: Then let us choose a step and accept its consequences.',
-          '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
-          '$protagonistA : Comprenons ce que ce moment change.\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
-        ),
-        choices: choices,
-      );
+      for (final route in const ['reflect', 'reframe']) {
+        final nodeId = 'moment_${index + 1}_$route';
+        final choices = index == moments.length - 1
+            ? [
+                StoryChoice(
+                  id: '${nodeId}_protect',
+                  title: const StoryCopy('Protect what matters most', 'احمِ ما تراه الأهم', 'Protéger l’essentiel'),
+                  detail: const StoryCopy('Choose continuity, care and a steady commitment.', 'اختر الاستمرارية والرعاية والالتزام.', 'Choisir la continuité, l’attention et l’engagement.'),
+                  nextNodeId: finalA,
+                  consequences: {'care', 'continuity', 'responsibility'},
+                ),
+                StoryChoice(
+                  id: '${nodeId}_transform',
+                  title: const StoryCopy('Make room for change', 'افتح المجال للتغيير', 'Faire place au changement'),
+                  detail: const StoryCopy('Choose adaptation, experimentation and a new direction.', 'اختر التكيف والتجربة واتجاهاً جديداً.', 'Choisir l’adaptation, l’expérimentation et une nouvelle direction.'),
+                  nextNodeId: finalB,
+                  consequences: {'adaptability', 'initiative', 'openness'},
+                ),
+              ]
+            : [
+                StoryChoice(
+                  id: '${nodeId}_listen',
+                  title: const StoryCopy('Listen and gather perspectives', 'استمع واجمع وجهات النظر', 'Écouter et recueillir les points de vue'),
+                  detail: StoryCopy('Ask $protagonistA to understand the people and context before acting.', 'اطلب من $protagonistA فهم الأشخاص والسياق قبل التصرف.', 'Demander à $protagonistA de comprendre les personnes et le contexte avant d’agir.'),
+                  nextNodeId: 'moment_${index + 2}_reflect',
+                  consequences: {'empathy', 'reflection', 'information_seeking'},
+                ),
+                StoryChoice(
+                  id: '${nodeId}_act',
+                  title: const StoryCopy('Take a clear first step', 'اتخذ خطوة أولى واضحة', 'Faire un premier pas clair'),
+                  detail: StoryCopy('Ask $protagonistB to test a practical response and learn from its result.', 'اطلب من $protagonistB تجربة استجابة عملية والتعلم من نتيجتها.', 'Demander à $protagonistB de tester une réponse concrète et d’en tirer des leçons.'),
+                  nextNodeId: 'moment_${index + 2}_reframe',
+                  consequences: {'initiative', 'courage', 'experimentation'},
+                ),
+              ];
+        nodes[nodeId] = StoryNode(
+          id: nodeId,
+          title: StoryCopy(
+            'Moment ${index + 1}: ${route == 'reflect' ? 'Reflect' : 'Reframe'}',
+            'الموقف ${index + 1}: ${route == 'reflect' ? 'التأمل' : 'إعادة التصور'}',
+            'Moment ${index + 1} : ${route == 'reflect' ? 'Réfléchir' : 'Revoir'}',
+          ),
+          body: StoryCopy(
+            '${moments[index]} ${route == 'reflect' ? 'The consequences of listening become clear.' : 'The possibility of a new direction opens.'}',
+            '${moments[index]} ${route == 'reflect' ? 'تتضح عواقب الاستماع.' : 'تتفتح إمكانية اتجاه جديد.'}',
+            '${moments[index]} ${route == 'reflect' ? 'Les conséquences de l’écoute deviennent claires.' : 'Une nouvelle direction devient possible.'}',
+          ),
+          dialogue: StoryCopy(
+            '$protagonistA: We should understand what this moment changes.\n$protagonistB: Then let us choose a step and accept its consequences.',
+            '$protagonistA: علينا فهم ما الذي يغيره هذا الموقف.\n$protagonistB: لنختر خطوة ونتحمل عواقبها.',
+            '$protagonistA : Comprenons ce que ce moment change.\n$protagonistB : Choisissons une étape et assumons ses conséquences.',
+          ),
+          choices: choices,
+        );
+      }
     }
     return StoryDefinition(
       id: id,

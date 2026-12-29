@@ -126,6 +126,36 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
               body: Center(child: CircularProgressIndicator()),
             );
           }
+          if (snapshot.hasError) {
+            return Scaffold(
+              backgroundColor: mindBackground,
+              appBar: AppBar(
+                backgroundColor: mindBackground,
+                title: Text(_copy('STORY PATHS', 'مسارات القصص', 'PARCOURS NARRATIFS')),
+              ),
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_rounded, color: mindLilac, size: 38),
+                      const SizedBox(height: 12),
+                      Text(
+                        _copy(
+                          'The story library could not be loaded. Please reopen this page.',
+                          'تعذر تحميل مكتبة القصص. يرجى إعادة فتح هذه الصفحة.',
+                          'La bibliothèque n’a pas pu être chargée. Rouvre cette page.',
+                        ),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(height: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
           return Scaffold(
             backgroundColor: mindBackground,
             appBar: AppBar(
@@ -184,9 +214,9 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
               const SizedBox(height: 8),
               Text(
                 _copy(
-                  '15 worlds. 20 decisions in every journey. Discover how one choice changes what happens next.',
-                  '15 عالماً، و20 قراراً في كل رحلة. اكتشف كيف يغيّر اختيار واحد ما يحدث لاحقاً.',
-                  '15 univers. 20 décisions par aventure. Découvre comment un choix transforme la suite.',
+                  '15 worlds. 21 decisions in every journey. Discover how one choice changes what happens next.',
+                  '15 عالماً، و21 قراراً في كل رحلة. اكتشف كيف يغيّر اختيار واحد ما يحدث لاحقاً.',
+                  '15 univers. 21 décisions par aventure. Découvre comment un choix transforme la suite.',
                 ),
                 style: const TextStyle(fontSize: 14, height: 1.55, fontWeight: FontWeight.w600),
               ),
@@ -195,7 +225,7 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
                 children: [
                   _stat(Icons.route_rounded, '15', _copy('stories', 'قصة', 'histoires')),
                   const SizedBox(width: 18),
-                  _stat(Icons.account_tree_outlined, '20', _copy('decisions each', 'قراراً لكل قصة', 'décisions chacune')),
+                  _stat(Icons.account_tree_outlined, '21', _copy('decisions each', 'قراراً لكل قصة', 'décisions chacune')),
                   const SizedBox(width: 18),
                   _stat(Icons.flag_outlined, '3', _copy('ending paths', 'نهايات محتملة', 'fins possibles')),
                 ],
@@ -326,10 +356,12 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
                       Expanded(
                         child: Text(
                           isResume
-                              ? _copy('DECISION ', 'القرار ', 'DÉCISION ') + progress.sceneIndex.toString() + '/20'
+                              ? _copy('DECISION ', 'القرار ', 'DÉCISION ') +
+                                  progress.sceneIndex.toString() +
+                                  '/21'
                               : isComplete
                                   ? _copy('ENDING FOUND', 'تم اكتشاف نهاية', 'FIN DÉCOUVERTE')
-                                  : _copy('20 DECISIONS', '20 قراراً', '20 DÉCISIONS'),
+                                  : _copy('21 DECISIONS', '21 قراراً', '21 DÉCISIONS'),
                           style: const TextStyle(color: mindLilac, fontSize: 8, fontWeight: FontWeight.w900),
                         ),
                       ),
@@ -363,12 +395,12 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
               child: Text(
                 _copy('DECISION ', 'القرار ', 'DÉCISION ') +
                     (scene.index + 1).toString() +
-                    _copy(' OF 20', ' من 20', ' SUR 20'),
+                    _copy(' OF 21', ' من 21', ' SUR 21'),
                 style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: .8),
               ),
             ),
             Text(
-              (scene.index + 1).toString() + '/20',
+              (scene.index + 1).toString() + '/21',
               style: const TextStyle(color: mindMuted, fontSize: 10, fontWeight: FontWeight.w800),
             ),
           ],
