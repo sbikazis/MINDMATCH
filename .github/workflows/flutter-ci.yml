@@ -49,6 +49,8 @@ jobs:
         run: flutter --version
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Generate Android and iOS app icons from logo.png
+        run: dart run flutter_launcher_icons
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test

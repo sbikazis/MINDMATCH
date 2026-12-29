@@ -36,6 +36,8 @@ jobs:
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
+      - name: Generate Android and iOS app icons from logo.png
+        run: dart run flutter_launcher_icons
 
       - name: Configure Android signing
         env:

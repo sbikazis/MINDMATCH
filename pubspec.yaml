@@ -25,6 +25,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -49,3 +50,12 @@ flutter:
     - assets/images/stories/story_13/
     - assets/images/stories/story_14/
     - assets/images/stories/story_15/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/logo.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#0B0820"
+  adaptive_icon_foreground: assets/images/logo.png
+  min_sdk_android: 21
