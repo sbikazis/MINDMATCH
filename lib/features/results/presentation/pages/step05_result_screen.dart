@@ -93,6 +93,9 @@ class Step05ResultScreen extends StatelessWidget {
       };
       return ar ? arTips[key]! : tips[key]!;
     }
+    double responseScore(List<int> values) => values.isEmpty
+        ? 0
+        : (values.reduce((a, b) => a + b) / (values.length * 3)).clamp(0.0, 1.0);
     return Scaffold(
       appBar: AppBar(title: Text(_title(language))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
@@ -104,8 +107,21 @@ class Step05ResultScreen extends StatelessWidget {
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(labels[entry.key] ?? entry.key, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(ar ? 'مؤشر الاستجابة: ${(entry.value.reduce((a,b)=>a+b) / (entry.value.length * 3) * 100).round()}٪' : 'Response tendency: ${(entry.value.reduce((a,b)=>a+b) / (entry.value.length * 3) * 100).round()}%'),
+            Text(ar
+                ? 'مؤشر الاستجابة: ${(responseScore(entry.value) * 100).round()}٪'
+                : fr
+                    ? 'Tendance des réponses : ${(responseScore(entry.value) * 100).round()} %'
+                    : 'Response tendency: ${(responseScore(entry.value) * 100).round()}%'),
             const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: responseScore(entry.value),
+                minHeight: 9,
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(insight(entry.key)),
           ]))),
         ],
