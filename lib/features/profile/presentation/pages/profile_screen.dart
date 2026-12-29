@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
@@ -79,16 +80,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _saveProfile() async {
     setState(() => _saving = true);
-    await MindMatchProfile.instance.update(
-      displayName: _nameController.text,
-      bio: _bioController.text,
-      region: _regionController.text,
-    );
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppStrings.of(context).t('profileSaved'))),
-    );
+    try {
+      await MindMatchProfile.instance.update(
+        displayName: _nameController.text,
+        bio: _bioController.text,
+        region: _regionController.text,
+      );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.of(context).t('profileSaved'))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      final language = AppStrings.of(context).languageCode;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(language == 'ar'
+            ? 'تعذر حفظ الملف الشخصي. يرجى المحاولة مرة أخرى.'
+            : language == 'fr'
+                ? 'Impossible d’enregistrer le profil. Réessaie.'
+                : 'Could not save the profile. Please try again.')),
+      );
+    }
   }
 
   @override
@@ -106,12 +120,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 18),
             ClipRRect(
               borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/images/home/mind_passport_constellation.webp',
+              child: MindMatchAssetImage(
+                assetPath: 'assets/images/home/mind_passport_constellation.webp',
                 height: 154,
                 width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                fallbackIcon: Icons.account_circle_outlined,
               ),
             ),
             const SizedBox(height: 18),

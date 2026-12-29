@@ -87,14 +87,26 @@ class _WelcomeSetupScreenState extends State<_WelcomeSetupScreen> {
   Future<void> _enter({required bool skip}) async {
     if (_saving) return;
     setState(() => _saving = true);
-    await MindMatchProfile.instance.update(
-      displayName: skip ? '' : _nameController.text,
-      bio: '',
-      region: '',
-    );
-    await MindMatchProfile.instance.markOnboardingComplete();
-    if (!mounted) return;
-    setState(() => _saving = false);
+    try {
+      await MindMatchProfile.instance.update(
+        displayName: skip ? '' : _nameController.text,
+        bio: '',
+        region: '',
+      );
+      await MindMatchProfile.instance.markOnboardingComplete();
+      if (!mounted) return;
+      setState(() => _saving = false);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_copy(
+          'Could not save your profile. Please try again.',
+          'تعذر حفظ ملفك الشخصي. يرجى المحاولة مرة أخرى.',
+          'Impossible d’enregistrer ton profil. Réessaie.',
+        ))),
+      );
+    }
   }
 
   @override

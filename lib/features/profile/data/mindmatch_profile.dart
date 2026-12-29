@@ -129,7 +129,11 @@ class MindMatchProfile {
     if (!const {'en', 'ar', 'fr'}.contains(localeCode)) return;
     await load();
     snapshot.value = snapshot.value.copyWith(localeCode: localeCode);
-    await _persist();
+    try {
+      await _persist();
+    } catch (_) {
+      // Locale changes must remain usable in memory even if device storage fails.
+    }
   }
 
   /// Removes the optional profile fields and the locally stored avatar.
@@ -156,18 +160,14 @@ class MindMatchProfile {
 
   Future<void> _persist() {
     _writeQueue = _writeQueue.then((_) async {
-      try {
-        final file = await _file();
-        final temporary = File('${file.path}.tmp');
-        await temporary.writeAsString(
-          jsonEncode(snapshot.value.toJson()),
-          flush: true,
-        );
-        if (await file.exists()) await file.delete();
-        await temporary.rename(file.path);
-      } catch (_) {
-        // Local profile convenience must never block a quiz or app startup.
-      }
+      final file = await _file();
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(
+        jsonEncode(snapshot.value.toJson()),
+        flush: true,
+      );
+      if (await file.exists()) await file.delete();
+      await temporary.rename(file.path);
     });
     return _writeQueue;
   }

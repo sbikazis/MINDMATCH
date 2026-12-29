@@ -66,9 +66,18 @@ class _PrivacySettingsScreenState extends State<PrivacySettingsScreen> {
       'سيتم حذف الاسم والنبذة والمنطقة والصورة المحفوظة. ستبقى التقارير وجواز العقل.',
       'Le nom, la bio, la région et l’avatar seront supprimés. Les rapports et le passeport resteront.'))) return;
     setState(() => _busy = true);
-    await MindMatchProfile.instance.clearPersonalDetails();
-    if (!mounted) return; setState(() => _busy = false);
-    _message(_copy('Profile details deleted.','تم حذف بيانات الملف.','Données du profil supprimées.'));
+    try {
+      await MindMatchProfile.instance.clearPersonalDetails();
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _message(_copy('Profile details deleted.','تم حذف بيانات الملف.','Données du profil supprimées.'));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _message(_copy('Could not delete profile details. Please try again.',
+        'تعذر حذف بيانات الملف. يرجى المحاولة مرة أخرى.',
+        'Impossible de supprimer les données du profil. Réessaie.'));
+    }
   }
 
   Future<void> _manageAdConsent() async {

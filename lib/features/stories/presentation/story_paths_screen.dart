@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/stories/data/story_progress_store.dart';
 import 'package:mindmatch/features/stories/domain/story_path_engine.dart';
@@ -265,10 +266,11 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    story.coverAsset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _imageFallback(Icons.auto_stories_rounded),
+                  MindMatchAssetImage(
+                    assetPath: story.coverAsset,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fallbackIcon: Icons.auto_stories_rounded,
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -387,10 +389,11 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
           child: SizedBox(
             height: 218,
             width: double.infinity,
-            child: Image.asset(
-              scene.imageAsset,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _imageFallback(Icons.auto_stories_rounded),
+            child: MindMatchAssetImage(
+              assetPath: scene.imageAsset,
+              width: double.infinity,
+              height: 218,
+              fallbackIcon: Icons.auto_stories_rounded,
             ),
           ),
         ),
@@ -483,10 +486,11 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
           borderRadius: BorderRadius.circular(22),
           child: SizedBox(
             height: 205,
-            child: Image.asset(
-              endingImage,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _imageFallback(Icons.flag_rounded),
+            child: MindMatchAssetImage(
+              assetPath: endingImage,
+              width: double.infinity,
+              height: 205,
+              fallbackIcon: Icons.flag_rounded,
             ),
           ),
         ),

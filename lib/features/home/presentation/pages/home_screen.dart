@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
@@ -201,12 +202,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 20),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(22),
-                        child: Image.asset(
-                          'assets/images/home/mindmatch_hero.webp',
+                        child: const MindMatchAssetImage(
+                          assetPath: 'assets/images/home/mindmatch_hero.webp',
                           width: double.infinity,
                           height: 156,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          fallbackIcon: Icons.psychology_alt_rounded,
                         ),
                       ),
                       const SizedBox(height: 12),

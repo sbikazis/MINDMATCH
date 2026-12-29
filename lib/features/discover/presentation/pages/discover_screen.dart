@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
@@ -70,8 +71,12 @@ Widget _discoverImageTile(BuildContext context, {required String image, required
     child: InkWell(
       onTap: onTap,
       child: Stack(fit: StackFit.expand, children: [
-        Image.asset(image, fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: mindSurface)),
+        MindMatchAssetImage(
+          assetPath: image,
+          width: double.infinity,
+          height: double.infinity,
+          fallbackIcon: Icons.explore_outlined,
+        ),
         const DecoratedBox(decoration: BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
             colors: [Colors.transparent, Color(0xE6090817)]))),
@@ -423,8 +428,12 @@ class DiscoverScreen extends StatelessWidget {
                             if (imagePath != null)
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(13),
-                                child: Image.asset(imagePath, height: 66, width: double.infinity, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox(height: 66)),
+                                child: MindMatchAssetImage(
+                                  assetPath: imagePath,
+                                  height: 66,
+                                  width: double.infinity,
+                                  fallbackIcon: Icons.psychology_alt_rounded,
+                                ),
                               )
                             else
                               Row(children: [
