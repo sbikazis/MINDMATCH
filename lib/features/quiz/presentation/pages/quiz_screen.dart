@@ -6,7 +6,6 @@ import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
-import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
