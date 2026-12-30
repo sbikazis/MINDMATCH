@@ -6,6 +6,8 @@ import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
@@ -185,6 +187,33 @@ class _QuizScreenState extends State<QuizScreen>{
     if (widget.assessmentId == 'emotional_intelligence' ||
         widget.assessmentId == 'professional_interests' ||
         widget.assessmentId == 'philosophy') {
+      final grouped = <String, List<int>>{};
+      for (var index = 0; index < _questions.length; index++) {
+        grouped.putIfAbsent(_questions[index].category, () => []).add(_answers[index]);
+      }
+      final dimensionScores = <String, double>{
+        for (final entry in grouped.entries)
+          entry.key: entry.value.reduce((a, b) => a + b) /
+              (entry.value.length * 3) * 100,
+      };
+      final overallScore = dimensionScores.isEmpty
+          ? null
+          : dimensionScores.values.reduce((a, b) => a + b) /
+              dimensionScores.length;
+      final title = widget.assessmentId == 'emotional_intelligence'
+          ? 'Emotional Intelligence Report'
+          : widget.assessmentId == 'professional_interests'
+              ? 'Professional Interests Report'
+              : 'Philosophy Reflection Report';
+      await MindMatchHistory.instance.record(
+        answers: List<int>.unmodifiable(_answers),
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+        assessmentId: widget.assessmentId,
+        assessmentTitle: title,
+        overallScore: overallScore,
+        dimensionScores: dimensionScores,
+      );
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
         builder: (_) => Step05ResultScreen(
           assessmentId: widget.assessmentId!,
