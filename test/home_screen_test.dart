@@ -17,7 +17,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Can you read your friend’s mind?'));
-    await tester.pumpAndSettle();
+    // Mind Duel uses AnimatedSwitcher and secure-storage restoration; advance
+    // the transition explicitly rather than waiting for all tickers to stop.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.text('Play solo'), findsOneWidget);
     expect(find.text('Create an invite'), findsOneWidget);
@@ -25,7 +28,8 @@ void main() {
     expect(find.text('Live duel with a friend'), findsOneWidget);
 
     await tester.tap(find.text('Live duel with a friend'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Live rooms are not configured yet.'), findsOneWidget);
   });
