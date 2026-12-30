@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
-import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 
 class Step05ResultScreen extends StatelessWidget {
   const Step05ResultScreen({super.key, required this.assessmentId, required this.answers, required this.questions});
