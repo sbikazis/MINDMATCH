@@ -636,9 +636,4 @@ class _StoryPathsScreenState extends State<StoryPathsScreen> {
     StorySignal.care => _copy('Care & connection', 'الرعاية والتواصل', 'Attention et lien'),
   };
 
-  Widget _imageFallback(IconData icon) => Container(
-    color: const Color(0xFF282039),
-    alignment: Alignment.center,
-    child: Icon(icon, color: mindLilac, size: 42),
-  );
 }
