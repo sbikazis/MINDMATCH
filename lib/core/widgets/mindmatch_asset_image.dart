@@ -41,7 +41,8 @@ class MindMatchAssetImage extends StatelessWidget {
       ),
     );
 
-    if (borderRadius == null) return image;
-    return ClipRRect(borderRadius: borderRadius, child: image);
+    final radius = borderRadius;
+    if (radius == null) return image;
+    return ClipRRect(borderRadius: radius, child: image);
   }
 }
