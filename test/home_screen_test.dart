@@ -17,10 +17,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Can you read your friend’s mind?'));
-    // Mind Duel uses AnimatedSwitcher and secure-storage restoration; advance
-    // the transition explicitly rather than waiting for all tickers to stop.
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    // The screen first restores its secure-storage draft asynchronously.
+    // Wait for the choose-stage action to become available before tapping it.
+    for (var attempt = 0; attempt < 30 && find.text('Play solo').evaluate().isEmpty; attempt++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     expect(find.text('Play solo'), findsOneWidget);
     expect(find.text('Create an invite'), findsOneWidget);
