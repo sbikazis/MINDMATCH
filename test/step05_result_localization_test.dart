@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
@@ -7,6 +8,7 @@ void main() {
   Widget app(String assessmentId, List<QuizQuestion> questions) => MaterialApp(
         locale: const Locale('fr'),
         supportedLocales: const [Locale('en'), Locale('ar'), Locale('fr')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Step05ResultScreen(
           assessmentId: assessmentId,
           answers: List<int>.filled(questions.length, 2),
