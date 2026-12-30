@@ -5,6 +5,31 @@ import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 
 void main() {
+  const emotionalCategories = [
+    'SELF_AWARENESS',
+    'EMOTIONAL_REGULATION',
+    'EMPATHY',
+    'COMMUNICATION',
+    'RELATIONSHIPS',
+  ];
+  const philosophyCategories = [
+    'KNOWLEDGE',
+    'ETHICS',
+    'MEANING',
+    'SOCIETY',
+    'LIFE_PRACTICE',
+  ];
+
+  List<QuizQuestion> questionsFor(List<String> categories, String prefix) => [
+        for (var index = 0; index < categories.length; index++)
+          QuizQuestion(
+            id: '${prefix}_${index + 1}',
+            category: categories[index],
+            prompt: 'Prompt',
+            options: const ['A', 'B', 'C', 'D'],
+          ),
+      ];
+
   Widget app(String assessmentId, List<QuizQuestion> questions) => MaterialApp(
         locale: const Locale('fr'),
         supportedLocales: const [Locale('en'), Locale('ar'), Locale('fr')],
@@ -17,13 +42,10 @@ void main() {
       );
 
   testWidgets('French emotional-intelligence report localizes its guidance', (tester) async {
-    const question = QuizQuestion(
-      id: 'ei_01',
-      category: 'SELF_AWARENESS',
-      prompt: 'Prompt',
-      options: ['A', 'B', 'C', 'D'],
-    );
-    await tester.pumpWidget(app('emotional_intelligence', [question]));
+    await tester.pumpWidget(app(
+      'emotional_intelligence',
+      questionsFor(emotionalCategories, 'ei'),
+    ));
 
     expect(find.text('Rapport d’intelligence émotionnelle'), findsOneWidget);
     expect(find.textContaining('Note brièvement tes émotions'), findsOneWidget);
@@ -32,13 +54,10 @@ void main() {
   });
 
   testWidgets('French philosophy report localizes all current labels and descriptions', (tester) async {
-    const question = QuizQuestion(
-      id: 'ph_01',
-      category: 'KNOWLEDGE',
-      prompt: 'Prompt',
-      options: ['A', 'B', 'C', 'D'],
-    );
-    await tester.pumpWidget(app('philosophy', [question]));
+    await tester.pumpWidget(app(
+      'philosophy',
+      questionsFor(philosophyCategories, 'ph'),
+    ));
 
     expect(find.text('Courants philosophiques et penseurs'), findsOneWidget);
     expect(find.text('Stoïcisme'), findsOneWidget);
