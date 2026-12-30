@@ -4,7 +4,9 @@ import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
+import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
@@ -118,6 +120,31 @@ class HistoryScreen extends StatelessWidget {
                     if (savedReport != null && (entry.answers.isEmpty || hasExtendedQuestion)) {
                       Navigator.of(context).push(MaterialPageRoute<void>(
                         builder: (_) => AssessmentReportReviewScreen(report: savedReport),
+                      ));
+                      return;
+                    }
+                    if (const {
+                      'emotional_intelligence',
+                      'professional_interests',
+                      'philosophy',
+                    }.contains(entry.assessmentId)) {
+                      final catalog = [
+                        ...emotionalIntelligenceQuestions,
+                        ...professionalInterestsQuestions,
+                        ...philosophyQuestions,
+                      ];
+                      final step05Questions = <QuizQuestion>[];
+                      for (final id in entry.questionIds) {
+                        final matches = catalog.where((question) => question.id == id);
+                        if (matches.isEmpty) return;
+                        step05Questions.add(matches.first);
+                      }
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => Step05ResultScreen(
+                          assessmentId: entry.assessmentId!,
+                          answers: entry.answers,
+                          questions: step05Questions,
+                        ),
                       ));
                       return;
                     }
