@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/discover/presentation/pages/mind_mystery_screen.dart';
 
@@ -9,6 +10,8 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(
       locale: Locale('ar'),
+      supportedLocales: [Locale('en'), Locale('ar'), Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: MindMysteryScreen(),
     ));
     await tester.pumpAndSettle();
