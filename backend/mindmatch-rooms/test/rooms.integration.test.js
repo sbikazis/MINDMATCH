@@ -150,6 +150,9 @@ describe("MINDMATCH realtime room integration", () => {
       expect(hostEvent.hostAnswer).toBe(hostAnswers[index]);
       expect(hostEvent.participantAnswer).toBe(friendAnswers[index]);
       expect(friendEvent).toEqual(hostEvent);
+      const beforeConfirmation = await env.ROOMS.getByName(created.roomCode).snapshot();
+      expect(beforeConfirmation.currentQuestionIndex).toBe(index);
+      expect(beforeConfirmation.pendingRevealQuestionIndex).toBe(index);
       if (index === 0) {
         const replayReveal = nextMessage(hostSocket, "question_revealed");
         const replayAck = nextMessage(hostSocket, "question_answer_ack");
@@ -171,6 +174,21 @@ describe("MINDMATCH realtime room integration", () => {
         }));
         expect((await replayConflict).code).toBe("answer_already_locked");
       }
+      const hostConfirmAck = nextMessage(hostSocket, "reveal_confirmation_ack");
+      const friendConfirmAck = nextMessage(friendSocket, "reveal_confirmation_ack");
+      hostSocket.send(JSON.stringify({
+        type: "confirm_reveal",
+        requestId: `host-confirm-${index}`,
+        questionIndex: index,
+      }));
+      friendSocket.send(JSON.stringify({
+        type: "confirm_reveal",
+        requestId: `friend-confirm-${index}`,
+        questionIndex: index,
+      }));
+      await Promise.all([hostConfirmAck, friendConfirmAck]);
+      const confirmedSnapshot = await env.ROOMS.getByName(created.roomCode).snapshot();
+      expect(confirmedSnapshot.currentQuestionIndex).toBe(index + 1);
     }
 
     const snapshot = await env.ROOMS.getByName(created.roomCode).snapshot();

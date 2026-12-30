@@ -76,7 +76,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/v1/health") {
-      return json({ ok: true, service: "mindmatch-rooms", protocol: 2 });
+      return json({ ok: true, service: "mindmatch-rooms", protocol: 3 });
     }
 
     if (request.method === "POST" && url.pathname === "/v1/rooms") {
@@ -183,6 +183,14 @@ export class MindMatchRoom extends DurableObject {
           PRIMARY KEY (question_index, participant_id)
         )
       `);
+      ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS reveal_confirmations (
+          question_index INTEGER NOT NULL,
+          participant_id TEXT NOT NULL,
+          confirmed_at INTEGER NOT NULL,
+          PRIMARY KEY (question_index, participant_id)
+        )
+      `);
     });
   }
 
@@ -283,6 +291,11 @@ export class MindMatchRoom extends DurableObject {
     for (let index = 0; index < questionIds.length; index += 1) {
       const pair = byQuestion.get(index);
       if (!pair || pair.host === undefined || !Object.keys(pair).some((key) => key !== "host")) break;
+      const confirmations = this.ctx.storage.sql.exec(
+        "SELECT COUNT(*) AS count FROM reveal_confirmations WHERE question_index = ?",
+        index
+      ).toArray()[0].count;
+      if (confirmations < 2) break;
       const guestId = Object.keys(pair).find((key) => key !== "host");
       revealedQuestions.push({
         questionIndex: index,
@@ -291,6 +304,19 @@ export class MindMatchRoom extends DurableObject {
       });
     }
     const currentQuestionIndex = revealedQuestions.length;
+    let pendingRevealQuestionIndex = null;
+    for (let index = 0; index < questionIds.length; index += 1) {
+      const pair = byQuestion.get(index);
+      if (!pair || pair.host === undefined || !Object.keys(pair).some((key) => key !== "host")) continue;
+      const confirmations = this.ctx.storage.sql.exec(
+        "SELECT COUNT(*) AS count FROM reveal_confirmations WHERE question_index = ?",
+        index
+      ).toArray()[0].count;
+      if (confirmations < 2) {
+        pendingRevealQuestionIndex = index;
+        break;
+      }
+    }
     const finalAnswers = currentQuestionIndex === questionIds.length
       ? this.ctx.storage.sql.exec(
           "SELECT participant_id, answer FROM round_answers ORDER BY question_index ASC"
@@ -310,6 +336,7 @@ export class MindMatchRoom extends DurableObject {
       questionIds,
       currentQuestionIndex,
       revealedQuestions,
+      pendingRevealQuestionIndex,
       finalReport: currentQuestionIndex === questionIds.length ? { score: scores.host, total: questionIds.length } : null,
       createdAt: room.created_at,
       expiresAt: room.expires_at,
@@ -487,37 +514,110 @@ export class MindMatchRoom extends DurableObject {
           const host = pair.find((item) => item.participant_id === "host");
           const guest = pair.find((item) => item.participant_id !== "host");
           if (!host || !guest) { reject("invalid_round_state"); return; }
-          const nextIndex = index + 1;
-          if (nextIndex === ids.length) {
-            this.ctx.storage.sql.exec("UPDATE room SET status = 'completed' WHERE singleton = 1");
-            const answers = this.ctx.storage.sql.exec(
-              "SELECT participant_id, answer FROM round_answers ORDER BY question_index ASC"
-            ).toArray();
-            const hostAnswers = answers.filter((item) => item.participant_id === "host").map((item) => item.answer);
-            const guestAnswers = answers.filter((item) => item.participant_id !== "host").map((item) => item.answer);
-            const score = calculateMatchPercent(hostAnswers, guestAnswers);
-            this.ctx.storage.sql.exec("UPDATE participants SET score = ?, answers = '[]' WHERE role IN ('host','participant')", score);
-          }
-          const snapshot = this.snapshot();
           const reveal = {
             type: "question_revealed",
             questionIndex: index,
             hostAnswer: host.answer,
             participantAnswer: guest.answer,
-            snapshot,
+            snapshot: this.snapshot(),
           };
           this.broadcast(reveal);
-          if (nextIndex === ids.length) {
-            this.broadcast({ type: "round_completed", snapshot });
-          } else {
-            this.broadcast({ type: "question_advanced", currentQuestionIndex: nextIndex, snapshot });
-          }
         } else {
           this.broadcast({
             type: "question_waiting",
             questionIndex: index,
             answeredCount: 1,
             snapshot: this.snapshot(),
+          });
+        }
+        return;
+      }
+
+      if (message.type === "confirm_reveal") {
+        const requestId = typeof message.requestId === "string" &&
+          /^[A-Za-z0-9_-]{1,64}$/.test(message.requestId) ? message.requestId : null;
+        const reject = (code) => this.send(socket, { type: "protocol_error", code, ...(requestId ? { requestId } : {}) });
+        const index = message.questionIndex;
+        if (!requestId || !Number.isInteger(index) || index < 0) {
+          reject("invalid_reveal_confirmation");
+          return;
+        }
+        if (room.status !== "active") {
+          reject("room_not_active");
+          return;
+        }
+        const pair = this.ctx.storage.sql.exec(
+          "SELECT participant_id, answer FROM round_answers WHERE question_index = ?",
+          index
+        ).toArray();
+        if (pair.length !== 2) {
+          reject("reveal_not_ready");
+          return;
+        }
+        const confirmationCount = this.ctx.storage.sql.exec(
+          "SELECT COUNT(*) AS count FROM reveal_confirmations WHERE question_index = ?",
+          index
+        ).toArray()[0].count;
+        const snapshotBefore = this.snapshot();
+        if (snapshotBefore.pendingRevealQuestionIndex !== index ||
+            (confirmationCount >= 2)) {
+          reject("reveal_already_confirmed");
+          return;
+        }
+        try {
+          this.ctx.storage.sql.exec(
+            "INSERT INTO reveal_confirmations (question_index, participant_id, confirmed_at) VALUES (?, ?, ?)",
+            index, participant.participantId, Date.now()
+          );
+        } catch {
+          const actualCount = this.ctx.storage.sql.exec(
+            "SELECT COUNT(*) AS count FROM reveal_confirmations WHERE question_index = ?",
+            index
+          ).toArray()[0].count;
+          this.send(socket, {
+            type: "reveal_confirmation_ack",
+            requestId,
+            questionIndex: index,
+            confirmedCount: actualCount,
+          });
+          return;
+        }
+        const confirmedCount = this.ctx.storage.sql.exec(
+          "SELECT COUNT(*) AS count FROM reveal_confirmations WHERE question_index = ?",
+          index
+        ).toArray()[0].count;
+        this.send(socket, {
+          type: "reveal_confirmation_ack",
+          requestId,
+          questionIndex: index,
+          confirmedCount,
+        });
+        if (confirmedCount < 2) return;
+
+        const ids = JSON.parse(room.question_ids);
+        const nextIndex = index + 1;
+        if (nextIndex === ids.length) {
+          const answers = this.ctx.storage.sql.exec(
+            "SELECT participant_id, answer FROM round_answers ORDER BY question_index ASC"
+          ).toArray();
+          const hostAnswers = answers.filter((item) => item.participant_id === "host").map((item) => item.answer);
+          const guestAnswers = answers.filter((item) => item.participant_id !== "host").map((item) => item.answer);
+          const score = calculateMatchPercent(hostAnswers, guestAnswers);
+          this.ctx.storage.sql.exec(
+            "UPDATE room SET status = 'completed' WHERE singleton = 1"
+          );
+          this.ctx.storage.sql.exec(
+            "UPDATE participants SET score = ?, answers = '[]' WHERE role IN ('host','participant')",
+            score
+          );
+          const snapshot = this.snapshot();
+          this.broadcast({ type: "round_completed", snapshot });
+        } else {
+          const snapshot = this.snapshot();
+          this.broadcast({
+            type: "question_advanced",
+            currentQuestionIndex: nextIndex,
+            snapshot,
           });
         }
         return;

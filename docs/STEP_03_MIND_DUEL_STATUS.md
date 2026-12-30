@@ -48,3 +48,33 @@ New rooms use synchronized per-question submissions. Neither player's answer is 
 ## Validation boundary
 
 No Flutter build, static analysis, automated test, emulator, device run, or Worker deployment was performed in this pass. Source changes and test coverage have been updated, but runtime correctness and deployment remain unverified.
+# Phase 3 — Mind Duel
+
+## Protocol update
+
+- Protocol 3 adds `confirm_reveal` and `reveal_confirmation_ack`.
+- Durable Object state now stores reveal confirmations per player and question.
+- A revealed pair is not advanced until both host and participant confirm it.
+- Reconnects preserve the pending reveal and locked current answer.
+- `question_advanced` and `round_completed` occur only after two confirmations.
+- Legacy batch rooms remain available for older app versions.
+
+## Client update
+
+- The live quiz confirms a reveal after the user dismisses the answer dialog.
+- Reveal confirmation is sent through the WebSocket session.
+- The live snapshot exposes `pendingRevealQuestionIndex`.
+
+## Tests
+
+- Worker validation and integration tests passed locally: 10 Vitest integration
+  tests and 6 Node validation tests.
+- Integration coverage verifies that no advance occurs before reveal
+  confirmations.
+
+## Verification limits
+
+- A real Cloudflare deployment and two independent physical devices were not
+  available in this environment.
+- Live multiplayer completion must be verified on an actual deployed Worker
+  before the final release.

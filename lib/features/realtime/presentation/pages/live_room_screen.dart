@@ -376,6 +376,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
               answer: answer,
             );
           },
+          onLiveRevealConfirmed: (questionIndex) async {
+            final session = _session;
+            if (session == null) {
+              throw const LiveRoomException('Reconnect before confirming the reveal.');
+            }
+            await session.confirmReveal(questionIndex: questionIndex);
+          },
           onLiveRoundCompleted: (ownAnswers) async {
             if (ownAnswers.length != ids.length) {
               throw const LiveRoomException('The local answer set is incomplete.');
