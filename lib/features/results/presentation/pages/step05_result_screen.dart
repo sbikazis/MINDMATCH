@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/assessment/domain/step05_assessment_scoring.dart';
 
 class Step05ResultScreen extends StatelessWidget {
   const Step05ResultScreen({super.key, required this.assessmentId, required this.answers, required this.questions});
@@ -118,9 +119,11 @@ class Step05ResultScreen extends StatelessWidget {
       ['absurdism', 'Absurdism', 'العبثية', 'Absurdisme', 'Albert Camus', 'ألبير كامو', 'Albert Camus', 'Face the tension between the search for meaning and an uncertain universe with honesty and courage.', 'مواجهة التوتر بين البحث عن المعنى وعالم غير يقيني بصدق وشجاعة.', 'Affronter avec honnêteté et courage la tension entre la quête de sens et l’incertitude du monde.'],
     ];
 
-    double responseScore(List<int> values) => values.isEmpty
-        ? 0
-        : (values.reduce((a, b) => a + b) / (values.length * 3)).clamp(0.0, 1.0);
+    final scoring = scoreStep05Assessment(
+      assessmentId: assessmentId,
+      questions: questions,
+      answers: answers,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(_title(language))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
@@ -133,7 +136,7 @@ class Step05ResultScreen extends StatelessWidget {
             Text(labels[entry.key] ?? entry.key, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(ar
-                ? 'مؤشر الاستجابة: ${(responseScore(entry.value) * 100).round()}٪'
+                ? 'مؤشر الاستجابة: ${(scoring.dimensionScores[entry.key] ?? 0).round()}٪'
                 : fr
                     ? 'Indicateur des réponses : ${(responseScore(entry.value) * 100).round()} %'
                     : 'Response tendency: ${(responseScore(entry.value) * 100).round()}%'),
@@ -141,7 +144,7 @@ class Step05ResultScreen extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: responseScore(entry.value),
+                value: (scoring.dimensionScores[entry.key] ?? 0) / 100,
                 minHeight: 9,
                 backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               ),
