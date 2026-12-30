@@ -16,13 +16,14 @@ import 'package:mindmatch/features/results/presentation/pages/result_screen.dart
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.onLiveRoundCompleted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.onLiveRevealConfirmed,this.onLiveRoundCompleted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
   final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
   final Future<Map<String, dynamic>> Function(int questionIndex, int answer)? onLiveQuestionSubmitted;
+  final Future<void> Function(int questionIndex)? onLiveRevealConfirmed;
   final Future<void> Function(List<int> answers)? onLiveRoundCompleted;
   final List<int> initialAnswers;
   final int initialQuestionIndex;
@@ -110,6 +111,10 @@ class _QuizScreenState extends State<QuizScreen>{
           ),
         );
         if (!mounted) return;
+        final confirmReveal = widget.onLiveRevealConfirmed;
+        if (confirmReveal != null) {
+          await confirmReveal(_current);
+        }
         _liveCurrentQuestionRevealed = true;
       } catch (error) {
         if (mounted) {

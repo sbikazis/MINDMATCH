@@ -50,6 +50,8 @@ jobs:
         run: flutter --version
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Audit bundled assets
+        run: python3 tools/audit_mindmatch_assets.py
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test

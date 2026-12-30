@@ -45,6 +45,7 @@ class LiveRoomSnapshot {
     required this.participants,
     this.currentQuestionIndex = 0,
     this.revealedQuestions = const [],
+    this.pendingRevealQuestionIndex,
     this.finalReport,
   });
   final String roomCode;
@@ -54,6 +55,7 @@ class LiveRoomSnapshot {
   final List<LiveRoomParticipant> participants;
   final int currentQuestionIndex;
   final List<Map<String, dynamic>> revealedQuestions;
+  final int? pendingRevealQuestionIndex;
   final Map<String, dynamic>? finalReport;
 
   Map<String, dynamic> toJson() => {
@@ -63,6 +65,7 @@ class LiveRoomSnapshot {
         'questionIds': questionIds,
         'currentQuestionIndex': currentQuestionIndex,
         'revealedQuestions': revealedQuestions,
+        'pendingRevealQuestionIndex': pendingRevealQuestionIndex,
         'finalReport': finalReport,
         'participants': participants.map((person) => {
               'id': person.id,
@@ -103,6 +106,8 @@ class LiveRoomSnapshot {
               ),
             )
           : const [],
+      pendingRevealQuestionIndex:
+          (json['pendingRevealQuestionIndex'] as num?)?.toInt(),
       finalReport: json['finalReport'] is Map
           ? Map<String, dynamic>.from(json['finalReport'] as Map)
           : null,
@@ -477,7 +482,8 @@ class LiveRoomSession {
     if (requestId is! String) return;
     final completer = _pendingSubmissions[requestId];
     if (completer != null && !completer.isCompleted) {
-      if (message['type'] == 'answers_ack') {
+      if (message['type'] == 'answers_ack' ||
+          message['type'] == 'reveal_confirmation_ack') {
         completer.complete();
       } else if (message['type'] == 'protocol_error') {
         completer.completeError(
@@ -551,6 +557,29 @@ class LiveRoomSession {
     } finally {
       _pendingQuestionAnswers.remove(requestId);
       _pendingReveals.remove(questionIndex);
+    }
+
+    Future<void> confirmReveal({
+      required int questionIndex,
+    }) async {
+      final requestId =
+          '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+      final completer = Completer<void>();
+      _pendingSubmissions[requestId] = completer;
+      try {
+        _send({
+          'type': 'confirm_reveal',
+          'requestId': requestId,
+          'questionIndex': questionIndex,
+        });
+        await completer.future.timeout(const Duration(seconds: 15));
+      } on TimeoutException {
+        throw const LiveRoomException(
+          'The server did not confirm that both players saw the reveal.',
+        );
+      } finally {
+        _pendingSubmissions.remove(requestId);
+      }
     }
   }
 

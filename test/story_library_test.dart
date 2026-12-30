@@ -16,4 +16,31 @@ void main() {
       expect(story.nodes.values.every((node) => node.body.en.isNotEmpty), isTrue);
     }
   });
+
+  test('branched story graphs contain reachable alternate endings', () {
+    for (final story in StoryLibrary.all) {
+      final start = story.nodes[story.startNodeId];
+      expect(start, isNotNull, reason: story.id);
+      expect(start!.choices, hasLength(2), reason: story.id);
+      final visited = <String>{};
+      final pending = <String>[story.startNodeId];
+      while (pending.isNotEmpty) {
+        final id = pending.removeLast();
+        if (!visited.add(id)) continue;
+        final node = story.nodes[id];
+        if (node == null) continue;
+        for (final choice in node.choices) {
+          if (story.endings.containsKey(choice.nextNodeId) ||
+              story.nodes.containsKey(choice.nextNodeId)) {
+            pending.add(choice.nextNodeId);
+          }
+        }
+      }
+      expect(
+        story.endings.keys.where(visited.contains).toSet(),
+        hasLength(2),
+        reason: story.id,
+      );
+    }
+  });
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class MindJourneyScreen extends StatefulWidget {
@@ -253,8 +254,12 @@ class _MindJourneyScreenState extends State<MindJourneyScreen> {
       if (image != null)
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: Image.asset(image, width: 46, height: 46, fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21)),
+          child: MindMatchAssetImage(
+            assetPath: image,
+            width: 46,
+            height: 46,
+            fallbackIcon: icon,
+          ),
         )
       else
         Icon(icon, color: unlocked ? mindGold : mindMuted, size: 21),
