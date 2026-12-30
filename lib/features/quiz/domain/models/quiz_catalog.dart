@@ -18,6 +18,8 @@ class QuizPack {
     if (core.isNotEmpty) return core.first;
     final lab = personalityLabQuestions.where((q) => q.id == id);
     if (lab.isNotEmpty) return lab.first;
+    final identity = personalityIdentityExtraQuestions.where((q) => q.id == id);
+    if (identity.isNotEmpty) return identity.first;
     return [...emotionalIntelligenceQuestions, ...professionalInterestsQuestions, ...philosophyQuestions].firstWhere((q) => q.id == id);
   }).toList(growable: false);
 }
