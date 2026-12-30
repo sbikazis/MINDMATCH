@@ -16,7 +16,7 @@ void main() {
     expect(quizPacks, hasLength(22));
     for (final pack in quizPacks) {
       expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : const {'emotional_intelligence','professional_interests','philosophy'}.contains(pack.id) ? 30 : 7));
-      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
+      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
     }
   });
 
