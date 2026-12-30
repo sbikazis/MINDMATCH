@@ -43,7 +43,7 @@ void main() {
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
       expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 80 : 7));
-      expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
+      expect(pack.questions.every((question) => personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question)), isTrue);
     }
   });
 
