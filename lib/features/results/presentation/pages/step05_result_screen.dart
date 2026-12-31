@@ -138,8 +138,8 @@ class Step05ResultScreen extends StatelessWidget {
             Text(ar
                 ? 'مؤشر الاستجابة: ${(scoring.dimensionScores[entry.key] ?? 0).round()}٪'
                 : fr
-                    ? 'Indicateur des réponses : ${(responseScore(entry.value) * 100).round()} %'
-                    : 'Response tendency: ${(responseScore(entry.value) * 100).round()}%'),
+                    ? 'Indicateur des réponses : ${(scoring.dimensionScores[entry.key] ?? 0).round()} %'
+                    : 'Response tendency: ${(scoring.dimensionScores[entry.key] ?? 0).round()}%'),
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
