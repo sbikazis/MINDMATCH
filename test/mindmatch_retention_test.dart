@@ -32,4 +32,22 @@ void main() {
       0,
     );
   });
+  test('streak crosses month and year boundaries correctly', () {
+    final days = <String>{'2026-12-30', '2026-12-31', '2027-01-01'};
+    expect(
+      MindMatchRetention.calculateCurrentStreak(days, DateTime(2027, 1, 1)),
+      3,
+    );
+  });
+
+  test('completion today is included without requiring yesterday', () {
+    expect(
+      MindMatchRetention.calculateCurrentStreak(
+        <String>{'2026-11-24'},
+        DateTime(2026, 11, 24),
+      ),
+      1,
+    );
+  });
+
 }
