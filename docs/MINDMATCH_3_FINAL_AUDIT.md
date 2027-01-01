@@ -31,5 +31,7 @@
 
 - Asset audit: passed.
 - Backend Vitest suite: 10 test files/cases passed, with 6 Node validation tests passed.
-- Flutter validation: running on GitHub Actions on the PR head.
-- Android APK/AAB build: pending the same GitHub Actions run.
+- Flutter analyze and test validation: passed in GitHub Actions run [53187553371](https://github.com/sbikazis/MINDMATCH/actions/runs/53187553371).
+- Android emulator startup and APK build: passed in the same GitHub Actions run.
+- iOS build: passed in the same GitHub Actions run.
+- Android APK and AAB release build: passed in GitHub Actions run [53188436797](https://github.com/sbikazis/MINDMATCH/actions/runs/53188436797).

@@ -10,10 +10,10 @@ MINDMATCH 3.0 implementation is integrated on `feature/mm3-completion` and the e
 | Completion branch | `feature/mm3-completion` |
 | PR | [#43](https://github.com/sbikazis/MINDMATCH/pull/43) |
 | Release branch | `release/mindmatch3-final` |
-| Merge commit | Pending merge |
-| Flutter CI | Running |
-| Android APK | Pending verified GitHub Actions artifact |
-| Android AAB | Pending verified GitHub Actions artifact |
+| Merge commit | `2bbc38b64a2ace38e9d1415e3210f4637ee7f6b9` |
+| Flutter CI | Passed |
+| Android APK | Available from GitHub Actions artifact `18421052886` |
+| Android AAB | Available from GitHub Actions artifact `18421776780` |
 
 ## Completed features
 
@@ -41,9 +41,13 @@ MINDMATCH 3.0 implementation is integrated on `feature/mm3-completion` and the e
 - Asset audit passed locally.
 - Backend Vitest suite passed with 10 tests.
 - Backend Node validation suite passed with 6 tests.
-- Flutter analysis, Flutter tests, emulator startup, APK build, and AAB build are being verified by GitHub Actions.
+- Flutter analysis and 129 automated tests passed in GitHub Actions run [53187553371](https://github.com/sbikazis/MINDMATCH/actions/runs/53187553371).
+- Android emulator startup, APK build, and iOS build passed in the same run.
+- Release-mode Android APK and AAB builds passed in GitHub Actions run [53188436797](https://github.com/sbikazis/MINDMATCH/actions/runs/53188436797).
+- APK artifact: [MINDMATCH-3.0-Final-APK](https://api.github.com/repos/sbikazis/MINDMATCH/actions/artifacts/18421052886/zip)
+- AAB artifact: [MINDMATCH-3.0-Final-AAB](https://api.github.com/repos/sbikazis/MINDMATCH/actions/artifacts/18421776780/zip)
 - A local Flutter/Dart bootstrap could not complete because the machine's official storage endpoints returned HTTP 403/404; GitHub Actions provides an official Flutter SDK environment for verified builds.
 
 ## Remaining limitations
 
-- Merge, merge commit, and release artifacts will remain pending until required CI and repository authorization checks succeed.
+- No critical remaining implementation limitation is known. The APK/AAB artifacts require GitHub Actions authentication to download.
