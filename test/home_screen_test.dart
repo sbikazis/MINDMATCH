@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 
@@ -13,17 +14,12 @@ void main() {
   });
 
   testWidgets('home opens Mind Duel and explains that live rooms need configuration', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Can you read your friend’s mind?'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    // The screen restores its secure-storage draft asynchronously.
-    // Wait for the choose-stage action to become available before asserting it.
-    for (var attempt = 0; attempt < 30 && find.text('Play solo').evaluate().isEmpty; attempt++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await tester.pumpAndSettle();
 
     expect(find.text('Play solo'), findsOneWidget);
     expect(find.text('Create an invite'), findsOneWidget);
