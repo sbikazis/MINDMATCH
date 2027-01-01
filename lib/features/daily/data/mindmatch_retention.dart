@@ -19,6 +19,7 @@ class MindMatchRetention {
   );
   bool _loaded = false;
   Set<String> _completedDays = <String>{};
+  Future<void> _writeQueue = Future<void>.value();
 
   String _dayKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -56,18 +57,21 @@ class MindMatchRetention {
     if (ordered.length > 400) {
       _completedDays = ordered.skip(ordered.length - 400).toSet();
     }
-    try {
-      final file = await _dataFile();
-      final temporary = File('${file.path}.tmp');
-      await temporary.writeAsString(
-        jsonEncode(<String, Object>{'completedDays': _completedDays.toList()..sort()}),
-        flush: true,
-      );
-      if (await file.exists()) await file.delete();
-      await temporary.rename(file.path);
-    } catch (_) {
-      // Keep the in-memory streak for this session if storage is unavailable.
-    }
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        final file = await _dataFile();
+        final temporary = File('${file.path}.tmp');
+        await temporary.writeAsString(
+          jsonEncode(<String, Object>{'completedDays': _completedDays.toList()..sort()}),
+          flush: true,
+        );
+        // Serialize writes and replace only after the new snapshot is complete.
+        await temporary.rename(file.path);
+      } catch (_) {
+        // Keep the in-memory streak for this session if storage is unavailable.
+      }
+    });
+    await _writeQueue;
     _refresh(date);
   }
 
