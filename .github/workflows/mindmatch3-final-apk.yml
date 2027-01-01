@@ -50,8 +50,10 @@ jobs:
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
-      - name: Generate Android and iOS app icons from logo.png
-        run: dart run flutter_launcher_icons
+      - name: Prepare iOS icon catalog and generate app icons
+        run: |
+          mkdir -p ios/Runner/Assets.xcassets/AppIcon.appiconset
+          dart run flutter_launcher_icons
 
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
