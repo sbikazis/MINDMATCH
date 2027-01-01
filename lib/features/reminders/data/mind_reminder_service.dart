@@ -213,13 +213,16 @@ class MindReminderService {
   Future<void> _persist() async {
     try {
       final file = await _settingsFile();
-      await file.writeAsString(jsonEncode({
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(jsonEncode({
         'version': 2,
         'enabled': settings.enabled,
         'hour': settings.hour,
         'minute': settings.minute,
         'languageCode': settings.languageCode,
       }), flush: true);
+      // Avoid leaving a truncated settings file if the app closes mid-write.
+      await temporary.rename(file.path);
     } catch (_) {
       // Scheduling remains available for the current installation session.
     }

@@ -89,7 +89,9 @@ jobs:
       - name: Build validated release-mode APK (no emulator/device simulation)
         env:
           MINDMATCH_SKIP_VITAL_LINT: '1'
-        run: flutter build apk --release --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.pubget.workers.dev
+        run: |
+          flutter build apk --release --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.pubget.workers.dev
+          flutter build appbundle --release --dart-define=MINDMATCH_ROOMS_BASE_URL=https://mindmatch-rooms.pubget.workers.dev
 
       - name: Write build information
         shell: bash
@@ -112,5 +114,13 @@ jobs:
         with:
           name: MINDMATCH-3.0-Final-APK
           path: build/final-delivery/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload final Android App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: MINDMATCH-3.0-Final-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30

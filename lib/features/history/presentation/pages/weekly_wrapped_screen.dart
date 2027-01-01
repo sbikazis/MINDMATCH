@@ -10,7 +10,8 @@ class WeeklyWrappedScreen extends StatelessWidget {
     final lang = Localizations.localeOf(context).languageCode;
     final rtl = lang == 'ar';
     String copy(String en, String ar, String fr) => lang == 'ar' ? ar : lang == 'fr' ? fr : en;
-    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    final now = DateTime.now();
+    final cutoff = now.subtract(const Duration(days: 7));
     return Directionality(
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
@@ -23,7 +24,8 @@ class WeeklyWrappedScreen extends StatelessWidget {
         body: ValueListenableBuilder<List<QuizHistoryEntry>>(
           valueListenable: MindMatchHistory.instance.entries,
           builder: (context, entries, _) {
-            final recent = entries.where((entry) => !entry.completedAt.isBefore(cutoff)).toList();
+            final recent = entries.where((entry) =>
+              !entry.completedAt.isBefore(cutoff) && !entry.completedAt.isAfter(now)).toList();
             final totalAnswers = recent.fold<int>(0, (sum, entry) => sum + entry.answers.length);
             final matches = recent.where((entry) => entry.matchPercent != null).toList();
             final averageMatch = matches.isEmpty ? null :

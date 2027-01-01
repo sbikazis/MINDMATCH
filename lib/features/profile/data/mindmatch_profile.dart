@@ -166,7 +166,7 @@ class MindMatchProfile {
         jsonEncode(snapshot.value.toJson()),
         flush: true,
       );
-      if (await file.exists()) await file.delete();
+      // Replace the previous snapshot only after the new file is fully written.
       await temporary.rename(file.path);
     });
     return _writeQueue;
