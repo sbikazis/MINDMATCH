@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mindmatch/app/app_locale.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/core/widgets/mindmatch_asset_image.dart';
 import 'package:mindmatch/features/profile/data/mindmatch_profile.dart';
 import 'package:mindmatch/features/profile/presentation/pages/privacy_settings_screen.dart';
 import 'package:mindmatch/core/assessment/assessment_record.dart';
@@ -12,6 +13,7 @@ import 'package:mindmatch/features/history/presentation/pages/history_screen.dar
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/journey/presentation/mind_journey_screen.dart';
 import 'package:mindmatch/features/reminders/presentation/reminder_settings_screen.dart';
+import 'package:mindmatch/features/history/presentation/pages/weekly_wrapped_screen.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -61,7 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadProfile() async {
-    await MindMatchProfile.instance.load();
+    await Future.wait([MindMatchProfile.instance.load(), MindMatchJourney.instance.load()]);
     if (!mounted) return;
     final profile = MindMatchProfile.instance.snapshot.value;
     _nameController.text = profile.displayName;
@@ -80,16 +82,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _saveProfile() async {
     setState(() => _saving = true);
-    await MindMatchProfile.instance.update(
-      displayName: _nameController.text,
-      bio: _bioController.text,
-      region: _regionController.text,
-    );
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppStrings.of(context).t('profileSaved'))),
-    );
+    try {
+      await MindMatchProfile.instance.update(
+        displayName: _nameController.text,
+        bio: _bioController.text,
+        region: _regionController.text,
+      );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.of(context).t('profileSaved'))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      final language = AppStrings.of(context).languageCode;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(language == 'ar'
+            ? 'تعذر حفظ الملف الشخصي. يرجى المحاولة مرة أخرى.'
+            : language == 'fr'
+                ? 'Impossible d’enregistrer le profil. Réessaie.'
+                : 'Could not save the profile. Please try again.')),
+      );
+    }
   }
 
   @override
@@ -104,21 +119,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(s.t('profileEyebrow'), style: TextStyle(color: mindLilac, fontSize: 10, letterSpacing: language == 'ar' ? 0 : 1.5, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             Text(s.t('profileTitle'), style: TextStyle(fontSize: 29, height: 1.15, fontWeight: FontWeight.w900, letterSpacing: language == 'ar' ? 0 : -.6)),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: MindMatchAssetImage(
+                assetPath: 'assets/images/home/mind_passport_constellation.webp',
+                height: 154,
+                width: double.infinity,
+                fallbackIcon: Icons.account_circle_outlined,
+              ),
+            ),
+            const SizedBox(height: 18),
             ValueListenableBuilder<MindMatchProfileSnapshot>(
               valueListenable: MindMatchProfile.instance.snapshot,
-              builder: (context, profile, _) => Container(
+              builder: (context, profile, _) => ValueListenableBuilder<MindJourneySnapshot>(
+                valueListenable: MindMatchJourney.instance.snapshot,
+                builder: (context, journey, _) => Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(25),
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
-                  border: Border.all(color: const Color(0xFF725A9B)),
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                    colors: journey.level >= 4
+                      ? const [Color(0xFF493B70), Color(0xFF1A1628)]
+                      : const [Color(0xFF3A2A5B), Color(0xFF1A1628)]),
+                  border: Border.all(color: journey.level >= 2 ? mindGold.withOpacity(.7) : const Color(0xFF725A9B)),
                 ),
                 child: Column(children: [
                   Stack(alignment: Alignment.bottomRight, children: [
                     Container(
                       width: 84, height: 84, alignment: Alignment.center,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18), border: Border.all(color: mindLilac.withOpacity(.65), width: 2)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: mindPurple.withOpacity(.18),
+                        border: Border.all(color: journey.level >= 2 ? mindGold : mindLilac.withOpacity(.65), width: journey.level >= 2 ? 3 : 2)),
                       clipBehavior: Clip.antiAlias,
                       child: profile.avatarPath.isNotEmpty && File(profile.avatarPath).existsSync()
                           ? Image.file(File(profile.avatarPath), width: 84, height: 84, fit: BoxFit.cover)
@@ -131,6 +162,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ]),
                   const SizedBox(height: 12),
                   Text(profile.displayName.isEmpty ? s.t('guestMode') : profile.displayName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(language == 'ar' ? 'المستوى ${journey.level} · ${journey.totalXp} XP' : language == 'fr' ? 'Niveau ${journey.level} · ${journey.totalXp} XP' : 'Level ${journey.level} · ${journey.totalXp} XP',
+                    style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+                  if (journey.level >= 3) ...[
+                    const SizedBox(height: 7),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: mindGold.withOpacity(.12), borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: mindGold.withOpacity(.45))),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.military_tech_rounded, color: mindGold, size: 13),
+                        const SizedBox(width: 5),
+                        Text(language == 'ar' ? 'شارة باحث المنظورات' : language == 'fr' ? 'Badge chercheur de perspectives' : 'Perspective Seeker badge',
+                          style: const TextStyle(color: mindGold, fontSize: 9, fontWeight: FontWeight.w900)),
+                      ]),
+                    ),
+                  ],
                   if (profile.region.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(profile.region, style: const TextStyle(color: mindMuted, fontSize: 12)),
@@ -148,6 +196,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(s.t('localPrivate'), style: const TextStyle(color: mindLilac, fontSize: 9, fontWeight: FontWeight.w900)),
                   ),
                 ]),
+              ),
               ),
             ),
             const SizedBox(height: 14),
@@ -269,6 +318,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: FilledButton.styleFrom(backgroundColor: mindPurple, foregroundColor: const Color(0xFF160F25), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               ),
             ),
+            const SizedBox(height: 22),
+            Text(language == 'ar' ? 'تقاريرك وإنجازاتك' : language == 'fr' ? 'Rapports et progression' : 'REPORTS & PROGRESS',
+              style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1)),
+            const SizedBox(height: 9),
+            Container(
+              decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(18), border: Border.all(color: mindBorder)),
+              child: Column(children: [
+                ListTile(
+                  leading: const Icon(Icons.library_books_outlined, color: mindLilac),
+                  title: Text(language == 'ar' ? 'مكتبة التقارير' : language == 'fr' ? 'Bibliothèque de rapports' : 'Report library',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'راجع نتائجك وتقارير الاختبارات السابقة' : language == 'fr' ? 'Consulte tes résultats précédents' : 'Review saved assessment results',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HistoryScreen())),
+                ),
+                const Divider(height: 1, color: Color(0xFF352B4A)),
+                ListTile(
+                  leading: const Icon(Icons.auto_awesome_rounded, color: mindGold),
+                  title: Text('Weekly Wrapped', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                  subtitle: Text(language == 'ar' ? 'ملخص نشاطك خلال آخر سبعة أيام' : language == 'fr' ? 'Ton récap des sept derniers jours' : 'Your last seven days at a glance',
+                    style: const TextStyle(color: mindMuted, fontSize: 10)),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyWrappedScreen())),
+                ),
+              ]),
+            ),
             const SizedBox(height: 25),
             Text(s.t('settingsTitle'), style: TextStyle(color: mindLilac, fontSize: 12, letterSpacing: language == 'ar' ? 0 : 1.1, fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -313,7 +389,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: const Icon(Icons.shield_outlined, color: mindLilac),
                   title: Text(s.t('privacySetting'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                   subtitle: Text(s.t('privacySettingBody'), style: const TextStyle(color: mindMuted, fontSize: 10)),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 16),
+                  trailing: const Icon(Icons.arrow_forward_ios_rounded, color: mindMuted, size: 15),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => const PrivacySettingsScreen(),
                   )),
@@ -328,7 +404,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ]),
             ),
             const SizedBox(height: 20),
-            Center(child: Text('MINDMATCH  ·  2.0', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+            Center(child: Text('MINDMATCH  ·  3.0', style: const TextStyle(color: mindMuted, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
           ],
         ),
       ),

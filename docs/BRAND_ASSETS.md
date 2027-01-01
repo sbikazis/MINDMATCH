@@ -1,18 +1,41 @@
 # MINDMATCH brand assets
 
-## App mark
+## Shared visual identity
 
-The MINDMATCH mark combines two people into an M-shaped connection, with a heart at the center to represent friendship and compatibility.
+The app theme is the source of truth for the MINDMATCH 3.0 palette:
 
-- Deep background: `#0B091B`
-- Pink: `#E83FA5`
-- Blue: `#3B9EF2`
-- Violet: `#8E55E8`
+| Token | Value |
+|---|---|
+| Void | `#090817` |
+| Surface | `#14112A` |
+| Raised | `#201A3B` |
+| Violet | `#7957FF` |
+| Lilac | `#B8A5FF` |
+| Magenta | `#F45BCB` |
+| Cyan | `#53DDF2` |
+| Gold | `#F5C76A` |
+| Success | `#62D6A4` |
+| Border | `#39314F` |
+| Primary text | `#F7F4FF` |
+| Secondary text | `#B9B3CC` |
 
-## Platform status
+The MINDMATCH mark uses two interlocking forms to suggest two minds meeting, with a central heart and a small gold accent. Android launcher vectors and the editable iOS SVG use the shared palette above.
 
-- Android: legacy vector launcher icon and Android 8+ adaptive launcher icon are included.
-- iOS: editable SVG brand artwork is included in `MindMatchBrand.imageset`.
-- Still required: export and configure the required 1024 × 1024 PNG in the iOS `AppIcon.appiconset`, then verify the icon in Xcode and on physical devices.
+## Platform assets
 
-The editable SVG is artwork, not a substitute for the App Store PNG icon.
+- Android: vector launcher icon and Android 8+ adaptive launcher icon are configured.
+- iOS: editable SVG artwork is included in `MindMatchBrand.imageset`.
+- Still required for an iOS release: export and configure the required 1024 × 1024 PNG in `AppIcon.appiconset`, then verify in Xcode and on physical devices.
+
+## Illustration status
+
+- The current app uses native Flutter vector icons, gradients, and custom card compositions; it does not yet ship a complete raster illustration pack.
+- Story illustration production prompts are content briefs, not generated or integrated artwork.
+- Do not describe those briefs as finished image assets.
+
+## Accessibility direction
+
+- Keep interactive targets at least 48dp.
+- Use text as well as colour to communicate status.
+- Preserve readable contrast, responsive text, and Arabic RTL reading order.
+- Keep decorative artwork out of semantic reading order.

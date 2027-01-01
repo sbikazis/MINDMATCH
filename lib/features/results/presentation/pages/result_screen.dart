@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
@@ -87,6 +88,20 @@ class _ResultScreenState extends State<ResultScreen>{
   void initState(){
     super.initState();
     if(widget.saveToHistory){
+      final report = widget.incomingChallenge == null
+          ? AssessmentEngine.evaluateLegacyChoices(
+              assessmentId: 'quiz_reflection',
+              title: 'Quiz reflection',
+              questions: widget.quizQuestions,
+              answers: widget.answers,
+            )
+          : AssessmentEngine.evaluateCompatibility(
+              assessmentId: 'friendship_match',
+              title: 'Friendship match',
+              questions: widget.quizQuestions,
+              answers: widget.answers,
+              otherAnswers: widget.incomingChallenge!.answers,
+            );
       final questionIds = widget.quizQuestions
           .map((question) => question.id)
           .toList(growable: false);
@@ -94,6 +109,14 @@ class _ResultScreenState extends State<ResultScreen>{
         answers: widget.answers,
         questionIds: questionIds,
         friendAnswers: widget.incomingChallenge?.answers,
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        overallScore: report.overallScore,
+        dimensionScores: {
+          for (final dimension in report.dimensions)
+            dimension.key: dimension.score,
+        },
+        assessmentReport: report.toJson(),
       ));
       final completedAt = DateTime.now();
       unawaited(LocalAssessmentRepository.instance.save(AssessmentRecord(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
+import 'package:mindmatch/features/challenges/presentation/mind_duel_screen.dart';
 import 'package:mindmatch/features/daily/data/mindmatch_retention.dart';
 import 'package:mindmatch/features/daily/presentation/daily_mind_moment_screen.dart';
 import 'package:mindmatch/features/discover/presentation/pages/custom_challenge_screen.dart';
@@ -117,6 +118,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         title: _copy(language, 'Mind Mystery', 'لغز العقول', 'Mystère mental'),
                         description: _copy(language, 'One new logic or lateral-thinking puzzle each day, with a helpful explanation.', 'لغز جديد يومياً في المنطق أو التفكير الجانبي، مع شرح للإجابة.', 'Une énigme de logique ou de réflexion chaque jour, avec une explication.'),
                         onTap: () => _open(const MindMysteryScreen()),
+                      ),
+                      const SizedBox(height: 10),
+                      _ActivityCard(
+                        icon: Icons.groups_rounded,
+                        color: mindMagenta,
+                        title: _copy(language, 'Mind Duel', 'مواجهة العقول', 'Duel des esprits'),
+                        description: _copy(language, 'Play solo or challenge a friend with a private invitation code.', 'العب منفرداً أو تحدَّ صديقاً برمز دعوة خاص.', 'Joue en solo ou défie un ami avec un code d’invitation privé.'),
+                        onTap: () => _open(const MindDuelScreen()),
                       ),
                       const SizedBox(height: 10),
                       if (LiveRoomClient.isConfigured) ...[

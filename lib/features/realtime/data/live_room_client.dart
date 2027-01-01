@@ -43,18 +43,30 @@ class LiveRoomSnapshot {
     required this.expiresAt,
     required this.questionIds,
     required this.participants,
+    this.currentQuestionIndex = 0,
+    this.revealedQuestions = const [],
+    this.pendingRevealQuestionIndex,
+    this.finalReport,
   });
   final String roomCode;
   final String status;
   final DateTime expiresAt;
   final List<String> questionIds;
   final List<LiveRoomParticipant> participants;
+  final int currentQuestionIndex;
+  final List<Map<String, dynamic>> revealedQuestions;
+  final int? pendingRevealQuestionIndex;
+  final Map<String, dynamic>? finalReport;
 
   Map<String, dynamic> toJson() => {
         'roomCode': roomCode,
         'status': status,
         'expiresAt': expiresAt.millisecondsSinceEpoch,
         'questionIds': questionIds,
+        'currentQuestionIndex': currentQuestionIndex,
+        'revealedQuestions': revealedQuestions,
+        'pendingRevealQuestionIndex': pendingRevealQuestionIndex,
+        'finalReport': finalReport,
         'participants': participants.map((person) => {
               'id': person.id,
               'name': person.name,
@@ -86,6 +98,19 @@ class LiveRoomSnapshot {
                       )),
             )
           : const [],
+      currentQuestionIndex: (json['currentQuestionIndex'] as num?)?.toInt() ?? 0,
+      revealedQuestions: json['revealedQuestions'] is List
+          ? List<Map<String, dynamic>>.unmodifiable(
+              (json['revealedQuestions'] as List).whereType<Map>().map(
+                (item) => Map<String, dynamic>.from(item),
+              ),
+            )
+          : const [],
+      pendingRevealQuestionIndex:
+          (json['pendingRevealQuestionIndex'] as num?)?.toInt(),
+      finalReport: json['finalReport'] is Map
+          ? Map<String, dynamic>.from(json['finalReport'] as Map)
+          : null,
     );
   }
 }
@@ -142,6 +167,8 @@ class LiveRoomCredentials {
 
 class LiveRoomCredentialStore {
   static const _key = 'mindmatch.live_room_credentials.v1';
+  static const _draftKey = 'mindmatch.live_room_draft.v1';
+  static const _completedKey = 'mindmatch.live_room_completed.v1';
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   static Future<void> save(LiveRoomCredentials credentials) =>
@@ -169,13 +196,65 @@ class LiveRoomCredentialStore {
   }
 
   static Future<void> clear() => _storage.delete(key: _key);
+
+  static Future<bool> wasCompletionRecorded(String roomCode) async =>
+      await _storage.read(key: _completedKey) == roomCode;
+
+  static Future<void> markCompletionRecorded(String roomCode) =>
+      _storage.write(key: _completedKey, value: roomCode);
+
+  static Future<void> saveProgress({
+    required String roomCode,
+    required List<String> questionIds,
+    required int currentIndex,
+    required List<int> answers,
+  }) => _storage.write(key: _draftKey, value: jsonEncode({
+        'roomCode': roomCode,
+        'questionIds': questionIds,
+        'currentIndex': currentIndex,
+        'answers': answers,
+      }));
+
+  static Future<Map<String, dynamic>?> loadProgress({
+    required String roomCode,
+    required List<String> questionIds,
+  }) async {
+    final raw = await _storage.read(key: _draftKey);
+    if (raw == null) return null;
+    try {
+      final value = jsonDecode(raw);
+      if (value is! Map<String, dynamic> ||
+          value['roomCode'] != roomCode ||
+          value['questionIds'] is! List ||
+          value['answers'] is! List ||
+          !(value['questionIds'] as List).every((id) => id is String) ||
+          !(value['answers'] as List).every((answer) => answer is int && answer >= 0 && answer <= 3)) {
+        return null;
+      }
+      final ids = (value['questionIds'] as List).cast<String>();
+      final answers = (value['answers'] as List).cast<int>();
+      if (ids.length != questionIds.length ||
+          !List.generate(ids.length, (index) => ids[index] == questionIds[index]).every((same) => same) ||
+          answers.length > ids.length) return null;
+      final currentIndex = (value['currentIndex'] as num?)?.toInt() ?? answers.length;
+      return {
+        'currentIndex': currentIndex.clamp(0, ids.length - 1),
+        'answers': List<int>.unmodifiable(answers),
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> clearProgress() => _storage.delete(key: _draftKey);
 }
 
 class LiveRoomEvent {
-  const LiveRoomEvent(this.type, {this.snapshot, this.code});
+  const LiveRoomEvent(this.type, {this.snapshot, this.code, this.answeredCount});
   final String type;
   final LiveRoomSnapshot? snapshot;
   final String? code;
+  final int? answeredCount;
 
   factory LiveRoomEvent.fromJson(Map<String, dynamic> json) {
     final rawSnapshot = json['snapshot'];
@@ -185,6 +264,7 @@ class LiveRoomEvent {
           ? LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot))
           : null,
       code: json['code'] as String?,
+      answeredCount: (json['answeredCount'] as num?)?.toInt(),
     );
   }
 }
@@ -208,7 +288,7 @@ class LiveRoomClient {
 
   static const _configuredUrl = String.fromEnvironment(
     'MINDMATCH_ROOMS_BASE_URL',
-    defaultValue: 'https://mindmatch-rooms.pubget.workers.dev',
+    defaultValue: '',
   );
 
   static Uri? get _baseUri {
@@ -272,15 +352,12 @@ class LiveRoomClient {
 
   static Future<LiveRoomCredentials> create({
     required List<String> questionIds,
-    required List<int> hostAnswers,
   }) async {
-    if (questionIds.length != hostAnswers.length ||
-        !const [7, 14, 28].contains(questionIds.length)) {
+    if (!const [7, 14, 28, 50].contains(questionIds.length)) {
       throw const LiveRoomException('This round cannot be used for a live room.');
     }
     final json = await _post('/v1/rooms', {
       'questionIds': questionIds,
-      'hostAnswers': hostAnswers,
     });
     return LiveRoomCredentials(
       roomCode: json['roomCode'] as String,
@@ -358,24 +435,67 @@ class LiveRoomSession {
   Stream<Map<String, dynamic>> events;
   late final StreamSubscription<Map<String, dynamic>> _ackSubscription;
   final Map<String, Completer<void>> _pendingSubmissions = {};
+  final Map<String, Completer<Map<String, dynamic>>> _pendingQuestionAnswers = {};
+  final Map<int, Completer<Map<String, dynamic>>> _pendingReveals = {};
+  LiveRoomSnapshot? latestSnapshot;
+  int? ownCurrentQuestionIndex;
+  int? ownCurrentAnswer;
   int _requestSequence = 0;
 
   void _failPendingSubmissions(Object error) {
     for (final completer in _pendingSubmissions.values) {
       if (!completer.isCompleted) completer.completeError(error);
     }
+    for (final completer in _pendingQuestionAnswers.values) {
+      if (!completer.isCompleted) completer.completeError(error);
+    }
+    _pendingReveals.clear();
+  }
+
+  void _completeReveal(Map<String, dynamic> reveal) {
+    final index = reveal['questionIndex'];
+    if (index is! int) return;
+    final completer = _pendingReveals.remove(index);
+    if (completer != null && !completer.isCompleted) completer.complete(reveal);
   }
 
   void _handleProtocolEvent(Map<String, dynamic> message) {
+    if (message['myCurrentQuestionIndex'] is int) {
+      ownCurrentQuestionIndex = message['myCurrentQuestionIndex'] as int;
+      ownCurrentAnswer = message['myCurrentAnswer'] is int
+          ? message['myCurrentAnswer'] as int
+          : null;
+    }
+    final rawSnapshot = message['snapshot'];
+    if (rawSnapshot is Map) {
+      final snapshot = LiveRoomSnapshot.fromJson(Map<String, dynamic>.from(rawSnapshot));
+      latestSnapshot = snapshot;
+      for (final reveal in snapshot.revealedQuestions) {
+        _completeReveal(reveal);
+      }
+    }
+    if (message['type'] == 'question_revealed') {
+      _completeReveal(message);
+      return;
+    }
     final requestId = message['requestId'];
     if (requestId is! String) return;
     final completer = _pendingSubmissions[requestId];
-    if (completer == null || completer.isCompleted) return;
-    if (message['type'] == 'answers_ack') {
-      completer.complete();
-    } else if (message['type'] == 'protocol_error') {
-      completer.completeError(
-        LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
+    if (completer != null && !completer.isCompleted) {
+      if (message['type'] == 'answers_ack' ||
+          message['type'] == 'reveal_confirmation_ack') {
+        completer.complete();
+      } else if (message['type'] == 'protocol_error') {
+        completer.completeError(
+          LiveRoomException(message['code'] as String? ?? 'answer_submission_rejected'),
+        );
+      }
+    }
+    final questionCompleter = _pendingQuestionAnswers[requestId];
+    if (questionCompleter != null && !questionCompleter.isCompleted &&
+        message['type'] == 'protocol_error') {
+      questionCompleter.completeError(
+        LiveRoomException(message['code'] as String? ?? 'question_submission_rejected'),
       );
     }
   }
@@ -414,6 +534,56 @@ class LiveRoomSession {
     }
   }
 
+  Future<Map<String, dynamic>> submitQuestionAnswer({
+    required int questionIndex,
+    required int answer,
+  }) async {
+    final requestId = '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+    final completer = Completer<Map<String, dynamic>>();
+    _pendingQuestionAnswers[requestId] = completer;
+    _pendingReveals[questionIndex] = completer;
+    try {
+      _send({
+        'type': 'submit_question',
+        'requestId': requestId,
+        'questionIndex': questionIndex,
+        'answer': answer,
+      });
+      return await completer.future.timeout(const Duration(minutes: 10));
+    } on TimeoutException {
+      throw const LiveRoomException(
+        'Your answer was saved, but the other player has not answered yet. Reconnect to continue.',
+      );
+    } finally {
+      _pendingQuestionAnswers.remove(requestId);
+      _pendingReveals.remove(questionIndex);
+    }
+
+  }
+
+  Future<void> confirmReveal({
+    required int questionIndex,
+  }) async {
+    final requestId =
+        '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+    final completer = Completer<void>();
+    _pendingSubmissions[requestId] = completer;
+    try {
+      _send({
+        'type': 'confirm_reveal',
+        'requestId': requestId,
+        'questionIndex': questionIndex,
+      });
+      await completer.future.timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const LiveRoomException(
+        'The server did not confirm that both players saw the reveal.',
+      );
+    } finally {
+      _pendingSubmissions.remove(requestId);
+    }
+  }
+
   void closeRoom() => _send({'type': 'close_room'});
 
   void leaveRoom() => _send({'type': 'leave_room'});
@@ -431,6 +601,8 @@ class LiveRoomSession {
       const LiveRoomException('The live connection closed before your answers were confirmed.'),
     );
     _pendingSubmissions.clear();
+    _pendingQuestionAnswers.clear();
+    _pendingReveals.clear();
     await _socket.close();
   }
 }

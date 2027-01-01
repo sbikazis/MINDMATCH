@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 
 class QuizPack {
   const QuizPack({required this.id, required this.titleKey, required this.descriptionKey, required this.icon, required this.questionIds});
@@ -13,12 +15,22 @@ class QuizPack {
 
   List<QuizQuestion> get questions => questionIds.map((id) {
     final core = mindMatchQuestions.where((q) => q.id == id);
-    return core.isNotEmpty ? core.first : personalityLabQuestions.firstWhere((q) => q.id == id);
+    if (core.isNotEmpty) return core.first;
+    final lab = personalityLabQuestions.where((q) => q.id == id);
+    if (lab.isNotEmpty) return lab.first;
+    final identity = personalityIdentityExtraQuestions.where((q) => q.id == id);
+    if (identity.isNotEmpty) return identity.first;
+    return [...emotionalIntelligenceQuestions, ...professionalInterestsQuestions, ...philosophyQuestions].firstWhere((q) => q.id == id);
   }).toList(growable: false);
 }
 
-const quizPacks = <QuizPack>[
-  QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:['p_social1','p_social2','p_social3','p_social4','p_focus1','p_focus2','p_focus3','p_focus4','p_decide1','p_decide2','p_decide3','p_decide4','p_plan1','p_plan2','p_plan3','p_plan4']),
+final quizPacks = <QuizPack>[
+
+  QuizPack(id:'emotional_intelligence',titleKey:'packEI30',descriptionKey:'packEI30Desc',icon:'💠',questionIds:List<String>.generate(30,(i)=>'ei_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'professional_interests',titleKey:'packCareer30',descriptionKey:'packCareer30Desc',icon:'🧭',questionIds:List<String>.generate(30,(i)=>'pi_${(i+1).toString().padLeft(2,'0')}')),
+  QuizPack(id:'philosophy',titleKey:'packPhilosophy30',descriptionKey:'packPhilosophy30Desc',icon:'📜',questionIds:List<String>.generate(30,(i)=>'ph_${(i+1).toString().padLeft(2,'0')}')),
+
+  QuizPack(id:'personality',titleKey:'packPersonality',descriptionKey:'packPersonalityDesc',icon:'◈',questionIds:personalityIdentityQuestionIds),
   QuizPack(id:'thinking',titleKey:'packThinking',descriptionKey:'packThinkingDesc',icon:'⌘',questionIds:['t_problem','t_evidence','t_pattern','t_idea','t_decision','t_learning','t_unknown']),
   QuizPack(id:'emotional',titleKey:'packEmotional',descriptionKey:'packEmotionalDesc',icon:'◇',questionIds:['e_friend','e_conflict','e_stress','e_boundary','e_feedback','e_support','e_apology']),
   QuizPack(id:'logic',titleKey:'packLogic',descriptionKey:'packLogicDesc',icon:'∑',questionIds:['l_sequence','l_deduction','l_math','l_order','l_letters','l_probability','l_machines']),
@@ -61,4 +73,18 @@ List<QuizQuestion> dailyQuestions(DateTime date) {
   final available = mindMatchQuestions.where((question) => !question.id.startsWith('df_')).toList(growable: false);
   final start = (dayNumber * 11) % available.length;
   return List<QuizQuestion>.generate(14, (index) => available[(start + index) % available.length], growable: false);
+}
+
+
+/// A full 50-question Mind Duel round, sampled without repeating question IDs.
+/// A seed may be supplied to reproduce the same round on both devices.
+List<QuizQuestion> mindDuelQuestions({int? seed}) {
+  final available = mindMatchQuestions
+      .where((question) => !question.id.startsWith('df_'))
+      .toList(growable: false);
+  if (available.length < 50) {
+    throw StateError('Mind Duel requires at least 50 available questions.');
+  }
+  final shuffled = List<QuizQuestion>.of(available)..shuffle(Random(seed));
+  return List<QuizQuestion>.unmodifiable(shuffled.take(50));
 }

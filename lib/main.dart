@@ -29,19 +29,21 @@ Future<void> _runStartupTask(
   }
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Render the actual app before invoking optional plugins or local storage.
-  // This keeps a slow or unavailable platform channel off the cold-start path.
+  // The entry gate needs the saved profile state before choosing onboarding or Home.
+  await _runStartupTask('private profile and preferences', () async {
+    await MindMatchProfile.instance.load();
+    mindLocale.value = Locale(MindMatchProfile.instance.snapshot.value.localeCode);
+  });
+
   runApp(const MindMatchApp());
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(_runStartupTask(
-      'private profile and preferences',
+      'localized daily reminder',
       () async {
-        await MindMatchProfile.instance.load();
-        mindLocale.value = Locale(MindMatchProfile.instance.snapshot.value.localeCode);
         await MindReminderService.instance.initialize(
           languageCode: MindMatchProfile.instance.snapshot.value.localeCode,
         );

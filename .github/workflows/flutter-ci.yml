@@ -1,6 +1,7 @@
 name: Flutter CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main, "feature/**", "fix/**"]
     paths-ignore:
@@ -49,6 +50,8 @@ jobs:
         run: flutter --version
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Audit bundled assets
+        run: python3 tools/audit_mindmatch_assets.py
       - name: Generate Android and iOS app icons from logo.png
         run: dart run flutter_launcher_icons
       - name: Analyze
@@ -124,7 +127,7 @@ jobs:
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell am start -W -n com.sbikazis.mindmatch/.MainActivity
             sleep 25
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" logcat -d -v threadtime > diagnostics/release-apk-startup-logcat.txt
-            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed release APK."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/signed-aab-startup-logcat.txt | tail -n 250 || true; exit 1; }
+            /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell pidof com.sbikazis.mindmatch >/dev/null || { echo "FAIL: MINDMATCH process exited after installing the signed release APK."; grep -E -i "FATAL EXCEPTION|AndroidRuntime|Fatal signal|SIGABRT|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|GoogleMobileAds|MobileAds" diagnostics/release-apk-startup-logcat.txt | tail -n 250 || true; exit 1; }
             echo "PASS: MINDMATCH process remained alive for 25 seconds after signed release APK install."
             /usr/local/lib/android/sdk/platform-tools/adb -s "$DEVICE_ID" shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" || true
       - name: Upload release APK startup diagnostics
@@ -144,7 +147,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Upload signed Android App Bundle
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: mindmatch-release-aab
@@ -152,7 +155,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload signed Android APK
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: mindmatch-release-apk

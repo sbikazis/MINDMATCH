@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 import 'package:mindmatch/features/quiz/presentation/pages/quiz_screen.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
@@ -33,13 +36,14 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   StreamSubscription<Map<String, dynamic>>? _subscription;
   bool _busy = false;
   bool _openingQuiz = false;
+  bool _completionRecording = false;
   bool _autoReconnectRunning = false;
   int _autoReconnectAttempt = 0;
   Timer? _autoReconnectTimer;
   String? _error;
   String? _notice;
 
-  bool get _canHost => widget.hostQuestionIds != null && widget.hostAnswers != null;
+  bool get _canHost => widget.hostQuestionIds != null && widget.hostQuestionIds!.isNotEmpty;
 
   @override
   void initState() {
@@ -106,7 +110,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     try {
       final credentials = await LiveRoomClient.create(
         questionIds: widget.hostQuestionIds!,
-        hostAnswers: widget.hostAnswers!,
       );
       final session = await LiveRoomClient.connect(credentials);
       if (!mounted) {
@@ -153,11 +156,18 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _autoReconnectRunning = false;
     _subscription?.cancel();
     _session = session;
-    _credentials = credentials;
-    _snapshot = credentials.snapshot;
+    final latestSnapshot = session.latestSnapshot;
+    _credentials = latestSnapshot == null
+        ? credentials
+        : credentials.withSnapshot(latestSnapshot);
+    _snapshot = latestSnapshot ?? credentials.snapshot;
     _error = null;
     _notice = null;
-    unawaited(LiveRoomCredentialStore.save(credentials));
+    unawaited(LiveRoomCredentialStore.save(_credentials!));
+    final attachedSnapshot = _snapshot;
+    if (attachedSnapshot?.finalReport != null) {
+      unawaited(_recordCompletedRoom(attachedSnapshot!));
+    }
     _subscription = session.events.listen(
       _handleEvent,
       onError: (Object error) {
@@ -178,6 +188,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   void _handleEvent(Map<String, dynamic> json) {
     if (!mounted) return;
+    final strings = AppStrings.of(context);
     final event = LiveRoomEvent.fromJson(json);
     if (event.snapshot != null) {
       final next = event.snapshot!;
@@ -188,11 +199,12 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       });
       final credentials = _credentials;
       if (credentials != null) unawaited(LiveRoomCredentialStore.save(credentials));
+      if (next.finalReport != null) unawaited(_recordCompletedRoom(next));
     }
     switch (event.type) {
       case 'room_started':
       case 'room_snapshot':
-        if (_shouldParticipantAnswer()) unawaited(_openQuiz());
+        if (_shouldCurrentPlayerAnswer()) unawaited(_openQuiz());
         break;
       case 'room_closed':
       case 'room_expired':
@@ -200,6 +212,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         break;
       case 'protocol_error':
         setState(() => _error = event.code ?? 'Room command rejected.');
+        break;
+      case 'question_waiting':
+        setState(() => _notice = strings.languageCode == 'ar'
+            ? 'تم حفظ إجابة واحدة. ننتظر إجابة اللاعب الآخر.'
+            : strings.languageCode == 'fr'
+                ? 'Une réponse est enregistrée. En attente de l’autre joueur.'
+                : 'One answer is saved. Waiting for the other player.');
         break;
       case 'results_updated':
         setState(() => _notice = AppStrings.of(context).t('liveRoomResultsNotice'));
@@ -212,6 +231,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     _autoReconnectTimer = null;
     _autoReconnectAttempt = 0;
     await LiveRoomCredentialStore.clear();
+    await LiveRoomCredentialStore.clearProgress();
     final session = _session;
     _session = null;
     _subscription?.cancel();
@@ -225,36 +245,159 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     });
   }
 
-  bool _shouldParticipantAnswer() {
+  bool _shouldCurrentPlayerAnswer() {
     final credentials = _credentials;
-    if (credentials == null || credentials.isHost || _snapshot?.status != 'active') {
-      return false;
-    }
+    if (credentials == null || _snapshot?.status != 'active') return false;
+    if (credentials.isHost) return true;
     final participantId = credentials.participantId;
     if (participantId == null) return false;
     final participant = _snapshot!.participants.where((item) => item.id == participantId);
-    return participant.isNotEmpty && !participant.first.hasSubmitted;
+    return participant.isNotEmpty;
+  }
+
+  Future<void> _recordCompletedRoom(LiveRoomSnapshot snapshot) async {
+    final credentials = _credentials;
+    if (_completionRecording || credentials == null ||
+        snapshot.finalReport == null ||
+        snapshot.revealedQuestions.length != snapshot.questionIds.length) {
+      return;
+    }
+    _completionRecording = true;
+    try {
+      if (await LiveRoomCredentialStore.wasCompletionRecorded(credentials.roomCode)) {
+        await LiveRoomCredentialStore.clearProgress();
+        return;
+      }
+      final hostAnswers = snapshot.revealedQuestions
+          .map((item) => item['hostAnswer'] as int)
+          .toList(growable: false);
+      final participantAnswers = snapshot.revealedQuestions
+          .map((item) => item['participantAnswer'] as int)
+          .toList(growable: false);
+      final ownAnswers = credentials.isHost ? hostAnswers : participantAnswers;
+      final otherAnswers = credentials.isHost ? participantAnswers : hostAnswers;
+      final questions = snapshot.questionIds.map((id) =>
+          mindMatchQuestions.firstWhere((question) => question.id == id)).toList(growable: false);
+      final report = AssessmentEngine.evaluateCompatibility(
+        assessmentId: 'mind_duel_live',
+        title: 'Mind Duel · Live match',
+        questions: questions,
+        answers: ownAnswers,
+        otherAnswers: otherAnswers,
+      );
+      await MindMatchHistory.instance.record(
+        answers: ownAnswers,
+        questionIds: snapshot.questionIds,
+        friendAnswers: otherAnswers,
+        assessmentId: report.assessmentId,
+        assessmentTitle: report.assessmentTitle,
+        overallScore: report.overallScore,
+        dimensionScores: {
+          for (final dimension in report.dimensions)
+            dimension.key: dimension.score,
+        },
+        assessmentReport: report.toJson(),
+      );
+      await MindMatchJourney.instance.complete(
+        eventId: 'mind-duel-live:${credentials.roomCode}',
+        activity: MindJourneyActivity.mindDuel,
+        questionIds: snapshot.questionIds,
+      );
+      await LiveRoomCredentialStore.markCompletionRecorded(credentials.roomCode);
+      await LiveRoomCredentialStore.clearProgress();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      _completionRecording = false;
+    }
   }
 
   Future<void> _openQuiz() async {
     if (_openingQuiz || !mounted) return;
-    final ids = _snapshot?.questionIds ?? _credentials?.snapshot.questionIds ?? const [];
-    final byId = {for (final question in mindMatchQuestions) question.id: question};
-    final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
-    if (questions.length != ids.length || !const [7, 14, 28].contains(questions.length)) {
-      setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
-      return;
-    }
+    final credentials = _credentials;
+    if (credentials == null) return;
     _openingQuiz = true;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => QuizScreen(
-        questions: questions,
-        onLiveAnswersSubmitted: (answers) async {
-          await _session?.submitAnswers(answers);
-        },
-      ),
-    ));
-    _openingQuiz = false;
+    try {
+      final snapshot = _session?.latestSnapshot ?? _snapshot ?? credentials.snapshot;
+      final ids = snapshot.questionIds;
+      final byId = {for (final question in mindMatchQuestions) question.id: question};
+      final questions = ids.map((id) => byId[id]).whereType<QuizQuestion>().toList();
+      if (questions.length != ids.length || !const [7, 14, 28, 50].contains(questions.length)) {
+        if (mounted) {
+          setState(() => _error = 'This app version does not have the questions in this room. Update MINDMATCH first.');
+        }
+        return;
+      }
+      final draft = await LiveRoomCredentialStore.loadProgress(
+        roomCode: credentials.roomCode,
+        questionIds: ids,
+      );
+      if (!mounted) return;
+
+      final currentIndex = snapshot.currentQuestionIndex
+          .clamp(0, questions.length - 1)
+          .toInt();
+      final revealedAnswers = snapshot.revealedQuestions
+          .map((item) => credentials.isHost
+              ? item['hostAnswer'] as int
+              : item['participantAnswer'] as int)
+          .toList(growable: false);
+      final restoredAnswers = List<int>.filled(currentIndex, -1);
+      for (var index = 0; index < currentIndex && index < revealedAnswers.length; index++) {
+        restoredAnswers[index] = revealedAnswers[index];
+      }
+      final draftAnswers = (draft?['answers'] as List<int>?) ?? const <int>[];
+      if (draftAnswers.length > currentIndex) {
+        restoredAnswers.add(draftAnswers[currentIndex]);
+      } else if (_session?.ownCurrentQuestionIndex == currentIndex &&
+          _session?.ownCurrentAnswer != null) {
+        restoredAnswers.add(_session!.ownCurrentAnswer!);
+      }
+
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => QuizScreen(
+          questions: questions,
+          initialAnswers: List<int>.unmodifiable(restoredAnswers),
+          initialQuestionIndex: currentIndex,
+          onLiveProgressChanged: (index, answers) =>
+              LiveRoomCredentialStore.saveProgress(
+            roomCode: credentials.roomCode,
+            questionIds: ids,
+            currentIndex: index,
+            answers: answers,
+          ),
+          onLiveQuestionSubmitted: (questionIndex, answer) async {
+            final session = _session;
+            if (session == null) {
+              throw const LiveRoomException('Reconnect before submitting this answer.');
+            }
+            return session.submitQuestionAnswer(
+              questionIndex: questionIndex,
+              answer: answer,
+            );
+          },
+          onLiveRevealConfirmed: (questionIndex) async {
+            final session = _session;
+            if (session == null) {
+              throw const LiveRoomException('Reconnect before confirming the reveal.');
+            }
+            await session.confirmReveal(questionIndex: questionIndex);
+          },
+          onLiveRoundCompleted: (ownAnswers) async {
+            if (ownAnswers.length != ids.length) {
+              throw const LiveRoomException('The local answer set is incomplete.');
+            }
+            final latest = _session?.latestSnapshot ?? _snapshot;
+            if (latest == null || latest.finalReport == null) {
+              throw const LiveRoomException('The final shared report has not arrived yet. Reconnect and resume the round.');
+            }
+            await _recordCompletedRoom(latest);
+          },
+        ),
+      ));
+    } finally {
+      _openingQuiz = false;
+    }
   }
 
   void _scheduleAutoReconnect() {
@@ -364,6 +507,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       // Local credentials must still be cleared if the connection has dropped.
     }
     await LiveRoomCredentialStore.clear();
+    await LiveRoomCredentialStore.clearProgress();
     _session = null;
     _subscription?.cancel();
     _subscription = null;
@@ -532,23 +676,116 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     ),
                   if (snapshot?.status == 'waiting' && isHost) ...[
                     const SizedBox(height: 8),
+                    if ((snapshot?.participants.length ?? 0) < 2)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Text(
+                          strings.languageCode == 'ar'
+                              ? 'بانتظار انضمام صديقك قبل بدء المواجهة.'
+                              : strings.languageCode == 'fr'
+                                  ? 'En attente de ton ami avant de commencer.'
+                                  : 'Waiting for your friend to join before starting.',
+                          style: const TextStyle(color: mindMuted, fontSize: 11),
+                        ),
+                      ),
                     SizedBox(
                       width: double.infinity,
                       height: 52,
                       child: FilledButton.icon(
-                        onPressed: _busy ? null : _startRoom,
+                        onPressed: _busy || (snapshot?.participants.length ?? 0) < 2 ? null : _startRoom,
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: Text(strings.t('liveRoomStart')),
                       ),
                     ),
                   ],
-                  if (snapshot?.status == 'active' && !isHost)
+                  if (snapshot?.status == 'active' && _shouldCurrentPlayerAnswer()) ...[
                     Text(strings.t('liveRoomActive'), style: const TextStyle(color: mindGold, fontSize: 11)),
+                    if (_shouldCurrentPlayerAnswer()) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy || _openingQuiz ? null : _openQuiz,
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: Text(
+                            strings.languageCode == 'ar'
+                                ? 'استئناف الجولة'
+                                : strings.languageCode == 'fr'
+                                    ? 'Reprendre la partie'
+                                    : 'Resume round',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                  if (snapshot != null && snapshot.finalReport != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${strings.languageCode == 'ar' ? 'نتيجة المواجهة' : strings.languageCode == 'fr' ? 'Résultat du duel' : 'Duel result'}: ${snapshot.finalReport?['score'] ?? '—'}%',
+                      style: const TextStyle(color: mindGold, fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 12),
+                    for (final reveal in snapshot.revealedQuestions) ...[
+                      Builder(builder: (context) {
+                        final index = reveal['questionIndex'] as int? ?? 0;
+                        final questionId = index < snapshot.questionIds.length
+                            ? snapshot.questionIds[index]
+                            : '';
+                        final matches = mindMatchQuestions.where((item) => item.id == questionId);
+                        final question = matches.isEmpty ? null : matches.first;
+                        final localized = question == null
+                            ? null
+                            : localizedQuestion(question, strings.languageCode);
+                        final hostAnswer = reveal['hostAnswer'] as int? ?? -1;
+                        final playerAnswer = reveal['participantAnswer'] as int? ?? -1;
+                        final matched = hostAnswer == playerAnswer;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: mindSurfaceRaised,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(color: const Color(0xFF493B60)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('${index + 1}. ${localized?.prompt ?? questionId}',
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${strings.languageCode == 'ar' ? 'المضيف' : strings.languageCode == 'fr' ? 'Hôte' : 'Host'}: ${hostAnswer >= 0 && localized != null && hostAnswer < localized.options.length ? localized.options[hostAnswer] : hostAnswer + 1}',
+                                  style: const TextStyle(color: mindMuted, fontSize: 10),
+                                ),
+                                Text(
+                                  '${strings.languageCode == 'ar' ? 'اللاعب' : strings.languageCode == 'fr' ? 'Joueur' : 'Player'}: ${playerAnswer >= 0 && localized != null && playerAnswer < localized.options.length ? localized.options[playerAnswer] : playerAnswer + 1}',
+                                  style: const TextStyle(color: mindMuted, fontSize: 10),
+                                ),
+                                Text(
+                                  matched
+                                      ? (strings.languageCode == 'ar' ? 'تطابق' : strings.languageCode == 'fr' ? 'Correspondance' : 'Match')
+                                      : (strings.languageCode == 'ar' ? 'اختلاف' : strings.languageCode == 'fr' ? 'Différence' : 'Different'),
+                                  style: TextStyle(
+                                    color: matched ? mindGold : mindLilac,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ],
                   if (isHost && snapshot?.status != 'closed') ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _closeRoom, icon: const Icon(Icons.close_rounded), label: Text(strings.t('liveRoomClose'))),
                   ],
-                  if (!isHost && snapshot?.status != 'closed') ...[
+                  if (!isHost && (snapshot?.status == 'waiting' || snapshot?.status == 'completed')) ...[
                     const SizedBox(height: 8),
                     TextButton.icon(onPressed: _busy ? null : _leaveRoom, icon: const Icon(Icons.logout_rounded), label: Text(strings.t('liveRoomLeave'))),
                   ],

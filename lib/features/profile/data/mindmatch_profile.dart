@@ -11,6 +11,7 @@ class MindMatchProfileSnapshot {
     this.region = '',
     this.localeCode = 'ar',
     this.avatarPath = '',
+    this.hasCompletedOnboarding = false,
   });
 
   final String displayName;
@@ -18,13 +19,16 @@ class MindMatchProfileSnapshot {
   final String region;
   final String localeCode;
   final String avatarPath;
+  final bool hasCompletedOnboarding;
 
   Map<String, Object> toJson() => {
+        'schemaVersion': 1,
         'displayName': displayName,
         'bio': bio,
         'region': region,
         'localeCode': localeCode,
         'avatarPath': avatarPath,
+        'hasCompletedOnboarding': hasCompletedOnboarding,
       };
 
   static MindMatchProfileSnapshot fromJson(Object? value) {
@@ -45,6 +49,9 @@ class MindMatchProfileSnapshot {
       region: read('region', 48, ''),
       localeCode: const {'en', 'ar', 'fr'}.contains(locale) ? locale : 'ar',
       avatarPath: read('avatarPath', 512, ''),
+      hasCompletedOnboarding: value.containsKey('hasCompletedOnboarding')
+          ? value['hasCompletedOnboarding'] == true
+          : true, // Existing installations already completed their first launch.
     );
   }
 
@@ -54,6 +61,7 @@ class MindMatchProfileSnapshot {
     String? region,
     String? localeCode,
     String? avatarPath,
+    bool? hasCompletedOnboarding,
   }) =>
       MindMatchProfileSnapshot(
         displayName: displayName ?? this.displayName,
@@ -61,6 +69,7 @@ class MindMatchProfileSnapshot {
         region: region ?? this.region,
         localeCode: localeCode ?? this.localeCode,
         avatarPath: avatarPath ?? this.avatarPath,
+        hasCompletedOnboarding: hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       );
 }
 
@@ -91,7 +100,6 @@ class MindMatchProfile {
         );
       }
     } catch (_) {
-      // A damaged profile must never prevent the user from opening the game.
       snapshot.value = const MindMatchProfileSnapshot();
     }
     _loaded = true;
@@ -136,23 +144,45 @@ class MindMatchProfile {
     if (!const {'en', 'ar', 'fr'}.contains(localeCode)) return;
     await load();
     snapshot.value = snapshot.value.copyWith(localeCode: localeCode);
+    try {
+      await _persist();
+    } catch (_) {
+      // Locale changes must remain usable in memory even if device storage fails.
+    }
+  }
+
+  /// Removes the optional profile fields and the locally stored avatar.
+  Future<void> clearPersonalDetails() async {
+    await load();
+    final avatar = snapshot.value.avatarPath;
+    snapshot.value = const MindMatchProfileSnapshot(hasCompletedOnboarding: true);
+    await _persist();
+    if (avatar.isNotEmpty) {
+      try {
+        final file = File(avatar);
+        if (await file.exists()) await file.delete();
+      } catch (_) {
+        // Profile data removal must not crash the settings screen.
+      }
+    }
+  }
+
+  Future<void> markOnboardingComplete() async {
+    await load();
+    snapshot.value = snapshot.value.copyWith(hasCompletedOnboarding: true);
     await _persist();
   }
 
   Future<void> _persist() {
     _writeQueue = _writeQueue.then((_) async {
-      try {
-        final file = await _file();
-        final temporary = File('${file.path}.tmp');
-        await temporary.writeAsString(
-          jsonEncode(snapshot.value.toJson()),
-          flush: true,
-        );
-        if (await file.exists()) await file.delete();
-        await temporary.rename(file.path);
-      } catch (_) {
-        // Local profile convenience must never block a quiz or app startup.
-      }
+      final file = await _file();
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(
+        jsonEncode(snapshot.value.toJson()),
+        flush: true,
+      );
+      // Replace the previous snapshot only after the new file is fully written.
+      await temporary.rename(file.path);
     });
     return _writeQueue;
   }

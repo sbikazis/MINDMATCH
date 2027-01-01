@@ -231,6 +231,16 @@ class MindJourneySnapshot {
 
   int get level => totalXp >= 1200 ? 5 : totalXp >= 650 ? 4 : totalXp >= 300 ? 3 : totalXp >= 100 ? 2 : 1;
 
+  /// Achievement IDs are derived only from persisted, real journey progress.
+  Set<String> get unlockedAchievementIds => {
+    if (completedEventIds.isNotEmpty) 'first_discovery',
+    if (completedEventIds.length >= 10) 'ten_milestones',
+    if (discoveredQuestionIds.length >= 10) 'curious_explorer',
+    if (discoveredThemes.length >= 3) 'three_horizons',
+    if (discoveredThemes.length == MindTheme.values.length) 'complete_constellation',
+  };
+
+
   String get levelId => switch (level) {
     1 => 'curious_mind',
     2 => 'mind_explorer',
@@ -362,7 +372,8 @@ class MindMatchJourney {
         final file = await _file();
         final temporary = File('${file.path}.tmp');
         await temporary.writeAsString(jsonEncode(snapshot.value.toJson()), flush: true);
-        if (await file.exists()) await file.delete();
+        // Keep the previous snapshot intact until the replacement is complete.
+        // Deleting first creates a data-loss window if rename fails or the app stops.
         await temporary.rename(file.path);
       } catch (_) {
         // Progress remains available in memory if local storage is unavailable.

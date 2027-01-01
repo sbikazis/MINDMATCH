@@ -6,7 +6,10 @@ import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/assessment/domain/step05_assessment_scoring.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
+import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/features/ads/data/mindmatch_ads.dart';
@@ -15,17 +18,29 @@ import 'package:mindmatch/features/results/presentation/pages/result_screen.dart
 import 'package:mindmatch/features/journey/data/mindmatch_journey.dart';
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted});
+  const QuizScreen({super.key,this.incomingChallenge,this.questions,this.isDaily=false,this.assessmentId,this.onLiveAnswersSubmitted,this.onLiveQuestionSubmitted,this.onLiveRevealConfirmed,this.onLiveRoundCompleted,this.initialAnswers=const [],this.initialQuestionIndex=0,this.onLiveProgressChanged});
   final ChallengeData? incomingChallenge;
   final List<QuizQuestion>? questions;
   final bool isDaily;
   final String? assessmentId;
   final Future<void> Function(List<int> answers)? onLiveAnswersSubmitted;
+  final Future<Map<String, dynamic>> Function(int questionIndex, int answer)? onLiveQuestionSubmitted;
+  final Future<void> Function(int questionIndex)? onLiveRevealConfirmed;
+  final Future<void> Function(List<int> answers)? onLiveRoundCompleted;
+  final List<int> initialAnswers;
+  final int initialQuestionIndex;
+  final Future<void> Function(int currentIndex, List<int> answers)? onLiveProgressChanged;
   @override
   State<QuizScreen> createState()=>_QuizScreenState();
 }
 class _QuizScreenState extends State<QuizScreen>{
-  final List<int> _answers=[];
+  late final List<int> _answers;
+  @override
+  void initState() {
+    super.initState();
+    _answers = List<int>.of(widget.initialAnswers);
+    _current = widget.initialQuestionIndex.clamp(0, _questions.length - 1).toInt();
+  }
   List<QuizQuestion> get _questions {
     final ids = widget.incomingChallenge?.questionIds;
     if (ids != null && ids.isNotEmpty) {
@@ -38,11 +53,106 @@ class _QuizScreenState extends State<QuizScreen>{
         : supplied;
   }
   int _current=0;
-  void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});}
+  bool _isSubmittingLive = false;
+  bool _liveCurrentQuestionRevealed = false;
+  void _select(int answer){HapticFeedback.selectionClick();setState((){if(_answers.length>_current){_answers[_current]=answer;}else{_answers.add(answer);}});final save=widget.onLiveProgressChanged;if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));}
   Future<void> _next() async {
-    if(_answers.length<=_current)return;
+    if(_answers.length<=_current || _isSubmittingLive)return;
     HapticFeedback.lightImpact();
-    if(_current<_questions.length-1){setState(()=>_current++);return;}
+    if (widget.onLiveQuestionSubmitted != null && !_liveCurrentQuestionRevealed) {
+      setState(() => _isSubmittingLive = true);
+      try {
+        final save = widget.onLiveProgressChanged;
+        if (save != null) {
+          await save(_current, List<int>.unmodifiable(_answers));
+        }
+        if (!mounted) return;
+        final reveal = await widget.onLiveQuestionSubmitted!(_current, _answers[_current]);
+        if (!mounted) return;
+        final hostAnswer = reveal['hostAnswer'] as int? ?? -1;
+        final participantAnswer = reveal['participantAnswer'] as int? ?? -1;
+        final matched = hostAnswer == participantAnswer;
+        final language = AppStrings.of(context).languageCode;
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: mindSurfaceRaised,
+            title: Text(language == 'ar' ? 'انكشفت الإجابتان' : language == 'fr' ? 'Réponses révélées' : 'Both answers revealed'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Builder(builder: (context) {
+                  final localized = localizedQuestion(_questions[_current], language);
+                  String answerLabel(int answer) => answer >= 0 && answer < localized.options.length
+                      ? localized.options[answer]
+                      : '—';
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${language == 'ar' ? 'إجابة المضيف' : language == 'fr' ? 'Réponse hôte' : 'Host answer'}: ${answerLabel(hostAnswer)}'),
+                      const SizedBox(height: 8),
+                      Text('${language == 'ar' ? 'إجابة اللاعب' : language == 'fr' ? 'Réponse joueur' : 'Player answer'}: ${answerLabel(participantAnswer)}'),
+                    ],
+                  );
+                }),
+                const SizedBox(height: 12),
+                Text(matched
+                    ? (language == 'ar' ? 'تطابق!' : language == 'fr' ? 'Correspondance !' : 'Match!')
+                    : (language == 'ar' ? 'اختلاف' : language == 'fr' ? 'Différence' : 'Different answers'),
+                  style: TextStyle(fontWeight: FontWeight.w900, color: matched ? mindGold : mindLilac)),
+              ],
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(language == 'ar' ? 'متابعة' : language == 'fr' ? 'Continuer' : 'Continue'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        final confirmReveal = widget.onLiveRevealConfirmed;
+        if (confirmReveal != null) {
+          await confirmReveal(_current);
+        }
+        _liveCurrentQuestionRevealed = true;
+      } catch (error) {
+        if (mounted) {
+          setState(() => _isSubmittingLive = false);
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+        }
+        return;
+      }
+      if (mounted) setState(() => _isSubmittingLive = false);
+    }
+    if(_current<_questions.length-1){
+      setState(() {
+        _current++;
+        _liveCurrentQuestionRevealed = false;
+      });
+      final save=widget.onLiveProgressChanged;
+      if(save!=null)unawaited(save(_current,List<int>.unmodifiable(_answers)));
+      return;
+    }
+    if (widget.onLiveQuestionSubmitted != null) {
+      try {
+        final onCompleted = widget.onLiveRoundCompleted;
+        if (onCompleted != null) {
+          await onCompleted(List<int>.unmodifiable(_answers));
+        }
+        unawaited(_recordQuestionExploration());
+        if (mounted) Navigator.of(context).pop();
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(error.toString())),
+          );
+        }
+      }
+      return;
+    }
     if (widget.onLiveAnswersSubmitted != null) {
       try {
         await widget.onLiveAnswersSubmitted!(List<int>.unmodifiable(_answers));
@@ -70,6 +180,39 @@ class _QuizScreenState extends State<QuizScreen>{
           answers: List<int>.unmodifiable(_answers),
           questions: _questions,
           incomingChallenge: widget.incomingChallenge,
+        ),
+      ));
+      return;
+    }
+    if (widget.assessmentId == 'emotional_intelligence' ||
+        widget.assessmentId == 'professional_interests' ||
+        widget.assessmentId == 'philosophy') {
+      final scoring = scoreStep05Assessment(
+        assessmentId: widget.assessmentId!,
+        questions: _questions,
+        answers: _answers,
+      );
+      final dimensionScores = scoring.dimensionScores;
+      final overallScore = scoring.overallScore;
+      final title = widget.assessmentId == 'emotional_intelligence'
+          ? 'Emotional Intelligence Report'
+          : widget.assessmentId == 'professional_interests'
+              ? 'Professional Interests Report'
+              : 'Philosophy Reflection Report';
+      await MindMatchHistory.instance.record(
+        answers: List<int>.unmodifiable(_answers),
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+        assessmentId: widget.assessmentId,
+        assessmentTitle: title,
+        overallScore: overallScore,
+        dimensionScores: dimensionScores,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+        builder: (_) => Step05ResultScreen(
+          assessmentId: widget.assessmentId!,
+          answers: List<int>.unmodifiable(_answers),
+          questions: _questions,
         ),
       ));
       return;
@@ -163,7 +306,7 @@ class _QuizScreenState extends State<QuizScreen>{
                   label: '$letter. ${localized.options[index]}',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(19),
-                    onTap: () => _select(index),
+                    onTap: _isSubmittingLive ? null : () => _select(index),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 190),
                       curve: Curves.easeOut,
@@ -221,7 +364,13 @@ class _QuizScreenState extends State<QuizScreen>{
             ),
           ),
         ),
-        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:12,letterSpacing:isArabic?0:.4)),const SizedBox(width:8),Icon(isArabic?Icons.arrow_back_rounded:Icons.arrow_forward_rounded,size:17)]))),
+        SizedBox(width:double.infinity,height:56,child:FilledButton(onPressed:selected<0 || _isSubmittingLive?null:_next,style:FilledButton.styleFrom(backgroundColor:mindPurple,disabledBackgroundColor:const Color(0xFF302744),foregroundColor:const Color(0xFF160F25),disabledForegroundColor:mindMuted,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),child:_isSubmittingLive
+          ? Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+              const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2,color:mindMuted)),
+              const SizedBox(width:10),
+              Text(s.languageCode=='ar'?'بانتظار إجابة اللاعب الآخر':s.languageCode=='fr'?'En attente de l’autre joueur':'Waiting for the other player',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:12)),
+            ])
+          : Row(mainAxisAlignment:MainAxisAlignment.center,children:[Text(_current==_questions.length-1?s.t('reveal'):s.t('continue'),style:TextStyle(fontWeight:FontWeight.w900,fontSize:12,letterSpacing:isArabic?0:.4)),const SizedBox(width:8),Icon(isArabic?Icons.arrow_back_rounded:Icons.arrow_forward_rounded,size:17)]))),
       ]))),
     );
   }

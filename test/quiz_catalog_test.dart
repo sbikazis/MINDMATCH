@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
+import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
 void main() {
@@ -11,22 +13,38 @@ void main() {
   });
 
   test('each themed pack resolves to valid questions', () {
-    expect(quizPacks, hasLength(19));
+    expect(quizPacks, hasLength(22));
     for (final pack in quizPacks) {
-      expect(pack.questions, hasLength(pack.id == 'personality' ? 16 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : 7));
-      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question)), isTrue);
+      expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : const {'emotional_intelligence','professional_interests','philosophy'}.contains(pack.id) ? 30 : 7));
+      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
     }
+  });
+
+  test('STEP 05 exposes three separate 30-question assessments', () {
+    final expected = {
+      'emotional_intelligence': 'ei_',
+      'professional_interests': 'pi_',
+      'philosophy': 'ph_',
+    };
+    for (final entry in expected.entries) {
+      final pack = quizPacks.firstWhere((item) => item.id == entry.key);
+      expect(pack.questions, hasLength(30));
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(30));
+      expect(pack.questions.every((question) => question.id.startsWith(entry.value)), isTrue);
+      expect(pack.questions.every((question) => question.options.length == 4), isTrue);
+    }
+    expect(philosophyCurrents, hasLength(10));
   });
 
   test('Personality Lab exposes five focused assessments', () {
     final labPacks = quizPacks.where((pack) =>
       const {'personality', 'thinking', 'emotional', 'logic', 'creative'}.contains(pack.id)).toList();
     expect(labPacks, hasLength(5));
-    expect(labPacks.map((pack) => pack.questions.length), equals([16, 7, 7, 7, 7]));
+    expect(labPacks.map((pack) => pack.questions.length), equals([80, 7, 7, 7, 7]));
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
-      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 16 : 7));
-      expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
+      expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 80 : 7));
+      expect(pack.questions.every((question) => personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question)), isTrue);
     }
   });
 
@@ -75,7 +93,7 @@ void main() {
 
   test('core packs remain protocol-compatible and bonus questions join rotating rounds', () {
     final packedIds = quizPacks.expand((pack) => pack.questionIds).toSet();
-    expect(packedIds, hasLength(149));
+    expect(packedIds, hasLength(303));
     expect(quizPacks.expand((pack) => pack.questions.map((question) => question.id)).every(packedIds.contains), isTrue);
     expect(mindMatchQuestions.map((question) => question.id).toSet(), hasLength(124));
     final bonusIds = mindMatchQuestions.map((question) => question.id).where((id) => !packedIds.contains(id)).toSet();
@@ -133,6 +151,16 @@ void main() {
     expect(first.map((question) => question.id).toList(),
         second.map((question) => question.id).toList());
     expect(mindMatchQuestions, hasLength(124));
+  });
+
+  test('Mind Duel is a repeatable fifty-question round with no duplicate IDs', () {
+    final first = mindDuelQuestions(seed: 120);
+    final second = mindDuelQuestions(seed: 120);
+    expect(first, hasLength(50));
+    expect(first.map((question) => question.id).toSet(), hasLength(50));
+    expect(first.map((question) => question.id).toList(),
+        second.map((question) => question.id).toList());
+    expect(first.every((question) => !question.id.startsWith('df_')), isTrue);
   });
 
   test('marathon is a repeatable 28-question unique round', () {

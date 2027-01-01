@@ -33,6 +33,7 @@ flutter:
     - assets/images/logo.png
     - assets/images/home/
     - assets/images/discover/
+    - assets/images/home/discover/
     - assets/images/tests/
     - assets/images/achievements/
     - assets/images/stories/story_01/

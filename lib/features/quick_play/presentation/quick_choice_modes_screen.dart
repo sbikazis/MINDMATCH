@@ -78,6 +78,7 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
   int _index = 0;
   int? _choice;
   int _seconds = 10;
+  int _answeredRounds = 0;
   bool _started = false;
   bool _timed = false;
   bool _finished = false;
@@ -90,7 +91,7 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
   void _start({required bool timed}) {
     _timer?.cancel();
     setState(() {
-      _index = 0; _choice = null; _seconds = 10;
+      _index = 0; _choice = null; _seconds = 10; _answeredRounds = 0;
       _timed = timed; _started = true; _finished = false;
     });
     if (timed) _startClock();
@@ -111,6 +112,7 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
 
   void _advance() {
     _timer?.cancel();
+    if (_choice != null) _answeredRounds++;
     if (_index == 4) {
       setState(() => _finished = true);
       return;
@@ -129,7 +131,7 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
 
   void _restart() {
     _timer?.cancel();
-    setState(() { _started = false; _finished = false; _index = 0; _choice = null; });
+    setState(() { _started = false; _finished = false; _index = 0; _choice = null; _seconds = 10; _answeredRounds = 0; });
   }
 
   @override
@@ -279,13 +281,17 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 54),
         const SizedBox(height: 16),
-        Text(_copy('Five choices made.', 'أنجزت خمسة اختيارات.', 'Cinq choix accomplis.'),
+        Text(_copy('Five choices made.', 'تم إكمال خمس اختيارات.', 'Cinq choix effectués.'),
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
         const SizedBox(height: 9),
-        Text(_copy('There are no scores here—just five moments of discovery.',
-          'لا توجد نقاط أو أحكام هنا، بل خمس لحظات من الاكتشاف.',
-          'Pas de score ici, juste cinq moments de découverte.'),
+        Text(_copy('You answered ', 'أجبت عن ', 'Tu as répondu à ') +
+          '$_answeredRounds/5' + _copy(' prompts. Skipped rounds are not counted.', ' من 5 أسئلة. لا تُحتسب الجولات التي تجاوزتها.', ' questions sur 5. Les manches ignorées ne sont pas comptées.'),
           textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, height: 1.5)),
+        const SizedBox(height: 8),
+        Text(_copy('There are no scores here—just five moments of discovery.',
+          'لا توجد درجات هنا، بل خمس لحظات استكشاف.',
+          'Aucun score ici, juste cinq moments de découverte.'),
+          textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
         const SizedBox(height: 22),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _restart,
           child: Text(_copy('PLAY AGAIN', 'العب مجدداً', 'REJOUER')))),

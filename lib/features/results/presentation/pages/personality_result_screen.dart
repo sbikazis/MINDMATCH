@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/core/assessment/assessment_record.dart';
 import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -31,12 +33,14 @@ class PersonalityResultScreen extends StatefulWidget {
 class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     with SingleTickerProviderStateMixin {
   late final PersonalityAssessmentOutcome outcome;
+  late final AssessmentResult assessmentReport;
   late final AnimationController _entrance;
 
   @override
   void initState() {
     super.initState();
     outcome = assessPersonalityLab(widget.assessmentId, widget.answers);
+    assessmentReport = _buildAssessmentReport();
     _entrance = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 850),
@@ -48,6 +52,14 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
         questionIds: questionIds,
+        assessmentId: widget.assessmentId,
+        assessmentTitle: _assessmentTitle,
+        overallScore: widget.assessmentId == 'personality' ? null : assessmentReport.overallScore,
+        dimensionScores: {
+          for (final dimension in assessmentReport.dimensions)
+            dimension.key: dimension.score,
+        },
+        assessmentReport: assessmentReport.toJson(),
       ));
       final completedAt = DateTime.now();
       unawaited(LocalAssessmentRepository.instance.save(AssessmentRecord(
@@ -59,6 +71,80 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         reportData: const {'reportType': 'personality-reflection'},
       )));
     }
+  }
+
+  String get _assessmentTitle => switch (widget.assessmentId) {
+        'personality' => 'Personality Profile',
+        'thinking' => 'Thinking Style',
+        'emotional' => 'Emotional Reflection',
+        'logic' => 'Logic Puzzles',
+        'creative' => 'Creative Approach',
+        'hobbies' => 'Hobbies Discovery',
+        'reading' => 'Reading Discovery',
+        _ => 'Assessment',
+      };
+
+  AssessmentResult _buildAssessmentReport() {
+    final dimensionByQuestionId = <String, String>{};
+    final scoresByQuestionId = <String, Map<int, double>>{};
+    if (widget.assessmentId == 'personality') {
+      const dimensionKeys = ['energy', 'information', 'decisions', 'structure'];
+      const firstPoles = ['E', 'S', 'T', 'J'];
+      for (var index = 0; index < widget.questions.length; index++) {
+        final dimensionIndex = index ~/ 20;
+        if (dimensionIndex >= dimensionKeys.length) continue;
+        final key = dimensionKeys[dimensionIndex];
+        dimensionByQuestionId[widget.questions[index].id] = key;
+        final prefersFirstPole = outcome.dimensions[dimensionIndex].preferredCode == firstPoles[dimensionIndex];
+        scoresByQuestionId[widget.questions[index].id] = {
+          for (var option = 0; option < 4; option++)
+            option: prefersFirstPole
+                ? (3 - option) / 3 * 100
+                : option / 3 * 100,
+        };
+      }
+    } else if (widget.assessmentId == 'logic') {
+      const correctById = {
+        'l_sequence': 2,
+        'l_deduction': 1,
+        'l_math': 2,
+        'l_order': 2,
+        'l_letters': 1,
+        'l_probability': 1,
+        'l_machines': 0,
+      };
+      for (final question in widget.questions) {
+        dimensionByQuestionId[question.id] = 'puzzle_accuracy';
+        final correct = correctById[question.id];
+        if (correct != null) {
+          scoresByQuestionId[question.id] = {
+            for (var option = 0; option < question.options.length; option++)
+              option: option == correct ? 100 : 0,
+          };
+        }
+      }
+    } else {
+      final expectedQuestions = widget.questions.length;
+      if (expectedQuestions > 0) {
+        for (final question in widget.questions) {
+          dimensionByQuestionId[question.id] = widget.assessmentId;
+          scoresByQuestionId[question.id] = {
+            for (var option = 0; option < question.options.length; option++)
+              option: question.options.length <= 1
+                  ? 0
+                  : option / (question.options.length - 1) * 100,
+          };
+        }
+      }
+    }
+    return AssessmentEngine.evaluateLegacyChoices(
+      assessmentId: widget.assessmentId,
+      title: _assessmentTitle,
+      questions: widget.questions,
+      answers: widget.answers,
+      dimensionByQuestionId: dimensionByQuestionId,
+      optionScoresByQuestionId: scoresByQuestionId,
+    );
   }
 
   @override
@@ -109,74 +195,6 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               : _t('You often prefer room to adapt, explore and respond as things unfold.', 'تفضّل غالباً ترك مساحة للتكيف والاستكشاف والتفاعل مع المستجدات.', 'Tu préfères souvent garder de la marge pour t’adapter et explorer.', language),
         };
     }
-  }
-
-  String _trait(String letter, String language) {
-    const en = {
-      'E': 'You bring energy through connection and shared momentum.',
-      'I': 'You bring depth through reflection and focused attention.',
-      'S': 'You make ideas tangible through observation and practical detail.',
-      'N': 'You open new directions by connecting patterns and possibilities.',
-      'T': 'You help clarify choices with consistency and reason.',
-      'F': 'You notice the human side of choices and what matters to people.',
-      'J': 'You create momentum by turning intentions into clear next steps.',
-      'P': 'You stay responsive and make room for unexpected opportunities.',
-    };
-    const ar = {
-      'E': 'تضيف طاقة للمواقف من خلال التواصل والعمل المشترك.',
-      'I': 'تضيف عمقاً من خلال التأمل والتركيز والانتباه للتفاصيل.',
-      'S': 'تحوّل الأفكار إلى خطوات واقعية عبر الملاحظة والتفاصيل العملية.',
-      'N': 'تفتح مسارات جديدة عبر ربط الأنماط والاحتمالات.',
-      'T': 'تساعد على توضيح الخيارات بالمنطق والاتساق.',
-      'F': 'تلاحظ الجانب الإنساني للقرارات وما يهم الناس.',
-      'J': 'تحوّل النوايا إلى خطوات واضحة وتساعد على التقدم.',
-      'P': 'تتفاعل بمرونة وتترك مجالاً للفرص غير المتوقعة.',
-    };
-    const fr = {
-      'E': 'Tu apportes de l’énergie grâce aux échanges et à l’élan collectif.',
-      'I': 'Tu apportes de la profondeur par la réflexion et l’attention.',
-      'S': 'Tu rends les idées concrètes grâce à l’observation et aux détails.',
-      'N': 'Tu ouvres de nouvelles pistes en reliant motifs et possibilités.',
-      'T': 'Tu clarifies les choix grâce à la cohérence et au raisonnement.',
-      'F': 'Tu remarques la dimension humaine des choix et ce qui compte pour chacun.',
-      'J': 'Tu transformes les intentions en étapes claires.',
-      'P': 'Tu restes réactif et laisses de la place aux possibilités inattendues.',
-    };
-    return (language == 'ar' ? ar : language == 'fr' ? fr : en)[letter]!;
-  }
-
-  String _growth(String letter, String language) {
-    const en = {
-      'E': 'Make a little quiet space before committing to every new idea.',
-      'I': 'Let people hear your thinking before you have perfected it.',
-      'S': 'Leave room for possibilities that are not obvious yet.',
-      'N': 'Turn promising ideas into one small, testable next step.',
-      'T': 'Check how a technically sound choice may affect the people involved.',
-      'F': 'Give your own needs the same consideration you give others.',
-      'J': 'Keep a little flexibility when new information appears.',
-      'P': 'Use a simple priority to keep exciting options from becoming overload.',
-    };
-    const ar = {
-      'E': 'اترك لنفسك وقتاً هادئاً قبل الالتزام بكل فكرة جديدة.',
-      'I': 'شارك الآخرين طريقة تفكيرك حتى قبل أن تصبح الفكرة مثالية.',
-      'S': 'اترك مساحة لاحتمالات لم تتضح بعد.',
-      'N': 'حوّل الأفكار الواعدة إلى خطوة صغيرة قابلة للتجربة.',
-      'T': 'فكّر في أثر القرار المنطقي على الأشخاص المعنيين أيضاً.',
-      'F': 'امنح احتياجاتك الاهتمام نفسه الذي تمنحه للآخرين.',
-      'J': 'اترك هامشاً للمرونة عندما تظهر معلومات جديدة.',
-      'P': 'اختر أولوية بسيطة حتى لا تتحول الخيارات الممتعة إلى تشتت.',
-    };
-    const fr = {
-      'E': 'Garde un moment de calme avant de dire oui à chaque nouvelle idée.',
-      'I': 'Partage ta réflexion avant même de l’avoir parfaitement formulée.',
-      'S': 'Laisse une place aux possibilités qui ne sont pas encore évidentes.',
-      'N': 'Transforme une idée prometteuse en petite étape à tester.',
-      'T': 'Pense aussi à l’effet humain d’une décision pourtant logique.',
-      'F': 'Accorde à tes propres besoins autant d’attention qu’à ceux des autres.',
-      'J': 'Garde une marge de souplesse lorsque de nouvelles informations arrivent.',
-      'P': 'Choisis une priorité simple pour éviter de te disperser.',
-    };
-    return (language == 'ar' ? ar : language == 'fr' ? fr : en)[letter]!;
   }
 
   List<Widget> _focusedInsights(String language) {
@@ -321,18 +339,21 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
   }
 
   String _reportText(String language) {
-    final code = outcome.typeCode ?? '';
-    final lines = outcome.dimensions.map((dimension) {
+    final identity = personalityIdentityFor(outcome.typeCode ?? '');
+    const firstCodes = ['E', 'S', 'T', 'J'];
+    final lines = outcome.dimensions.asMap().entries.map((entry) {
+      final dimension = entry.value;
       final detail = _dimension(dimension, language);
-      return '${detail['title']}: ${dimension.preferredCode} — ${dimension.preferredPercent}%';
+      final preferred = dimension.preferredCode == firstCodes[entry.key]
+          ? detail['first']!
+          : detail['second']!;
+      return '${detail['title']}: $preferred — ${dimension.preferredPercent}%';
     }).join('\n');
-    final title = code.isNotEmpty
-        ? _t('My pattern', 'نمط اختياراتي', 'Mon profil', language)
-        : AppStrings.of(context).t(outcome.titleKey);
-    final description = code.isNotEmpty
+    final title = identity?.name(language) ?? AppStrings.of(context).t(outcome.titleKey);
+    final description = lines.isNotEmpty
         ? lines
         : AppStrings.of(context).t(outcome.descriptionKey);
-    return 'MINDMATCH — $title\n$code\n$description\n\n${_t('Based on ${widget.answers.length} answers. For self-reflection and entertainment only; not a validated psychological assessment.', 'مبني على ${widget.answers.length} إجابة. للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Basé sur ${widget.answers.length} réponses. Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
+    return 'MINDMATCH — $title\n$description\n\n${_t('Based on ${widget.answers.length} answers. For self-reflection and entertainment only; not a validated psychological assessment.', 'مبني على ${widget.answers.length} إجابة. للتأمل الذاتي والترفيه فقط، وليس تقييماً نفسياً مثبتاً.', 'Basé sur ${widget.answers.length} réponses. Pour la réflexion et le divertissement, pas une évaluation psychologique validée.', language)}';
   }
 
   Future<void> _share() async {
@@ -345,6 +366,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
     final s = AppStrings.of(context);
     final language = s.languageCode;
     final code = outcome.typeCode ?? '';
+    final identity = personalityIdentityFor(code);
     const firstCodes = ['E', 'S', 'T', 'J'];
 
     return Scaffold(
@@ -405,26 +427,10 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                       style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 13),
-                    if (code.isNotEmpty)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: code.split('').map((letter) => Container(
-                          width: 50,
-                          height: 60,
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(.075),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: mindLilac.withOpacity(.3)),
-                          ),
-                          child: Text(letter, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white)),
-                        )).toList(),
-                      ),
                     const SizedBox(height: 14),
                     Text(
-                      code.isNotEmpty
-                          ? _t('A snapshot of your preferences — not a box you have to fit into.', 'هذه لمحة عن تفضيلاتك، وليست قالباً يجب أن تنحصر فيه.', 'Un aperçu de tes préférences, pas une case dans laquelle te ranger.', language)
+                      identity != null
+                          ? identity.tagline(language)
                           : s.t(outcome.descriptionKey),
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Color(0xFFE1D9EC), fontSize: 12, height: 1.6),
@@ -434,6 +440,76 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               ),
             ),
             const SizedBox(height: 25),
+            if (identity != null) ...[
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(identity.color).withOpacity(.34),
+                      mindSurface,
+                      mindSurfaceRaised,
+                    ],
+                  ),
+                  border: Border.all(color: Color(identity.color).withOpacity(.72)),
+                  boxShadow: [
+                    BoxShadow(color: Color(identity.color).withOpacity(.12), blurRadius: 24, offset: const Offset(0, 10)),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Color(identity.color).withOpacity(.22),
+                        border: Border.all(color: Color(identity.color).withOpacity(.8), width: 1.4),
+                      ),
+                      child: Icon(identity.icon, color: Colors.white, size: 31),
+                    ),
+                    const SizedBox(width: 15),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_t('YOUR IDENTITY', 'هويتك', 'TON IDENTITÉ', language),
+                              style: TextStyle(color: Color(identity.color), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                          const SizedBox(height: 5),
+                          Text(identity.name(language),
+                              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 5),
+                          Text(identity.tagline(language),
+                              style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.45)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 15),
+              _sectionTitle(_t('YOUR STRENGTHS', 'نقاط قوتك', 'TES FORCES', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.stars_rounded,
+                title: _t('What you bring', 'ما الذي تضيفه', 'Ce que tu apportes', language),
+                body: identity.strength(language)),
+              const SizedBox(height: 7),
+              _sectionTitle(_t('POSSIBLE CHALLENGES', 'تحديات محتملة', 'DÉFIS POSSIBLES', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.balance_rounded,
+                title: _t('A tendency to watch', 'ميل يستحق الانتباه', 'Un point à surveiller', language),
+                body: identity.challenge(language)),
+              const SizedBox(height: 7),
+              _sectionTitle(_t('A PRACTICAL RECOMMENDATION', 'توصية عملية', 'UNE RECOMMANDATION PRATIQUE', language)),
+              const SizedBox(height: 9),
+              _insightTile(icon: Icons.route_rounded,
+                title: _t('One useful next step', 'خطوة تالية مفيدة', 'Une prochaine étape utile', language),
+                body: identity.recommendation(language)),
+              const SizedBox(height: 14),
+            ],
             if (outcome.dimensions.isNotEmpty) ...[
               _sectionTitle(_t('FOUR SIGNALS BEHIND YOUR RESULT', 'أربع إشارات وراء نتيجتك', 'LES QUATRE DIMENSIONS DE TON PROFIL', language)),
               const SizedBox(height: 12),
@@ -458,11 +534,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                   const SizedBox(height: 10),
                   Row(children: [
                     Expanded(child: Text(preferredLabel, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800))),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(color: mindPurple.withOpacity(.18), borderRadius: BorderRadius.circular(20)),
-                      child: Text(dimension.preferredCode, style: const TextStyle(color: mindLilac, fontSize: 10, fontWeight: FontWeight.w900)),
-                    ),
+
                   ]),
                   const SizedBox(height: 9),
                   ClipRRect(
@@ -485,28 +557,44 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
               );
             }),
             ],
+            if (outcome.facets.isNotEmpty) ...[
+              const SizedBox(height: 7),
+              _sectionTitle(_t('EIGHT FACETS IN YOUR ANSWERS', 'ثمانية جوانب في إجاباتك', 'HUIT FACETTES DE TES RÉPONSES', language)),
+              const SizedBox(height: 11),
+              ...outcome.facets.map((facet) {
+                final title = _facetTitle(facet.key, language);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: mindSurface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: mindBorder),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800))),
+                      Text('${facet.preferredPercent}%',
+                          style: const TextStyle(color: mindGold, fontSize: 10, fontWeight: FontWeight.w900)),
+                    ]),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: facet.preferredPercent / 100,
+                        minHeight: 6,
+                        backgroundColor: mindSurfaceRaised,
+                        color: mindCyan,
+                      ),
+                    ),
+                  ]),
+                );
+              }),
+            ],
             if (outcome.dimensions.isEmpty) ...[
               _sectionTitle(_t('THREE CLUES IN YOUR ANSWERS', 'ثلاث إشارات من إجاباتك', 'TROIS INDICES DANS TES RÉPONSES', language)),
               const SizedBox(height: 12),
               ..._focusedInsights(language),
-            ],
-            if (code.isNotEmpty) ...[
-            const SizedBox(height: 13),
-            _sectionTitle(_t('WHAT YOU BRING', 'ما الذي تضيفه', 'CE QUE TU APPORTES', language)),
-            const SizedBox(height: 11),
-            ...code.split('').map((letter) => _insightTile(
-              icon: Icons.stars_rounded,
-              title: _t('A natural strength', 'نقطة قوة طبيعية', 'Une force naturelle', language),
-              body: _trait(letter, language),
-            )),
-            const SizedBox(height: 13),
-            _sectionTitle(_t('A USEFUL NEXT STEP', 'خطوة مفيدة للتطور', 'UNE PISTE POUR PROGRESSER', language)),
-            const SizedBox(height: 11),
-            ...code.split('').map((letter) => _insightTile(
-              icon: Icons.trending_up_rounded,
-              title: _t('Try balancing this tendency', 'جرّب موازنة هذا الميل', 'Pour équilibrer cette tendance', language),
-              body: _growth(letter, language),
-            )),
             ],
             const SizedBox(height: 15),
             Container(
@@ -520,8 +608,8 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                 const Icon(Icons.info_outline_rounded, color: mindGold, size: 19),
                 const SizedBox(width: 10),
                 Expanded(child: Text(_t(
-                  'This is a lightweight reflection based on ${widget.answers.length} answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
-                  'هذه قراءة خفيفة مبنية على ${widget.answers.length} إجابة. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
+                  'This is a reflection based on ${widget.answers.length} answers. It is not a diagnosis, a validated personality test, or a complete description of you. Your preferences can change with context and time.',
+                  'هذه قراءة تأملية مبنية على ${widget.answers.length} إجابة. ليست تشخيصاً ولا اختبار شخصية معتمداً ولا وصفاً كاملاً لك. قد تتغير تفضيلاتك حسب الظروف والوقت.',
                   'Cette lecture légère repose sur ${widget.answers.length} réponses. Ce n’est ni un diagnostic, ni un test validé, ni une description complète de toi. Tes préférences peuvent évoluer selon le contexte.',
                   language,
                 ), style: const TextStyle(color: mindMuted, fontSize: 10, height: 1.55))),
@@ -543,6 +631,21 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         ),
       ),
     );
+  }
+
+  String _facetTitle(String key, String language) {
+    const titles = {
+      'expression': ['Expression', 'التعبير الاجتماعي', 'Expression'],
+      'communication': ['Communication', 'التواصل', 'Communication'],
+      'observation': ['Observation', 'الملاحظة الواقعية', 'Observation'],
+      'patterns': ['Patterns & possibilities', 'الأنماط والاحتمالات', 'Motifs et possibilités'],
+      'analysis': ['Principles & analysis', 'المبادئ والتحليل', 'Principes et analyse'],
+      'empathy': ['Empathy & collaboration', 'التعاطف والتعاون', 'Empathie et coopération'],
+      'planning': ['Planning & closure', 'التخطيط والحسم', 'Planification et conclusion'],
+      'adaptability': ['Adaptability & exploration', 'التكيف والاستكشاف', 'Adaptation et exploration'],
+    };
+    final values = titles[key]!;
+    return language == 'ar' ? values[1] : language == 'fr' ? values[2] : values[0];
   }
 
   Widget _sectionTitle(String title) => Text(

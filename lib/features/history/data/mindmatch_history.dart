@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:path_provider/path_provider.dart';
 
 class QuizHistoryEntry {
@@ -11,6 +12,11 @@ class QuizHistoryEntry {
     required this.answers,
     required this.questionIds,
     this.friendAnswers,
+    this.assessmentId,
+    this.assessmentTitle,
+    this.overallScore,
+    this.dimensionScores = const {},
+    this.assessmentReport,
   });
 
   final String id;
@@ -18,6 +24,11 @@ class QuizHistoryEntry {
   final List<int> answers;
   final List<String> questionIds;
   final List<int>? friendAnswers;
+  final String? assessmentId;
+  final String? assessmentTitle;
+  final double? overallScore;
+  final Map<String, double> dimensionScores;
+  final Map<String, Object?>? assessmentReport;
 
   int? get matchPercent {
     final other = friendAnswers;
@@ -34,6 +45,11 @@ class QuizHistoryEntry {
         'answers': answers,
         'questionIds': questionIds,
         if (friendAnswers != null) 'friendAnswers': friendAnswers,
+        if (assessmentId != null) 'assessmentId': assessmentId,
+        if (assessmentTitle != null) 'assessmentTitle': assessmentTitle,
+        if (overallScore != null) 'overallScore': overallScore,
+        if (dimensionScores.isNotEmpty) 'dimensionScores': dimensionScores,
+        if (assessmentReport != null) 'assessmentReport': assessmentReport,
       };
 
   static QuizHistoryEntry? fromJson(Object? value) {
@@ -42,19 +58,44 @@ class QuizHistoryEntry {
     final rawIds = value['questionIds'];
     final rawFriend = value['friendAnswers'];
     final rawDate = value['completedAt'];
+    final rawDimensions = value['dimensionScores'];
+    final rawReport = value['assessmentReport'];
     if (value['id'] is! String ||
         rawDate is! String ||
         rawAnswers is! List ||
         rawIds is! List ||
-        rawAnswers.isEmpty ||
-        rawAnswers.length != rawIds.length ||
-        !rawAnswers.every((item) => item is int && item >= 0 && item <= 3) ||
+        rawIds.isEmpty ||
+        (rawAnswers.isEmpty && rawReport == null) ||
+        (rawAnswers.isNotEmpty && rawAnswers.length != rawIds.length) ||
+        (rawAnswers.isNotEmpty && !rawAnswers.every((item) => item is int && item >= 0 && item <= 3)) ||
         !rawIds.every((item) => item is String && item.isNotEmpty) ||
         (rawFriend != null &&
-            (rawFriend is! List ||
+            (rawAnswers.isEmpty || rawFriend is! List ||
                 rawFriend.length != rawAnswers.length ||
-                !rawFriend.every((item) => item is int && item >= 0 && item <= 3)))) {
+                !rawFriend.every((item) => item is int && item >= 0 && item <= 3))) ||
+        (value['assessmentId'] != null && value['assessmentId'] is! String) ||
+        (value['assessmentTitle'] != null && value['assessmentTitle'] is! String) ||
+        (value['overallScore'] != null &&
+            (value['overallScore'] is! num || (value['overallScore'] as num) < 0 || (value['overallScore'] as num) > 100)) ||
+        (rawDimensions != null &&
+            (rawDimensions is! Map || rawDimensions.entries.any((entry) =>
+                entry.key is! String || entry.value is! num ||
+                (entry.value as num) < 0 || (entry.value as num) > 100))) ||
+        (rawReport != null && rawReport is! Map<String, dynamic>)) {
       return null;
+    }
+    if (rawAnswers.isEmpty && rawReport is Map<String, dynamic>) {
+      final reportAnswers = rawReport['answers'];
+      final definitions = rawReport['questionDefinitions'];
+      if (reportAnswers is! List || definitions is! List ||
+          definitions.length != rawIds.length ||
+          !definitions.every((item) => item is Map && item['id'] is String) ||
+          definitions.map((item) => (item as Map)['id']).join('|') != rawIds.join('|') ||
+          !reportAnswers.every((item) => item is Map && item['questionId'] is String) ||
+          reportAnswers.map((item) => (item as Map)['questionId']).toSet().length != reportAnswers.length ||
+          reportAnswers.any((item) => !rawIds.contains((item as Map)['questionId']))) {
+        return null;
+      }
     }
     final date = DateTime.tryParse(rawDate);
     if (date == null) return null;
@@ -66,6 +107,17 @@ class QuizHistoryEntry {
       friendAnswers: rawFriend == null
           ? null
           : List<int>.unmodifiable((rawFriend as List).cast<int>()),
+      assessmentId: value['assessmentId'] as String?,
+      assessmentTitle: value['assessmentTitle'] as String?,
+      overallScore: (value['overallScore'] as num?)?.toDouble(),
+      dimensionScores: rawDimensions is Map
+          ? Map<String, double>.unmodifiable(rawDimensions.map(
+              (key, score) => MapEntry(key as String, (score as num).toDouble()),
+            ))
+          : const {},
+      assessmentReport: rawReport is Map<String, dynamic>
+          ? Map<String, Object?>.unmodifiable(rawReport)
+          : null,
     );
   }
 }
@@ -110,10 +162,32 @@ class MindMatchHistory {
     required List<int> answers,
     required List<String> questionIds,
     List<int>? friendAnswers,
+    String? assessmentId,
+    String? assessmentTitle,
+    double? overallScore,
+    Map<String, double> dimensionScores = const {},
+    Map<String, Object?>? assessmentReport,
   }) async {
-    if (answers.isEmpty ||
-        answers.length != questionIds.length ||
-        (friendAnswers != null && friendAnswers.length != answers.length)) {
+    final hasTypedReport = assessmentReport != null &&
+        assessmentReport['answers'] is List &&
+        assessmentReport['questionDefinitions'] is List &&
+        (assessmentReport['questionDefinitions'] as List).length == questionIds.length &&
+        (assessmentReport['questionDefinitions'] as List)
+                .map((item) => item is Map ? item['id'] : null)
+                .join('|') == questionIds.join('|');
+    final typedOnly = answers.isEmpty && hasTypedReport && questionIds.isNotEmpty;
+    if ((!typedOnly && (answers.isEmpty || answers.length != questionIds.length)) ||
+        questionIds.isEmpty ||
+        questionIds.toSet().length != questionIds.length ||
+        answers.any((answer) => answer < 0 || answer > 3) ||
+        (friendAnswers != null &&
+            (typedOnly || friendAnswers.length != answers.length ||
+                friendAnswers.any((answer) => answer < 0 || answer > 3))) ||
+        (overallScore != null &&
+            (!overallScore.isFinite || overallScore < 0 || overallScore > 100)) ||
+        dimensionScores.values.any((score) =>
+            !score.isFinite || score < 0 || score > 100) ||
+        (assessmentReport != null && assessmentReport['version'] != 1)) {
       return;
     }
     await load();
@@ -126,12 +200,43 @@ class MindMatchHistory {
       friendAnswers: friendAnswers == null
           ? null
           : List<int>.unmodifiable(friendAnswers),
+      assessmentId: assessmentId,
+      assessmentTitle: assessmentTitle,
+      overallScore: overallScore,
+      dimensionScores: Map<String, double>.unmodifiable(dimensionScores),
+      assessmentReport: assessmentReport == null
+          ? null
+          : Map<String, Object?>.unmodifiable(assessmentReport),
     );
     entries.value = List<QuizHistoryEntry>.unmodifiable(
       <QuizHistoryEntry>[entry, ...entries.value].take(50),
     );
     _writeQueue = _writeQueue.then((_) => _persist());
     await _writeQueue;
+  }
+
+  Future<void> recordReport(AssessmentResult report) async {
+    final canUseLegacyAnswers = report.answers.length == report.questionDefinitions.length &&
+        report.questionDefinitions.every((question) => question.type == AssessmentQuestionType.singleChoice) &&
+        report.answers.every((answer) =>
+            answer.selectedOptions.length == 1 &&
+            answer.scaleValue == null &&
+            answer.text == null);
+    final legacyAnswers = canUseLegacyAnswers
+        ? report.answers.map((answer) => answer.selectedOptions.single).toList(growable: false)
+        : const <int>[];
+    await record(
+      answers: legacyAnswers,
+      questionIds: report.questionDefinitions.map((question) => question.id).toList(growable: false),
+      assessmentId: report.assessmentId,
+      assessmentTitle: report.assessmentTitle,
+      overallScore: report.overallScore,
+      dimensionScores: {
+        for (final dimension in report.dimensions)
+          dimension.key: dimension.score,
+      },
+      assessmentReport: report.toJson(),
+    );
   }
 
   Future<void> clear() async {
@@ -154,12 +259,13 @@ class MindMatchHistory {
       final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(
         jsonEncode(<String, Object>{
-          'version': 1,
+          'version': 2,
           'entries': entries.value.map((entry) => entry.toJson()).toList(),
         }),
         flush: true,
       );
-      if (await file.exists()) await file.delete();
+      // Rename the fully-written temporary file over the previous snapshot.
+      // Deleting the old file first could leave history empty if the rename fails.
       await temporary.rename(file.path);
     } catch (_) {
       // History is a convenience; a storage failure must not block results.
