@@ -371,7 +371,8 @@ class MindMatchJourney {
         final file = await _file();
         final temporary = File('${file.path}.tmp');
         await temporary.writeAsString(jsonEncode(snapshot.value.toJson()), flush: true);
-        if (await file.exists()) await file.delete();
+        // Keep the previous snapshot intact until the replacement is complete.
+        // Deleting first creates a data-loss window if rename fails or the app stops.
         await temporary.rename(file.path);
       } catch (_) {
         // Progress remains available in memory if local storage is unavailable.
