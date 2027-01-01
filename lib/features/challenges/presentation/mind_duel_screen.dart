@@ -380,7 +380,7 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
             hostQuestionIds: questions.map((question) => question.id).toList(growable: false),
           ),
         ));
-      }, mindCyan),
+      }, mindCyan, key: const Key('live-duel-card')),
     if (_stage == 'enter') const SizedBox.shrink(),
   ]);
 
@@ -432,9 +432,9 @@ class _MindDuelScreenState extends State<MindDuelScreen> {
       border: Border.all(color: color.withOpacity(.8)), boxShadow: [BoxShadow(color: color.withOpacity(.22), blurRadius: 18)]),
     child: Icon(icon, color: color, size: 22));
 
-  Widget _actionCard(IconData icon, String title, String subtitle, VoidCallback onTap, Color accent) =>
+  Widget _actionCard(IconData icon, String title, String subtitle, VoidCallback onTap, Color accent, {Key? key}) =>
     Material(color: mindSurface, borderRadius: BorderRadius.circular(22), child: InkWell(
-      borderRadius: BorderRadius.circular(22), onTap: onTap,
+      key: key, borderRadius: BorderRadius.circular(22), onTap: onTap,
       child: Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22), border: Border.all(color: accent.withOpacity(.36))),
         child: Row(children: [

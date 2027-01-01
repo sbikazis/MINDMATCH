@@ -26,7 +26,7 @@ void main() {
     expect(find.text('I have an offline code'), findsOneWidget);
     expect(find.text('Live duel with a friend'), findsOneWidget);
 
-    await tester.tap(find.text('Live duel with a friend'));
+    await tester.tap(find.byKey(const Key('live-duel-card')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
