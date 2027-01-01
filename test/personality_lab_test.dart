@@ -5,8 +5,11 @@ import 'package:mindmatch/features/quiz/domain/models/personality_identity_profi
 
 void main() {
   test('Personality Lab contains the full assessment catalogue and 80 unique identity questions', () {
-    expect(personalityLabQuestions, hasLength(108));
-    expect(personalityLabQuestions.map((question) => question.id).toSet(), hasLength(108));
+    expect(personalityLabQuestions, hasLength(44));
+    expect(personalityIdentityExtraQuestions, hasLength(64));
+    final completeCatalog = [...personalityLabQuestions, ...personalityIdentityExtraQuestions];
+    expect(completeCatalog, hasLength(108));
+    expect(completeCatalog.map((question) => question.id).toSet(), hasLength(108));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('p_')), hasLength(16));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('t_')), hasLength(7));
     expect(personalityLabQuestions.where((question) => question.id.startsWith('e_')), hasLength(7));
@@ -46,7 +49,7 @@ void main() {
   test('the identity assessment contains eight facets of ten questions each', () {
     expect(personalityIdentityQuestionIds, hasLength(80));
     expect(personalityIdentityQuestionIds.toSet(), hasLength(80));
-    expect(personalityIdentityQuestionIds.every((id) => personalityLabQuestions.any((question) => question.id == id)), isTrue);
+    expect(personalityIdentityQuestionIds.every((id) => [...personalityLabQuestions, ...personalityIdentityExtraQuestions].any((question) => question.id == id)), isTrue);
     expect(personalityIdentityProfiles, hasLength(16));
   });
 

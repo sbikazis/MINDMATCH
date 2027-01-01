@@ -264,7 +264,8 @@ class MindMatchHistory {
         }),
         flush: true,
       );
-      if (await file.exists()) await file.delete();
+      // Rename the fully-written temporary file over the previous snapshot.
+      // Deleting the old file first could leave history empty if the rename fails.
       await temporary.rename(file.path);
     } catch (_) {
       // History is a convenience; a storage failure must not block results.

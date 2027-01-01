@@ -6,6 +6,8 @@ import 'package:mindmatch/shared/l10n/app_strings.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/features/assessment/domain/step05_assessment_scoring.dart';
 import 'package:mindmatch/features/results/presentation/pages/personality_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/step05_result_screen.dart';
 import 'package:mindmatch/features/results/presentation/pages/friendship_result_screen.dart';
@@ -185,6 +187,27 @@ class _QuizScreenState extends State<QuizScreen>{
     if (widget.assessmentId == 'emotional_intelligence' ||
         widget.assessmentId == 'professional_interests' ||
         widget.assessmentId == 'philosophy') {
+      final scoring = scoreStep05Assessment(
+        assessmentId: widget.assessmentId!,
+        questions: _questions,
+        answers: _answers,
+      );
+      final dimensionScores = scoring.dimensionScores;
+      final overallScore = scoring.overallScore;
+      final title = widget.assessmentId == 'emotional_intelligence'
+          ? 'Emotional Intelligence Report'
+          : widget.assessmentId == 'professional_interests'
+              ? 'Professional Interests Report'
+              : 'Philosophy Reflection Report';
+      await MindMatchHistory.instance.record(
+        answers: List<int>.unmodifiable(_answers),
+        questionIds: _questions.map((question) => question.id).toList(growable: false),
+        assessmentId: widget.assessmentId,
+        assessmentTitle: title,
+        overallScore: overallScore,
+        dimensionScores: dimensionScores,
+      );
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
         builder: (_) => Step05ResultScreen(
           assessmentId: widget.assessmentId!,

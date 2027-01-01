@@ -559,27 +559,28 @@ class LiveRoomSession {
       _pendingReveals.remove(questionIndex);
     }
 
-    Future<void> confirmReveal({
-      required int questionIndex,
-    }) async {
-      final requestId =
-          '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
-      final completer = Completer<void>();
-      _pendingSubmissions[requestId] = completer;
-      try {
-        _send({
-          'type': 'confirm_reveal',
-          'requestId': requestId,
-          'questionIndex': questionIndex,
-        });
-        await completer.future.timeout(const Duration(seconds: 15));
-      } on TimeoutException {
-        throw const LiveRoomException(
-          'The server did not confirm that both players saw the reveal.',
-        );
-      } finally {
-        _pendingSubmissions.remove(requestId);
-      }
+  }
+
+  Future<void> confirmReveal({
+    required int questionIndex,
+  }) async {
+    final requestId =
+        '${DateTime.now().microsecondsSinceEpoch}-${++_requestSequence}';
+    final completer = Completer<void>();
+    _pendingSubmissions[requestId] = completer;
+    try {
+      _send({
+        'type': 'confirm_reveal',
+        'requestId': requestId,
+        'questionIndex': questionIndex,
+      });
+      await completer.future.timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const LiveRoomException(
+        'The server did not confirm that both players saw the reveal.',
+      );
+    } finally {
+      _pendingSubmissions.remove(requestId);
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
+import 'package:mindmatch/features/quiz/domain/models/personality_identity_questions.dart';
 import 'package:mindmatch/features/quiz/domain/models/step05_assessment_catalog.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 
@@ -15,7 +16,7 @@ void main() {
     expect(quizPacks, hasLength(22));
     for (final pack in quizPacks) {
       expect(pack.questions, hasLength(pack.id == 'personality' ? 80 : pack.id == 'friendship' || pack.id == 'hobbies' || pack.id == 'reading' ? 14 : const {'emotional_intelligence','professional_interests','philosophy'}.contains(pack.id) ? 30 : 7));
-      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
+      expect(pack.questions.every((question) => mindMatchQuestions.contains(question) || personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question) || emotionalIntelligenceQuestions.contains(question) || professionalInterestsQuestions.contains(question) || philosophyQuestions.contains(question)), isTrue);
     }
   });
 
@@ -43,7 +44,7 @@ void main() {
     expect(labPacks.map((pack) => pack.id).toSet(), hasLength(5));
     for (final pack in labPacks) {
       expect(pack.questions.map((question) => question.id).toSet(), hasLength(pack.id == 'personality' ? 80 : 7));
-      expect(pack.questions.every(personalityLabQuestions.contains), isTrue);
+      expect(pack.questions.every((question) => personalityLabQuestions.contains(question) || personalityIdentityExtraQuestions.contains(question)), isTrue);
     }
   });
 

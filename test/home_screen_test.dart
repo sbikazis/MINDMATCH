@@ -1,35 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 
 void main() {
-  testWidgets('home hero starts the full fourteen-question friendship match', (tester) async {
+  testWidgets('home shows the MINDMATCH brand and the Mind Duel entry', (tester) async {
     await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
+    await tester.pumpAndSettle();
 
     expect(find.text('MINDMATCH'), findsOneWidget);
-    expect(find.text('START YOUR MINDMATCH'), findsOneWidget);
-    
-    await tester.tap(find.text('START YOUR MINDMATCH'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 / 14'), findsOneWidget);
+    expect(find.text('MIND DUEL'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
-  testWidgets('home daily moment opens the story introduction', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  testWidgets('home opens Mind Duel and explains that live rooms need configuration', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
+    await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('ENTER TODAY’S MOMENT'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    await tester.tap(find.text('Can you read your friend’s mind?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Play solo'), findsOneWidget);
+    expect(find.text('Create an invite'), findsOneWidget);
+    expect(find.text('I have an offline code'), findsOneWidget);
+    expect(find.text('Live duel with a friend'), findsOneWidget);
+    expect(
+      find.text('Live rooms are unavailable until the room server is configured.'),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ENTER TODAY’S MOMENT'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('TODAY’S STORY'), findsOneWidget);
-    expect(find.text('ENTER THE MOMENT'), findsOneWidget);
   });
-
 }

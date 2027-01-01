@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/realtime/data/live_room_client.dart';
 
 void main() {
-  test('uses the deployed live-room server by default', () {
-    expect(LiveRoomClient.isConfigured, isTrue);
+  test('keeps live rooms disabled until a verified server URL is configured', () {
+    // The Worker README explicitly says deployment has not been verified.
+    // CI supplies no MINDMATCH_ROOMS_BASE_URL, so live rooms must stay off.
+    expect(LiveRoomClient.isConfigured, isFalse);
   });
 
   test('uses bounded exponential reconnect delays', () {
