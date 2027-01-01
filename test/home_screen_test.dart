@@ -25,11 +25,9 @@ void main() {
     expect(find.text('Create an invite'), findsOneWidget);
     expect(find.text('I have an offline code'), findsOneWidget);
     expect(find.text('Live duel with a friend'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('live-duel-card')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Live rooms are not configured yet.'), findsOneWidget);
+    expect(
+      find.text('Live rooms are unavailable until the room server is configured.'),
+      findsOneWidget,
+    );
   });
 }
