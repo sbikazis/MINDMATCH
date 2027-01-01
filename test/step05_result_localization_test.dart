@@ -58,6 +58,20 @@ void main() {
       'philosophy',
       questionsFor(philosophyCategories, 'ph'),
     ));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Courants philosophiques et penseurs'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Stoïcisme'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('Courants philosophiques et penseurs'), findsOneWidget);
     expect(find.text('Stoïcisme'), findsOneWidget);
