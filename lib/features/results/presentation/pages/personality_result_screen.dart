@@ -5,6 +5,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
+import 'package:mindmatch/core/assessment/assessment_record.dart';
+import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_identity_profiles.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
@@ -44,9 +46,12 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
       duration: const Duration(milliseconds: 850),
     )..forward();
     if (widget.saveToHistory) {
+      final questionIds = widget.questions
+          .map((question) => question.id)
+          .toList(growable: false);
       unawaited(MindMatchHistory.instance.record(
         answers: widget.answers,
-        questionIds: widget.questions.map((question) => question.id).toList(growable: false),
+        questionIds: questionIds,
         assessmentId: widget.assessmentId,
         assessmentTitle: _assessmentTitle,
         overallScore: widget.assessmentId == 'personality' ? null : assessmentReport.overallScore,
@@ -56,6 +61,15 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
         },
         assessmentReport: assessmentReport.toJson(),
       ));
+      final completedAt = DateTime.now();
+      unawaited(LocalAssessmentRepository.instance.save(AssessmentRecord(
+        id: 'result:${completedAt.microsecondsSinceEpoch}',
+        assessmentId: widget.assessmentId,
+        completedAt: completedAt,
+        questionIds: questionIds,
+        answers: widget.answers,
+        reportData: const {'reportType': 'personality-reflection'},
+      )));
     }
   }
 

@@ -7,6 +7,9 @@ import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/assessment/domain/assessment_engine.dart';
 import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
+import 'package:mindmatch/core/assessment/assessment_record.dart';
+import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
+import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -66,6 +69,28 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
       },
       assessmentReport: report.toJson(),
     ));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final questionIds = widget.questions
+        .map((question) => question.id)
+        .toList(growable: false);
+    unawaited(MindMatchHistory.instance.record(
+      answers: widget.answers,
+      questionIds: questionIds,
+      friendAnswers: widget.incomingChallenge?.answers,
+    ));
+    final completedAt = DateTime.now();
+    unawaited(LocalAssessmentRepository.instance.save(AssessmentRecord(
+      id: 'result:${completedAt.microsecondsSinceEpoch}',
+      assessmentId: 'deep_friendship',
+      completedAt: completedAt,
+      questionIds: questionIds,
+      answers: widget.answers,
+      reportData: const {'reportType': 'friendship-reflection'},
+    )));
   }
 
   String _t(String en, String ar, String fr, [String? language]) {

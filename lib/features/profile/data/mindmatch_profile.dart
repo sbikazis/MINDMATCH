@@ -125,6 +125,21 @@ class MindMatchProfile {
     await _persist();
   }
 
+  Future<void> reset() async {
+    await load();
+    final avatarPath = snapshot.value.avatarPath;
+    snapshot.value = const MindMatchProfileSnapshot();
+    await _persist();
+    if (avatarPath.isNotEmpty) {
+      try {
+        final avatar = File(avatarPath);
+        if (await avatar.exists()) await avatar.delete();
+      } on Object {
+        // Profile metadata is cleared even if an old avatar cannot be removed.
+      }
+    }
+  }
+
   Future<void> updateLocale(String localeCode) async {
     if (!const {'en', 'ar', 'fr'}.contains(localeCode)) return;
     await load();

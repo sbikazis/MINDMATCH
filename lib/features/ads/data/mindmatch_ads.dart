@@ -24,6 +24,7 @@ class MindMatchAds {
   bool _adsReady = false;
   bool _privacyOptionsRequired = false;
   int _completedRounds = 0;
+  bool _interstitialShownThisSession = false;
   InterstitialAd? _interstitialAd;
   Timer? _interstitialRetryTimer;
   Timer? _rewardedRetryTimer;
@@ -166,8 +167,9 @@ class MindMatchAds {
   Future<void> showInterstitialBetweenRounds() async {
     if (!_adsReady) return;
     _completedRounds++;
-    // Keep interruptions occasional: show after every third completed quiz.
-    if (_completedRounds % 3 != 0) return;
+    // Keep interruptions rare: at most one interstitial in an app session.
+    // Results remain available before this optional between-round placement.
+    if (_interstitialShownThisSession || _completedRounds % 3 != 0) return;
 
     final ad = _interstitialAd;
     if (ad == null) {
@@ -175,6 +177,7 @@ class MindMatchAds {
       return;
     }
     _interstitialAd = null;
+    _interstitialShownThisSession = true;
 
     final dismissed = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(

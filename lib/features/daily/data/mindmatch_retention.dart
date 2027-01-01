@@ -75,6 +75,18 @@ class MindMatchRetention {
     _refresh(date);
   }
 
+  Future<void> clear() async {
+    await load();
+    _completedDays = <String>{};
+    snapshot.value = const RetentionSnapshot(currentStreak: 0, completedToday: false);
+    try {
+      final file = await _dataFile();
+      if (await file.exists()) await file.delete();
+    } on Object {
+      // Keep the in-memory state cleared if the filesystem is unavailable.
+    }
+  }
+
   void _refresh(DateTime date) {
     snapshot.value = RetentionSnapshot(
       currentStreak: calculateCurrentStreak(_completedDays, date),

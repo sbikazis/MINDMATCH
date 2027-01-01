@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:mindmatch/shared/l10n/app_strings.dart';
+import 'package:mindmatch/core/assessment/assessment_record.dart';
+import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
 import 'package:mindmatch/core/theme/mindmatch_theme.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/features/quiz/domain/models/personality_lab_catalog.dart';
@@ -38,35 +40,33 @@ class HistoryScreen extends StatelessWidget {
               builder: (_) => const GroupChallengesScreen(),
             )),
           ),
-          ValueListenableBuilder<List<QuizHistoryEntry>>(
-            valueListenable: MindMatchHistory.instance.entries,
-            builder: (context, entries, _) => entries.isEmpty
-                ? const SizedBox.shrink()
-                : IconButton(
-                    tooltip: strings.t('historyClear'),
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    onPressed: () async {
-                      final confirmed = await showDialog<bool>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          backgroundColor: mindSurfaceRaised,
-                          title: Text(strings.t('historyClear')),
-                          content: Text(strings.t('historyClearConfirm')),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(dialogContext, false),
-                              child: Text(strings.t('cancel')),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(dialogContext, true),
-                              child: Text(strings.t('historyClear')),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (confirmed == true) await MindMatchHistory.instance.clear();
-                    },
-                  ),
+          IconButton(
+            tooltip: strings.t('historyClear'),
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  backgroundColor: mindSurfaceRaised,
+                  title: Text(strings.t('historyClear')),
+                  content: Text(strings.t('historyClearConfirm')),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: Text(strings.t('cancel')),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: Text(strings.t('historyClear')),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed == true) {
+                await MindMatchHistory.instance.clear();
+                await LocalAssessmentRepository.instance.clear();
+              }
+            },
           ),
         ],
         title: Text(
@@ -74,7 +74,11 @@ class HistoryScreen extends StatelessWidget {
           style: const TextStyle(fontSize: 15, letterSpacing: .6, fontWeight: FontWeight.w900),
         ),
       ),
-      body: ValueListenableBuilder<List<QuizHistoryEntry>>(
+      body: Column(
+        children: [
+          const _AssessmentRecordsSection(),
+          Expanded(
+            child: ValueListenableBuilder<List<QuizHistoryEntry>>(
         valueListenable: MindMatchHistory.instance.entries,
         builder: (context, entries, _) {
           if (entries.isEmpty) {
@@ -266,7 +270,74 @@ class HistoryScreen extends StatelessWidget {
             },
           );
         },
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _AssessmentRecordsSection extends StatelessWidget {
+  const _AssessmentRecordsSection();
+
+  String _name(String id, String language) {
+    const names = <String, List<String>>{
+      'personality': ['Personality Lab', 'مختبر الشخصية', 'Laboratoire de personnalité'],
+      'emotional_intelligence': ['Emotional Intelligence', 'الذكاء العاطفي', 'Intelligence émotionnelle'],
+      'career': ['Career Inclinations', 'الميول المهنية', 'Intérêts professionnels'],
+      'philosophy': ['Philosophical Type', 'النمط الفلسفي', 'Profil philosophique'],
+      'mind_compatibility': ['Mind Compatibility', 'توافق العقول', 'Compatibilité mentale'],
+    };
+    final values = names[id] ?? [id.replaceAll('_', ' '), id.replaceAll('_', ' '), id.replaceAll('_', ' ')];
+    return values[language == 'ar' ? 1 : language == 'fr' ? 2 : 0];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    final title = language == 'ar' ? 'نتائج الاختبارات الأخرى' : language == 'fr' ? 'Autres évaluations' : 'Other assessment results';
+    return FutureBuilder<List<AssessmentRecord>>(
+      future: LocalAssessmentRepository.instance.load(),
+      builder: (context, snapshot) {
+        final records = snapshot.data ?? const <AssessmentRecord>[];
+        if (records.isEmpty) return const SizedBox.shrink();
+        return Container(
+          constraints: const BoxConstraints(maxHeight: 230),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(title, style: const TextStyle(color: mindLilac, fontSize: 11, fontWeight: FontWeight.w900)),
+            ),
+            Expanded(
+              child: ListView.separated(
+                itemCount: records.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 6),
+                itemBuilder: (context, index) {
+                  final record = records[index];
+                  final date = record.completedAt;
+                  final dateLabel = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(color: mindSurface, borderRadius: BorderRadius.circular(13), border: Border.all(color: mindBorder)),
+                    child: Row(children: [
+                      const Icon(Icons.analytics_outlined, color: mindLilac, size: 19),
+                      const SizedBox(width: 10),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_name(record.assessmentId, language), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 3),
+                        Text('${record.answers.length} ${language == 'ar' ? 'سؤالاً' : language == 'fr' ? 'questions' : 'questions'} · $dateLabel', style: const TextStyle(color: mindMuted, fontSize: 9)),
+                      ])),
+                      const Icon(Icons.verified_outlined, color: mindSuccess, size: 17),
+                    ]),
+                  );
+                },
+              ),
+            ),
+          ]),
+        );
+      },
     );
   }
 }

@@ -9,9 +9,9 @@ missing = []
 
 pubspec = (ROOT / "pubspec.yaml").read_text(encoding="utf-8")
 asset_dirs = re.findall(r"^\s+- (assets/[^\s]+)", pubspec, flags=re.MULTILINE)
-for directory in asset_dirs:
-    if not (ROOT / directory).is_dir():
-        missing.append(f"Asset directory declared in pubspec.yaml is missing: {directory}")
+for asset_path in asset_dirs:
+    if not (ROOT / asset_path).exists():
+        missing.append(f"Asset declared in pubspec.yaml is missing: {asset_path}")
 
 static_assets = set()
 for dart_file in (ROOT / "lib").rglob("*.dart"):

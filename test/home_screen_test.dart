@@ -1,33 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindmatch/features/home/presentation/pages/home_screen.dart';
 
 void main() {
-  testWidgets('home shows the MINDMATCH brand and the Mind Duel entry', (tester) async {
-    await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
-    await tester.pumpAndSettle();
+  testWidgets('home presents only the six major experiences', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(900, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    expect(find.text('MINDMATCH'), findsOneWidget);
-    expect(find.text('MIND DUEL'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget);
-  });
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('en'),
+      home: HomeScreen(),
+    ));
 
-  testWidgets('home opens Mind Duel and explains that live rooms need configuration', (tester) async {
-    FlutterSecureStorage.setMockInitialValues({});
-    await tester.pumpWidget(const MaterialApp(locale: Locale('en'), home: HomeScreen()));
-    await tester.pumpAndSettle();
+    expect(find.text('Mind Compatibility'), findsOneWidget);
+    expect(find.text('Mind Paths'), findsOneWidget);
+    expect(find.text('Personality Lab'), findsOneWidget);
+    expect(find.text('Emotional Intelligence'), findsOneWidget);
+    expect(find.text('Career Inclinations'), findsOneWidget);
+    expect(find.text('Philosophical Type'), findsOneWidget);
 
-    await tester.tap(find.text('Can you read your friend’s mind?'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Play solo'), findsOneWidget);
-    expect(find.text('Create an invite'), findsOneWidget);
-    expect(find.text('I have an offline code'), findsOneWidget);
-    expect(find.text('Live duel with a friend'), findsOneWidget);
-    expect(
-      find.text('Live rooms are unavailable until the room server is configured.'),
-      findsOneWidget,
-    );
+    expect(find.text('Quick Mix'), findsNothing);
+    expect(find.text('MIND JOURNEY'), findsNothing);
+    expect(find.text('Daily Discovery'), findsNothing);
   });
 }

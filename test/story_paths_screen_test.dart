@@ -28,7 +28,7 @@ void main() {
     expect(find.text('The Last Train'), findsOneWidget);
     await tester.tap(find.text('The Last Train'));
     await tester.pumpAndSettle();
-    expect(find.text('DECISION 1 OF 21'), findsOneWidget);
+    expect(find.text('DECISION 1 OF 20'), findsOneWidget);
 
     await tester.tap(find.text('Investigate the clue'));
     await tester.pumpAndSettle();
@@ -38,7 +38,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('The Last Train'));
     await tester.pumpAndSettle();
-    expect(find.text('DECISION 2 OF 21'), findsOneWidget);
+    expect(find.text('DECISION 2 OF 20'), findsOneWidget);
     expect(find.textContaining('Because you followed the evidence'), findsOneWidget);
   });
 }

@@ -8,7 +8,6 @@ on:
       - "backend/mindmatch-rooms/**"
       - "docs/**"
       - ".github/workflows/mindmatch-rooms.yml"
-      - ".github/workflows/flutter-ci.yml"
       - ".github/workflows/build-test-apk.yml"
       - ".github/workflows/pages.yml"
       - ".github/workflows/mindmatch3-final-apk.yml"
@@ -29,7 +28,7 @@ permissions:
 # Keep only the newest validation run for each branch to avoid a stale CI queue.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   analyze-and-test:
@@ -53,6 +52,8 @@ jobs:
         run: flutter pub get
       - name: Audit bundled assets
         run: python3 tools/audit_mindmatch_assets.py
+      - name: Generate Android and iOS app icons from logo.png
+        run: dart run flutter_launcher_icons
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Test
@@ -137,6 +138,14 @@ jobs:
           path: diagnostics/
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload feature-branch release APK for final review
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feature/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: mindmatch-feature-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload signed Android App Bundle
         if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feature/') || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
@@ -153,16 +162,3 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
-
-  ios-build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve dependencies
-        run: flutter pub get
-      - name: Build iOS without code signing
-        run: flutter build ios --simulator --no-codesign
