@@ -66,6 +66,10 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
+
+    expect(find.text('Courants philosophiques et penseurs'), findsOneWidget);
+    expect(find.text('Philosophical currents and thinkers'), findsNothing);
+
     await tester.scrollUntilVisible(
       find.text('Stoïcisme'),
       300,
@@ -73,7 +77,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Courants philosophiques et penseurs'), findsOneWidget);
     expect(find.text('Stoïcisme'), findsOneWidget);
     expect(find.textContaining('Penseurs : Zénon de Kition'), findsOneWidget);
     expect(find.textContaining('Principes : Se concentrer'), findsOneWidget);

@@ -17,7 +17,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Can you read your friend’s mind?'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     // The screen restores its secure-storage draft asynchronously.
     // Wait for the choose-stage action to become available before asserting it.
     for (var attempt = 0; attempt < 30 && find.text('Play solo').evaluate().isEmpty; attempt++) {
