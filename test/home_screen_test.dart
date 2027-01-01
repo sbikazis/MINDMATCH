@@ -27,8 +27,7 @@ void main() {
     expect(find.text('Live duel with a friend'), findsOneWidget);
 
     await tester.tap(find.text('Live duel with a friend'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.text('Live rooms are not configured yet.'), findsOneWidget);
   });
