@@ -281,12 +281,17 @@ class _QuickChoiceModesScreenState extends State<QuickChoiceModesScreen> {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.auto_awesome_rounded, color: mindGold, size: 54),
         const SizedBox(height: 16),
-        Text(_copy('Your choices, your pace.', 'اختياراتك وبإيقاعك.', 'Tes choix, à ton rythme.'),
+        Text(_copy('Five choices made.', 'تم إكمال خمس اختيارات.', 'Cinq choix effectués.'),
           textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
         const SizedBox(height: 9),
         Text(_copy('You answered ', 'أجبت عن ', 'Tu as répondu à ') +
           '$_answeredRounds/5' + _copy(' prompts. Skipped rounds are not counted.', ' من 5 أسئلة. لا تُحتسب الجولات التي تجاوزتها.', ' questions sur 5. Les manches ignorées ne sont pas comptées.'),
           textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, height: 1.5)),
+        const SizedBox(height: 8),
+        Text(_copy('There are no scores here—just five moments of discovery.',
+          'لا توجد درجات هنا، بل خمس لحظات استكشاف.',
+          'Aucun score ici, juste cinq moments de découverte.'),
+          textAlign: TextAlign.center, style: const TextStyle(color: mindMuted, fontSize: 11, height: 1.5)),
         const SizedBox(height: 22),
         SizedBox(width: double.infinity, child: FilledButton(onPressed: _restart,
           child: Text(_copy('PLAY AGAIN', 'العب مجدداً', 'REJOUER')))),
