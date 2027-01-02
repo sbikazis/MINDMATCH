@@ -9,6 +9,8 @@ on:
       - 'lib/**'
       - 'test/**'
       - 'android/**'
+      - 'ios/**'
+      - 'assets/images/logo.png'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.github/workflows/mindmatch3-final-apk.yml'
