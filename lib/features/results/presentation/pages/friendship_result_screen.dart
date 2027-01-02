@@ -9,7 +9,6 @@ import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/challenges/data/challenge_codec.dart';
 import 'package:mindmatch/core/assessment/assessment_record.dart';
 import 'package:mindmatch/core/assessment/local_assessment_repository.dart';
-import 'package:mindmatch/features/history/data/mindmatch_history.dart';
 import 'package:mindmatch/features/quiz/domain/models/quiz_question.dart';
 import 'package:mindmatch/shared/l10n/app_strings.dart';
 
@@ -69,11 +68,6 @@ class _FriendshipResultScreenState extends State<FriendshipResultScreen> {
       },
       assessmentReport: report.toJson(),
     ));
-  }
-
-  @override
-  void initState() {
-    super.initState();
     final questionIds = widget.questions
         .map((question) => question.id)
         .toList(growable: false);
